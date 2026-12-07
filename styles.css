@@ -1,0 +1,1568 @@
+/* ============================================================
+   styles.css
+   Hoja de estilos personalizada del curso "Deep Learning con Python"
+   (Parte 3 de la ruta de ciencia de datos)
+   Se carga desde _quarto.yml (format: html: css: styles.css)
+
+   Copiada de styles.css del curso de Aprendizaje Automático (Parte 2, en
+   main@1b8e65a), que a su vez copia la del curso de Estadística Básica
+   (Parte 1, en test@2ccde83), para mantener la misma identidad visual.
+   Cambios respecto a la Parte 2:
+     - comentarios de cabecera, de la portada (0b) y del título del libro;
+     - selector del rótulo «Módulos» (sección 1): 01_fundamentos_redes;
+     - sección 0c: conexiones de la red de la ilustración de la portada.
+   Cambios de la Parte 2 respecto a la Parte 1, que se conservan:
+     - sección 0b: tarjetas «Próximamente» e ilustración de la portada;
+     - código en línea de los avisos de Colab (callout-note): se parte la
+       línea para no desbordar a 375 px.
+   La sección 1c (laboratorio) se conserva sin uso: sus selectores solo
+   actúan si existe laboratorio.html.
+   ============================================================ */
+
+/* ============================================================
+   0) IDENTIDAD VISUAL (F5.1) — guía de diseño del curso
+   ------------------------------------------------------------
+   Todas las piezas nuevas usan estas variables (prefijo --eb-) y
+   clases con prefijo .eb-. Para cambiar la identidad, editar aquí.
+   Pensadas para un futuro modo oscuro: bastará con redefinir las
+   variables bajo el selector del tema oscuro.
+
+   Colores
+     --eb-primary      azul tinta: acciones, enlaces destacados, énfasis
+     --eb-accent       verde azulado: detalles secundarios e iconos de pasos
+     --eb-ink/-text/-muted  títulos, texto y texto secundario
+     --eb-surface/-alt, --eb-border  fondos y bordes de tarjetas
+     Todas las combinaciones de texto cumplen WCAG AA (≥ 4,5:1).
+   Tipografía
+     La del tema (Source Sans Pro). Jerarquía: título de portada
+     --eb-fs-hero, títulos de sección --eb-fs-h2, tarjetas 1,15rem,
+     etiquetas («Módulo 1») 0,78rem en mayúsculas.
+   Espaciado    escala --eb-space-1 … -8 (0,25 rem → 4,5 rem)
+   Bordes       --eb-radius-sm (botones, etiquetas), --eb-radius
+                (tarjetas), --eb-radius-lg (bloques grandes)
+   Sombras      --eb-shadow-sm en reposo, --eb-shadow-md al pasar el ratón
+   Botones      .eb-btn + .eb-btn-primary | -secondary | -light
+   Tarjetas     .eb-card (+ .eb-module, .eb-step), .eb-resource
+   Estados      hover: sombra y elevación de 2 px; focus-visible: contorno
+                de 3 px en --eb-primary; sin animaciones con
+                prefers-reduced-motion.
+   ============================================================ */
+
+:root {
+  --eb-primary: #1f4fb8;
+  --eb-primary-hover: #173e93;
+  --eb-primary-soft: #eaf0fc;
+  --eb-primary-tint: #c9d7f4;
+  --eb-accent: #0d7a74;
+  --eb-accent-soft: #e2f3f1;
+  --eb-ink: #172033;
+  --eb-text: #2b3547;
+  --eb-muted: #525d71;
+  --eb-surface: #ffffff;
+  --eb-surface-alt: #f6f8fc;
+  --eb-border: #e1e6ef;
+  --eb-band: #1b2a4a;
+  --eb-band-2: #24427e;
+  /* Estados de los cuestionarios (F5.3): texto >= 4,5:1 sobre su fondo suave */
+  --eb-success: var(--eb-accent);
+  --eb-success-soft: var(--eb-accent-soft);
+  --eb-danger: #b42318;
+  --eb-danger-soft: #fdeceb;
+  --eb-warning: #8a5300;
+  --eb-warning-soft: #fff4e0;
+
+  --eb-space-1: 0.25rem;
+  --eb-space-2: 0.5rem;
+  --eb-space-3: 0.75rem;
+  --eb-space-4: 1rem;
+  --eb-space-5: 1.5rem;
+  --eb-space-6: 2rem;
+  --eb-space-7: 3rem;
+  --eb-space-8: 4.5rem;
+
+  --eb-radius-sm: 0.55rem;
+  --eb-radius: 0.9rem;
+  --eb-radius-lg: 1.35rem;
+  --eb-radius-pill: 999px;
+
+  --eb-shadow-sm: 0 1px 2px rgba(23, 32, 51, 0.05), 0 1px 3px rgba(23, 32, 51, 0.07);
+  --eb-shadow-md: 0 8px 24px rgba(23, 32, 51, 0.09), 0 2px 6px rgba(23, 32, 51, 0.05);
+
+  --eb-fs-hero: clamp(1.75rem, 1.2rem + 2.4vw, 3.05rem);
+  --eb-fs-h2: clamp(1.4rem, 1.15rem + 0.8vw, 1.8rem);
+  --eb-transition: 160ms ease;
+}
+
+/* ---------- Componentes reutilizables ---------- */
+
+.eb-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--eb-space-2);
+  padding: 0.75rem 1.35rem;
+  border-radius: var(--eb-radius-sm);
+  border: 1px solid transparent;
+  font-weight: 700;
+  line-height: 1.2;
+  transition: background-color var(--eb-transition), border-color var(--eb-transition),
+    box-shadow var(--eb-transition), transform var(--eb-transition);
+}
+main a.eb-btn:not(.sidebar-link):not(.nav-link),
+main a.eb-btn:not(.sidebar-link):not(.nav-link):hover {
+  text-decoration: none;
+}
+.eb-btn-primary {
+  background: var(--eb-primary);
+  color: #fff !important;
+  box-shadow: var(--eb-shadow-sm);
+}
+.eb-btn-primary:hover {
+  background: var(--eb-primary-hover);
+  box-shadow: var(--eb-shadow-md);
+}
+.eb-btn-secondary {
+  background: var(--eb-surface);
+  border-color: var(--eb-primary-tint);
+  color: var(--eb-primary) !important;
+}
+.eb-btn-secondary:hover {
+  background: var(--eb-primary-soft);
+  border-color: var(--eb-primary);
+}
+.eb-btn-light {
+  background: #fff;
+  color: var(--eb-primary) !important;
+}
+.eb-btn-light:hover {
+  background: var(--eb-primary-soft);
+}
+.eb-btn .bi {
+  transition: transform var(--eb-transition);
+}
+.eb-btn:hover .bi-arrow-right {
+  transform: translateX(3px);
+}
+
+.eb-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  width: 2.75rem;
+  height: 2.75rem;
+  border-radius: var(--eb-radius-sm);
+  background: var(--eb-primary-soft);
+  color: var(--eb-primary);
+  font-size: 1.3rem;
+}
+.eb-icon-sm {
+  width: 2.25rem;
+  height: 2.25rem;
+  font-size: 1.05rem;
+}
+.eb-kicker {
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  color: var(--eb-muted);
+}
+
+.eb-card {
+  display: flex;
+  flex-direction: column;
+  padding: var(--eb-space-5);
+  background: var(--eb-surface);
+  border: 1px solid var(--eb-border);
+  border-radius: var(--eb-radius);
+  box-shadow: var(--eb-shadow-sm);
+  transition: box-shadow var(--eb-transition), border-color var(--eb-transition),
+    transform var(--eb-transition);
+}
+.eb-card:hover,
+.eb-card:focus-within {
+  border-color: var(--eb-primary-tint);
+  box-shadow: var(--eb-shadow-md);
+}
+.eb-card:hover {
+  transform: translateY(-2px);
+}
+.eb-card h3 {
+  margin: var(--eb-space-4) 0 var(--eb-space-2);
+  font-size: 1.15rem;
+  font-weight: 700;
+  line-height: 1.3;
+  color: var(--eb-ink);
+}
+.eb-card p {
+  margin-bottom: var(--eb-space-4);
+  color: var(--eb-muted);
+}
+
+.eb-grid {
+  display: grid;
+  gap: var(--eb-space-5);
+}
+
+/* Enlaces y foco visibles con teclado en todos los componentes */
+.eb-home a:focus-visible {
+  outline: 3px solid var(--eb-primary);
+  outline-offset: 3px;
+  border-radius: var(--eb-radius-sm);
+}
+
+/* ---------- Portada (body.eb-home, ver index.qmd) ---------- */
+
+.eb-home main.content {
+  max-width: 1140px;
+  margin-inline: auto;
+  color: var(--eb-text);
+}
+
+/* El formato libro añade su bloque de título («Deep Learning con Python»); en la
+   portada lo sustituye la cabecera, que tiene su propio h1. */
+.eb-home #title-block-header {
+  display: none;
+}
+
+/* Cabecera */
+.eb-hero {
+  display: grid;
+  grid-template-columns: minmax(0, 1.2fr) minmax(0, 0.8fr);
+  align-items: center;
+  gap: var(--eb-space-7);
+  margin-top: var(--eb-space-4);
+  padding: var(--eb-space-7) var(--eb-space-7);
+  border: 1px solid var(--eb-border);
+  border-radius: var(--eb-radius-lg);
+  background:
+    radial-gradient(circle at 92% 8%, rgba(13, 122, 116, 0.08), transparent 42%),
+    linear-gradient(140deg, var(--eb-primary-soft) 0%, var(--eb-surface) 62%);
+}
+.eb-eyebrow {
+  display: inline-block;
+  padding: var(--eb-space-1) var(--eb-space-3);
+  border-radius: var(--eb-radius-pill);
+  background: var(--eb-surface);
+  border: 1px solid var(--eb-border);
+  color: var(--eb-primary);
+  font-size: 0.85rem;
+  font-weight: 700;
+}
+.eb-hero-title {
+  margin: var(--eb-space-4) 0;
+  font-size: var(--eb-fs-hero);
+  font-weight: 700;
+  line-height: 1.12;
+  letter-spacing: -0.015em;
+  color: var(--eb-ink);
+}
+.eb-hero-lead {
+  display: block;
+  max-width: 60ch;
+  font-size: 1.13rem;
+  line-height: 1.6;
+  color: var(--eb-muted);
+}
+.eb-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--eb-space-3);
+  margin: var(--eb-space-6) 0 var(--eb-space-5);
+}
+.eb-actions p {
+  display: contents;
+}
+.eb-highlights ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--eb-space-2) var(--eb-space-5);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.eb-highlights li {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--eb-space-2);
+  font-size: 0.95rem;
+  font-weight: 600;
+  color: var(--eb-text);
+}
+.eb-highlights .bi {
+  color: var(--eb-accent);
+}
+.eb-hero-art {
+  padding: var(--eb-space-5);
+  background: var(--eb-surface);
+  border: 1px solid var(--eb-border);
+  border-radius: var(--eb-radius);
+  box-shadow: var(--eb-shadow-md);
+}
+.eb-hero-svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  margin: 0;
+}
+.eb-art-bar { fill: var(--eb-primary-tint); }
+.eb-art-axis { stroke: #b6c1d4; stroke-width: 2; }
+.eb-art-mean { stroke: var(--eb-accent); stroke-width: 2; stroke-dasharray: 5 5; }
+.eb-art-dot { fill: var(--eb-accent); }
+.eb-art-curve {
+  fill: none;
+  stroke: var(--eb-primary);
+  stroke-width: 3.5;
+  stroke-linecap: round;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  animation: eb-draw 1.4s ease-out 0.25s forwards;
+}
+@keyframes eb-draw {
+  to { stroke-dashoffset: 0; }
+}
+
+/* Títulos de sección */
+.eb-home section.eb-section-title,
+.eb-home .eb-section-title {
+  margin-top: var(--eb-space-8);
+}
+.eb-home .eb-section-title h2,
+.eb-home h2.eb-section-title {
+  margin: 0 0 var(--eb-space-2);
+  padding: 0;
+  border: none;
+  font-size: var(--eb-fs-h2);
+  font-weight: 700;
+  color: var(--eb-ink);
+}
+.eb-section-lead {
+  display: block;
+  max-width: 70ch;
+  margin-bottom: var(--eb-space-5);
+  color: var(--eb-muted);
+}
+
+/* Catálogo de módulos */
+.eb-modules {
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 285px), 1fr));
+}
+.eb-module-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.eb-module-head p {
+  display: contents;
+}
+.eb-card-links {
+  margin-top: auto;
+}
+.eb-card-links p {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--eb-space-2);
+  margin: 0;
+}
+main a.eb-card-link:not(.sidebar-link):not(.nav-link) {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.3rem 0.85rem;
+  border: 1px solid var(--eb-border);
+  border-radius: var(--eb-radius-pill);
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--eb-primary);
+  text-decoration: none;
+  transition: background-color var(--eb-transition), border-color var(--eb-transition);
+}
+main a.eb-card-link:not(.sidebar-link):not(.nav-link):hover {
+  background: var(--eb-primary-soft);
+  border-color: var(--eb-primary-tint);
+  text-decoration: none;
+}
+
+/* Cómo funciona */
+.eb-steps {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 190px), 1fr));
+}
+.eb-step .eb-icon {
+  background: var(--eb-accent-soft);
+  color: var(--eb-accent);
+}
+.eb-step .eb-kicker {
+  display: block;
+  margin-top: var(--eb-space-4);
+}
+.eb-step h3 {
+  margin-top: var(--eb-space-1);
+}
+.eb-step p:last-child {
+  margin-bottom: 0;
+}
+
+/* Proyecto integrador */
+.eb-project {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--eb-space-6);
+  margin-top: var(--eb-space-8);
+  padding: var(--eb-space-7);
+  border-radius: var(--eb-radius-lg);
+  background: linear-gradient(135deg, var(--eb-band) 0%, var(--eb-band-2) 100%);
+  color: #e8edf7;
+}
+.eb-project .eb-kicker {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--eb-space-2);
+  color: #b9cdf5;
+}
+.eb-project h3 {
+  margin: var(--eb-space-2) 0 var(--eb-space-3);
+  font-size: var(--eb-fs-h2);
+  font-weight: 700;
+  color: #fff;
+}
+.eb-project p:last-child {
+  margin-bottom: 0;
+  max-width: 68ch;
+}
+.eb-project p code:not(.sourceCode) {
+  background: rgba(255, 255, 255, 0.14);
+  color: #fff;
+}
+.eb-project a:focus-visible {
+  outline-color: #fff;
+}
+
+/* Requisitos y recursos */
+.eb-resources {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr));
+  gap: var(--eb-space-4);
+}
+.eb-resource {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--eb-space-3);
+  padding: var(--eb-space-4) var(--eb-space-5);
+  background: var(--eb-surface-alt);
+  border: 1px solid var(--eb-border);
+  border-radius: var(--eb-radius);
+}
+.eb-resource > p {
+  margin: 0;
+}
+.eb-resource h4 {
+  margin: 0.2rem 0 var(--eb-space-1);
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--eb-ink);
+}
+.eb-resource-body p {
+  margin: 0;
+  font-size: 0.95rem;
+  color: var(--eb-muted);
+}
+.eb-home .eb-resources + * {
+  margin-top: var(--eb-space-7);
+}
+
+/* Responsive */
+@media (max-width: 991.98px) {
+  .eb-hero {
+    grid-template-columns: 1fr;
+    gap: var(--eb-space-6);
+    padding: var(--eb-space-6);
+  }
+  .eb-hero-art {
+    width: 100%;
+    max-width: 400px;
+    margin-inline: auto;
+  }
+  .eb-project {
+    grid-template-columns: 1fr;
+    padding: var(--eb-space-6);
+  }
+}
+@media (max-width: 575.98px) {
+  .eb-hero {
+    padding: var(--eb-space-5);
+    border-radius: var(--eb-radius);
+  }
+  .eb-actions .eb-btn {
+    flex: 1 1 100%;
+  }
+  .eb-project {
+    padding: var(--eb-space-5);
+    border-radius: var(--eb-radius);
+  }
+  .eb-home section.eb-section-title,
+  .eb-project {
+    margin-top: var(--eb-space-7);
+  }
+}
+
+/* Movimiento reducido: sin transiciones ni animaciones */
+@media (prefers-reduced-motion: reduce) {
+  .eb-btn,
+  .eb-btn .bi,
+  .eb-card,
+  main a.eb-card-link:not(.sidebar-link):not(.nav-link) {
+    transition: none;
+  }
+  .eb-card:hover,
+  .eb-btn:hover .bi-arrow-right {
+    transform: none;
+  }
+  .eb-art-curve {
+    animation: none;
+    stroke-dashoffset: 0;
+  }
+}
+
+
+
+/* ------------------------------------------------------------
+   1) MENÚ LATERAL (F5.2)
+   ------------------------------------------------------------
+   Etiquetas, grupos y plegado se definen en _quarto.yml (book.chapters con
+   `text` corto, book.sidebar con logo y collapse-level: 1). Aquí solo el
+   aspecto, con las variables --eb-* de la sección 0. Los grupos se reconocen
+   por sus enlaces con :has(), sin añadir clases:
+     módulos   -> secciones con enlaces a notebooks/0X (salvo el proyecto)
+     proyecto  -> sección con un enlace a 07_proyecto_integrador
+     apéndices -> sección con enlaces a apendices/
+   Las etiquetas de los módulos empiezan por su número («4 Inferencia»): la
+   primera letra se muestra como insignia. */
+
+#quarto-sidebar {
+  font-size: 0.93rem;
+}
+#quarto-sidebar .sidebar-item .chapter-number {
+  display: none;
+}
+
+/* Cabecera: logotipo + nombre del curso */
+#quarto-sidebar .sidebar-header {
+  display: flex;
+  align-items: center;
+  gap: var(--eb-space-3);
+  padding-bottom: var(--eb-space-3);
+  border-bottom: 1px solid var(--eb-border);
+}
+#quarto-sidebar .sidebar-logo {
+  width: 2.25rem;
+  height: 2.25rem;
+  max-height: none;
+  padding: 0 !important;
+}
+#quarto-sidebar .sidebar-logo-link {
+  flex: none;
+  display: inline-flex;
+}
+#quarto-sidebar .sidebar-title {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 1.05rem;
+  font-weight: 700;
+  line-height: 1.25;
+}
+#quarto-sidebar .sidebar-title > a {
+  color: var(--eb-ink);
+}
+#quarto-sidebar .sidebar-title .quarto-navigation-tool {
+  color: var(--eb-muted);
+}
+
+/* Búsqueda */
+#quarto-sidebar .sidebar-search {
+  margin-top: var(--eb-space-2);
+}
+#quarto-sidebar .aa-DetachedSearchButton,
+#quarto-sidebar .aa-Form {
+  border-radius: var(--eb-radius-sm);
+  border-color: var(--eb-border);
+}
+
+/* Enlaces y cabeceras de grupo */
+#quarto-sidebar .sidebar-menu-container > ul > li {
+  margin: 0;
+}
+#quarto-sidebar .sidebar-item-container {
+  border-radius: var(--eb-radius-sm);
+  transition: background-color var(--eb-transition);
+}
+#quarto-sidebar .sidebar-item-container .sidebar-link {
+  display: flex;
+  align-items: center;
+  min-height: 2.25rem;
+  padding: 0.3rem var(--eb-space-3);
+  color: var(--eb-text);
+  font-weight: 500;
+  line-height: 1.3;
+}
+#quarto-sidebar .sidebar-section .sidebar-link {
+  overflow-wrap: anywhere;
+}
+#quarto-sidebar .sidebar-item-container:hover {
+  background: var(--eb-surface-alt);
+}
+#quarto-sidebar .sidebar-item-container .sidebar-link:hover {
+  color: var(--eb-primary);
+}
+#quarto-sidebar .sidebar-item-section > .sidebar-item-container .sidebar-link {
+  font-weight: 700;
+  color: var(--eb-ink);
+}
+#quarto-sidebar .sidebar-item-toggle {
+  padding: 0 var(--eb-space-2);
+  color: var(--eb-muted);
+}
+#quarto-sidebar .sidebar-item-toggle .bi {
+  margin: 0 !important;
+}
+/* Quarto 1.11: cada cabecera de grupo es un único <button> con el texto y la
+   flecha dentro (en 1.10 eran dos <a>: texto y flecha). Texto a la
+   izquierda, flecha a la derecha. */
+#quarto-sidebar .sidebar-item-container > button.sidebar-item-text {
+  flex: 1 1 auto;
+  width: 100%;
+  justify-content: space-between;
+  gap: var(--eb-space-2);
+  padding: 0.3rem var(--eb-space-3);
+  text-align: left;
+}
+#quarto-sidebar button.sidebar-item-text > .menu-text {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+#quarto-sidebar button.sidebar-item-text > .bi {
+  flex: none;
+  padding: 0;
+  color: var(--eb-muted);
+}
+
+/* Página actual */
+#quarto-sidebar .sidebar-link.active {
+  color: var(--eb-primary) !important;
+  font-weight: 700;
+}
+#quarto-sidebar .sidebar-item-container:has(> .sidebar-link.active) {
+  background: var(--eb-primary-soft);
+  box-shadow: inset 3px 0 0 var(--eb-primary);
+}
+
+/* Foco visible con teclado */
+#quarto-sidebar a:focus-visible,
+#quarto-sidebar button:focus-visible {
+  outline: 3px solid var(--eb-primary);
+  outline-offset: -3px;
+  border-radius: var(--eb-radius-sm);
+}
+
+/* Páginas de cada grupo: sangría con una guía vertical discreta */
+#quarto-sidebar .sidebar-section.depth1 {
+  margin: 0.15rem 0 var(--eb-space-2) 0.7rem;
+  padding-left: var(--eb-space-1);
+  border-left: 1px solid var(--eb-border);
+}
+#quarto-sidebar .sidebar-section.depth1 .sidebar-item-container {
+  margin: 1px 0;
+}
+
+/* Iconos de Inicio, proyecto y apéndices (Bootstrap Icons, servidos en local) */
+#quarto-sidebar .sidebar-menu-container > ul > li:first-child .menu-text::before,
+#quarto-sidebar li.sidebar-item-section:has(a[href*="07_proyecto_integrador"]) > .sidebar-item-container .menu-text::before,
+#quarto-sidebar li.sidebar-item-section:has(a[href*="apendices/"]) > .sidebar-item-container .menu-text::before {
+  display: inline-block;
+  width: 1.5rem;
+  font-family: "bootstrap-icons";
+  font-weight: 400;
+  color: var(--eb-primary);
+}
+#quarto-sidebar .sidebar-menu-container > ul > li:first-child .menu-text::before {
+  content: "\f423";
+}
+#quarto-sidebar li.sidebar-item-section:has(a[href*="07_proyecto_integrador"]) > .sidebar-item-container .menu-text::before {
+  content: "\f496";
+}
+#quarto-sidebar li.sidebar-item-section:has(a[href*="apendices/"]) > .sidebar-item-container .menu-text::before {
+  content: "\f43d";
+}
+
+/* Módulos: rótulo «Módulos» sobre el primero e insignia con el número */
+#quarto-sidebar li.sidebar-item-section:has(a[href*="01_fundamentos_redes"])::before {
+  content: "Módulos";
+  display: block;
+  margin: var(--eb-space-4) 0 var(--eb-space-1) var(--eb-space-3);
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  color: var(--eb-muted);
+}
+#quarto-sidebar li.sidebar-item-section:has(a[href*="notebooks/0"]):not(:has(a[href*="07_proyecto_integrador"])) > .sidebar-item-container .menu-text {
+  display: inline-block;
+  padding-left: 1.7rem;
+  text-indent: -1.7rem;
+}
+#quarto-sidebar li.sidebar-item-section:has(a[href*="notebooks/0"]):not(:has(a[href*="07_proyecto_integrador"])) > .sidebar-item-container .menu-text::first-letter {
+  margin-right: 0.3rem;
+  padding: 0.05rem 0.42rem;
+  border-radius: 0.4rem;
+  background: var(--eb-primary-soft);
+  color: var(--eb-primary);
+  font-size: 0.8rem;
+}
+
+/* Separación entre módulos, proyecto y apéndices */
+#quarto-sidebar li.sidebar-item-section:has(a[href*="07_proyecto_integrador"]),
+#quarto-sidebar li.sidebar-item-section:has(a[href*="apendices/"]) {
+  margin-top: var(--eb-space-3);
+  padding-top: var(--eb-space-3);
+  border-top: 1px solid var(--eb-border);
+}
+
+/* Pie de página «anterior / siguiente»: sin el número de capítulo, porque el
+   script assets/navegacion.js añade el módulo a las etiquetas cortas. */
+.nav-page .chapter-number {
+  display: none;
+}
+
+/* Escritorio estrecho: el menú es más angosto. El tamaño va en .sidebar-item
+   porque Quarto lo fija ahí (.sidebar-navigation .sidebar-item); con menos
+   relleno caben la insignia, la palabra más larga y la flecha. */
+@media (min-width: 992px) and (max-width: 1199.98px) {
+  #quarto-sidebar,
+  #quarto-sidebar .sidebar-item {
+    font-size: 0.8rem;
+  }
+  #quarto-sidebar .sidebar-menu-container {
+    padding-right: var(--eb-space-1);
+  }
+  #quarto-sidebar .sidebar-item-container > button.sidebar-item-text {
+    padding-left: var(--eb-space-2);
+    padding-right: var(--eb-space-1);
+    gap: var(--eb-space-1);
+  }
+}
+
+/* Pantallas táctiles y estrechas: objetivos más grandes */
+@media (max-width: 991.98px) {
+  #quarto-sidebar .sidebar-item-container .sidebar-link {
+    min-height: 2.75rem;
+  }
+  /* F5.5: en móvil la búsqueda está en la barra superior; su hueco vacío en
+     el panel separaba demasiado la cabecera de «Inicio». */
+  #quarto-sidebar > div:has(> .sidebar-search):not(:has(input)) {
+    display: none;
+  }
+  #quarto-sidebar .sidebar-menu-container {
+    padding-top: var(--eb-space-2);
+  }
+  /* Solo la flecha separada de Quarto 1.10, no la cabecera-botón de 1.11 */
+  #quarto-sidebar .sidebar-item-toggle:not(.sidebar-item-text) {
+    min-width: 2.75rem;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #quarto-sidebar .sidebar-item-container {
+    transition: none;
+  }
+}
+
+
+/* ------------------------------------------------------------
+   1b) CUESTIONARIOS Y PROGRESO (F5.3)
+   ------------------------------------------------------------
+   Marcado en las teorías: .eb-cuestionario > .eb-pregunta[data-correcta]
+   con una lista a./b./c. y el bloque plegable «Respuesta». assets/curso.js
+   lo convierte en fieldset + botones de opción (.eb-q*) y añade la tarjeta
+   de lección (.eb-lesson-status), las marcas del menú (.eb-menu-*) y el
+   panel de la portada (.eb-progress). Sin JavaScript se ve la lista y el
+   bloque plegable de siempre. El acierto y el error llevan icono y texto,
+   no solo color. */
+
+.eb-btn[hidden],
+.eb-progress[hidden],
+.eb-q-feedback[hidden],
+.eb-quiz-last[hidden] {
+  display: none !important;
+}
+.eb-btn:focus-visible,
+.eb-q-option:focus-within {
+  outline: 3px solid var(--eb-primary);
+  outline-offset: 2px;
+}
+.eb-btn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+  box-shadow: none;
+}
+
+/* Cuestionario */
+.eb-cuestionario.is-interactive {
+  margin: var(--eb-space-4) 0 var(--eb-space-6);
+}
+.eb-cuestionario-ayuda {
+  margin-bottom: var(--eb-space-4);
+  color: var(--eb-muted);
+}
+.eb-pregunta + .eb-pregunta {
+  margin-top: var(--eb-space-4);
+}
+.eb-q {
+  margin: 0;
+  padding: var(--eb-space-5);
+  min-width: 0;
+  background: var(--eb-surface);
+  border: 1px solid var(--eb-border);
+  border-radius: var(--eb-radius);
+  box-shadow: var(--eb-shadow-sm);
+}
+.eb-q.is-missing {
+  border-color: var(--eb-warning);
+  box-shadow: inset 3px 0 0 var(--eb-warning), var(--eb-shadow-sm);
+}
+.eb-q.is-correct {
+  box-shadow: inset 4px 0 0 var(--eb-success), var(--eb-shadow-sm);
+}
+.eb-q.is-incorrect {
+  box-shadow: inset 4px 0 0 var(--eb-danger), var(--eb-shadow-sm);
+}
+/* float: left saca la leyenda del borde del fieldset (como hace Bootstrap) */
+.eb-q-stem {
+  float: left;
+  width: 100%;
+  margin: 0 0 var(--eb-space-3);
+  padding: 0;
+  font-size: 1rem;
+  font-weight: 600;
+  line-height: 1.5;
+  color: var(--eb-ink);
+}
+.eb-q-options {
+  clear: both;
+  display: grid;
+  gap: var(--eb-space-2);
+}
+.eb-q-option {
+  display: grid;
+  grid-template-columns: auto auto minmax(0, 1fr);
+  align-items: start;
+  gap: var(--eb-space-3);
+  min-height: 2.75rem;
+  margin: 0;
+  padding: var(--eb-space-3) var(--eb-space-4);
+  border: 1px solid var(--eb-border);
+  border-radius: var(--eb-radius-sm);
+  background: var(--eb-surface);
+  cursor: pointer;
+  transition: background-color var(--eb-transition), border-color var(--eb-transition);
+}
+.eb-q-option:hover {
+  border-color: var(--eb-primary-tint);
+  background: var(--eb-surface-alt);
+}
+.eb-q-option:has(input:checked) {
+  border-color: var(--eb-primary);
+  background: var(--eb-primary-soft);
+}
+.eb-q-option input {
+  width: 1.15rem;
+  height: 1.15rem;
+  margin: 0.2rem 0 0;
+  accent-color: var(--eb-primary);
+  cursor: inherit;
+}
+.eb-q-option input:focus-visible {
+  outline: none; /* el contorno lo dibuja la opción completa (:focus-within) */
+}
+.eb-q-letter {
+  font-weight: 700;
+  color: var(--eb-primary);
+}
+.eb-q-letter::after {
+  content: ".";
+}
+.eb-q-text {
+  min-width: 0;
+  overflow-wrap: break-word;
+}
+.eb-q-mark {
+  grid-column: 3;
+  font-size: 0.85rem;
+  font-weight: 700;
+}
+.eb-q-mark:empty {
+  display: none;
+}
+.eb-q-option:has(input:disabled) {
+  cursor: default;
+}
+.eb-q-option:has(input:disabled):hover {
+  background: var(--eb-surface);
+  border-color: var(--eb-border);
+}
+/* .eb-q delante: deben ganar a :has(input:checked) y al hover deshabilitado */
+.eb-q .eb-q-option.is-answer,
+.eb-q .eb-q-option.is-answer:hover {
+  border-color: var(--eb-success);
+  background: var(--eb-success-soft);
+}
+.eb-q-option.is-answer .eb-q-mark {
+  color: var(--eb-success);
+}
+.eb-q .eb-q-option.is-wrong,
+.eb-q .eb-q-option.is-wrong:hover {
+  border-color: var(--eb-danger);
+  background: var(--eb-danger-soft);
+}
+.eb-q-option.is-wrong .eb-q-mark {
+  color: var(--eb-danger);
+}
+.eb-q-feedback {
+  margin-top: var(--eb-space-4);
+  padding: var(--eb-space-4);
+  border-radius: var(--eb-radius-sm);
+  background: var(--eb-surface-alt);
+  border: 1px solid var(--eb-border);
+}
+.eb-q-feedback > :last-child {
+  margin-bottom: 0;
+}
+.eb-q-verdict {
+  margin-bottom: var(--eb-space-2);
+  font-weight: 700;
+}
+.eb-q.is-correct .eb-q-verdict {
+  color: var(--eb-success);
+}
+.eb-q.is-incorrect .eb-q-verdict {
+  color: var(--eb-danger);
+}
+.eb-quiz-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--eb-space-3);
+  margin-top: var(--eb-space-5);
+}
+.eb-quiz-summary {
+  margin: var(--eb-space-4) 0 0;
+  font-weight: 700;
+  color: var(--eb-ink);
+}
+.eb-quiz-summary:empty {
+  display: none;
+}
+.eb-quiz-summary.is-result {
+  padding: var(--eb-space-3) var(--eb-space-4);
+  border-radius: var(--eb-radius-sm);
+  background: var(--eb-primary-soft);
+  color: var(--eb-primary);
+}
+.eb-quiz-summary.is-warning {
+  padding: var(--eb-space-3) var(--eb-space-4);
+  border-radius: var(--eb-radius-sm);
+  background: var(--eb-warning-soft);
+  color: var(--eb-warning);
+}
+.eb-quiz-last {
+  margin: var(--eb-space-2) 0 0;
+  font-size: 0.9rem;
+  color: var(--eb-muted);
+}
+
+/* Tarjeta de lección: «Marcar como completada» */
+.eb-lesson-status {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--eb-space-4);
+  margin: var(--eb-space-7) 0 var(--eb-space-4);
+  padding: var(--eb-space-5);
+  background: var(--eb-surface-alt);
+  border: 1px solid var(--eb-border);
+  border-radius: var(--eb-radius);
+}
+.eb-lesson-status.is-done {
+  background: var(--eb-success-soft);
+  border-color: var(--eb-success);
+}
+.eb-lesson-status-text {
+  flex: 1 1 18rem;
+  min-width: 0;
+}
+.eb-lesson-status-title {
+  display: flex;
+  align-items: center;
+  gap: var(--eb-space-2);
+  margin: 0 0 var(--eb-space-1);
+  font-weight: 700;
+  color: var(--eb-ink);
+}
+.eb-lesson-status-title .bi {
+  color: var(--eb-muted);
+}
+.eb-lesson-status.is-done .eb-lesson-status-title .bi {
+  color: var(--eb-success);
+}
+.eb-lesson-status-detail {
+  margin: 0;
+  font-size: 0.92rem;
+  color: var(--eb-muted);
+}
+
+/* Menú lateral: lección completada y recuento del módulo */
+#quarto-sidebar .eb-menu-check {
+  margin-left: auto;
+  padding-left: var(--eb-space-2);
+  color: var(--eb-success);
+  font-size: 0.85em;
+}
+#quarto-sidebar .eb-menu-count {
+  display: inline-block;
+  margin-left: var(--eb-space-1);
+  text-indent: 0; /* la etiqueta del módulo tiene sangría francesa */
+  white-space: nowrap;
+  vertical-align: 0.05em;
+  padding: 0 0.4rem;
+  border-radius: var(--eb-radius-pill);
+  background: var(--eb-surface-alt);
+  border: 1px solid var(--eb-border);
+  color: var(--eb-muted);
+  font-size: 0.72rem;
+  font-weight: 700;
+  line-height: 1.5;
+}
+#quarto-sidebar .eb-menu-count.eb-menu-count-done {
+  background: var(--eb-success-soft);
+  border-color: var(--eb-success);
+  color: var(--eb-success);
+}
+
+/* Portada: «Tu progreso» (solo si ya hay progreso en este navegador) */
+.eb-progress {
+  display: grid;
+  gap: var(--eb-space-4);
+  margin: var(--eb-space-6) 0 0;
+  padding: var(--eb-space-5) var(--eb-space-6);
+  background: var(--eb-surface);
+  border: 1px solid var(--eb-border);
+  border-radius: var(--eb-radius-lg);
+  box-shadow: var(--eb-shadow-sm);
+}
+.eb-progress-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--eb-space-2) var(--eb-space-4);
+}
+.eb-home .eb-progress .eb-progress-title {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  font-size: 1.25rem;
+  font-weight: 700;
+  color: var(--eb-ink);
+}
+.eb-progress-figure {
+  margin: 0;
+  font-weight: 700;
+  color: var(--eb-primary);
+}
+.eb-progress-bar {
+  height: 0.6rem;
+  border-radius: var(--eb-radius-pill);
+  background: var(--eb-primary-soft);
+  overflow: hidden;
+}
+.eb-progress-bar > span {
+  display: block;
+  height: 100%;
+  min-width: 0.6rem;
+  border-radius: inherit;
+  background: var(--eb-primary);
+}
+.eb-progress-modules {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 200px), 1fr));
+  gap: var(--eb-space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.eb-progress-modules li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: baseline;
+  gap: 0 var(--eb-space-2);
+  padding: var(--eb-space-2) var(--eb-space-3);
+  border-radius: var(--eb-radius-sm);
+  background: var(--eb-surface-alt);
+  font-size: 0.9rem;
+}
+.eb-progress-module-name {
+  font-weight: 600;
+  color: var(--eb-ink);
+}
+.eb-progress-module-count {
+  white-space: nowrap;
+  font-weight: 700;
+  color: var(--eb-muted);
+}
+.eb-progress-modules li.is-started .eb-progress-module-count {
+  color: var(--eb-primary);
+}
+.eb-progress-modules li.is-done {
+  background: var(--eb-success-soft);
+}
+.eb-progress-modules li.is-done .eb-progress-module-count {
+  color: var(--eb-success);
+}
+.eb-progress-modules li.is-done .eb-progress-module-count::before {
+  content: "\f26e"; /* bi-check-lg */
+  margin-right: 0.2rem;
+  font-family: "bootstrap-icons";
+}
+.eb-progress-module-quiz {
+  grid-column: 1 / -1;
+  font-size: 0.8rem;
+  color: var(--eb-muted);
+}
+.eb-progress-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--eb-space-3);
+}
+.eb-progress-note {
+  margin: 0;
+  font-size: 0.85rem;
+  color: var(--eb-muted);
+}
+
+@media (max-width: 575.98px) {
+  .eb-q,
+  .eb-lesson-status,
+  .eb-progress {
+    padding: var(--eb-space-4);
+  }
+  .eb-q-option {
+    padding: var(--eb-space-3);
+    gap: var(--eb-space-2);
+  }
+  .eb-quiz-actions .eb-btn,
+  .eb-lesson-status .eb-btn,
+  .eb-progress-actions .eb-btn {
+    width: 100%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .eb-q-option {
+    transition: none;
+  }
+}
+
+
+/* ------------------------------------------------------------
+   0b) PORTADA: módulos aún no publicados e ilustración (de la Parte 2)
+   ------------------------------------------------------------
+   Mientras un módulo no existe, su tarjeta no enlaza a ninguna página y
+   muestra el estado «Próximamente» con texto e icono (no solo color). */
+.eb-card-status {
+  margin-top: auto;
+}
+.eb-card-status p {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--eb-space-2);
+  margin: 0;
+  padding: 0.3rem 0.85rem;
+  border: 1px dashed var(--eb-border);
+  border-radius: var(--eb-radius-pill);
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--eb-muted);
+}
+/* Sobre la banda oscura del proyecto: mismos tonos claros que .eb-project */
+.eb-project .eb-card-status p {
+  border-color: #b9cdf5;
+  color: #e8edf7;
+}
+.eb-art-region { fill: var(--eb-primary-soft); }
+.eb-art-point-a { fill: var(--eb-primary); }
+.eb-art-point-b { fill: var(--eb-accent); }
+
+/* ------------------------------------------------------------
+   0c) PORTADA DE LA PARTE 3: conexiones de la red de la ilustración
+   ------------------------------------------------------------
+   Las conexiones entre capas van finas y en el gris de los ejes para que
+   destaquen los nodos y el camino animado (.eb-art-curve). */
+.eb-art-edge {
+  stroke: #b6c1d4;
+  stroke-width: 1.25;
+  stroke-linecap: round;
+}
+
+/* ------------------------------------------------------------
+   1c) LABORATORIO ESTADÍSTICO (F5.4)
+   ------------------------------------------------------------
+   laboratorio.qmd: cada experimento tiene objetivo (.eb-lab-goal), controles
+   de Observable Inputs (.eb-lab-panel), gráfico de Observable Plot, leyenda
+   con muestras de color y texto (.eb-lab-legend), interpretación dinámica
+   (.eb-lab-result) y pregunta para reflexionar (.eb-lab-question). Los
+   colores de los gráficos se leen de las variables --eb-*. */
+
+/* Menú lateral: entrada del laboratorio, separada y con icono */
+#quarto-sidebar .sidebar-menu-container > ul > li:has(> .sidebar-item-container a[href$="laboratorio.html"]) {
+  margin-top: var(--eb-space-3);
+  padding-top: var(--eb-space-3);
+  border-top: 1px solid var(--eb-border);
+}
+/* En negrita, como las cabeceras de módulo, proyecto y apéndices */
+#quarto-sidebar .sidebar-menu-container > ul > li:has(> .sidebar-item-container a[href$="laboratorio.html"]) .sidebar-link {
+  font-weight: 700;
+  color: var(--eb-ink);
+}
+#quarto-sidebar .sidebar-menu-container > ul > li:has(> .sidebar-item-container a[href$="laboratorio.html"]) .menu-text::before {
+  content: "\f90a"; /* bi-flask */
+  display: inline-block;
+  width: 1.5rem;
+  font-family: "bootstrap-icons";
+  font-weight: 400;
+  color: var(--eb-primary);
+}
+
+.eb-lab-goal {
+  margin: var(--eb-space-3) 0 var(--eb-space-4);
+  padding: var(--eb-space-3) var(--eb-space-4);
+  border-radius: var(--eb-radius-sm);
+  background: var(--eb-primary-soft);
+  box-shadow: inset 3px 0 0 var(--eb-primary);
+  color: var(--eb-ink);
+}
+.eb-lab-goal > :last-child,
+.eb-lab-result > :last-child,
+.eb-lab-question > :last-child {
+  margin-bottom: 0;
+}
+
+.eb-lab-panel {
+  margin: var(--eb-space-4) 0;
+  padding: var(--eb-space-4) var(--eb-space-5);
+  background: var(--eb-surface);
+  border: 1px solid var(--eb-border);
+  border-radius: var(--eb-radius);
+  box-shadow: var(--eb-shadow-sm);
+}
+.eb-lab-panel form {
+  --label-width: 11rem;
+  max-width: 100%;
+  margin: var(--eb-space-1) 0;
+}
+.eb-lab-panel form label {
+  color: var(--eb-ink);
+  font-weight: 600;
+}
+.eb-lab-panel input[type="range"],
+.eb-lab-panel input[type="radio"] {
+  accent-color: var(--eb-primary);
+}
+.eb-lab-panel form input:focus-visible,
+.eb-lab-panel form button:focus-visible {
+  outline: 3px solid var(--eb-primary);
+  outline-offset: 2px;
+}
+/* Botón «Restablecer valores» con el aspecto de .eb-btn-secondary */
+.eb-lab-panel form button {
+  margin-top: var(--eb-space-2);
+  padding: 0.55rem 1.1rem;
+  border: 1px solid var(--eb-primary-tint);
+  border-radius: var(--eb-radius-sm);
+  background: var(--eb-surface);
+  color: var(--eb-primary);
+  font-weight: 700;
+  cursor: pointer;
+}
+.eb-lab-panel form button:hover {
+  background: var(--eb-primary-soft);
+  border-color: var(--eb-primary);
+}
+
+.eb-lab-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--eb-space-1) var(--eb-space-4);
+  margin: var(--eb-space-2) 0 var(--eb-space-4);
+  font-size: 0.88rem;
+  color: var(--eb-muted);
+}
+.eb-lab-legend > p {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--eb-space-1) var(--eb-space-4);
+  margin: 0;
+}
+.eb-legend-item {
+  display: inline-block;
+}
+.eb-legend-item > .eb-swatch {
+  margin-right: 0.35rem;
+  vertical-align: 0.05rem;
+}
+.eb-lab-panel input[type="number"] {
+  padding: 0.15rem 0.35rem;
+  border: 1px solid var(--eb-border);
+  border-radius: 0.35rem;
+  color: var(--eb-ink);
+}
+.eb-swatch {
+  display: inline-block;
+  width: 1.6rem;
+  height: 0.8rem;
+  flex: none;
+  border-radius: 2px;
+}
+.eb-swatch-bar { background: var(--eb-primary-tint); }
+.eb-swatch-area-danger { background: rgba(180, 35, 24, 0.45); }
+.eb-swatch-area-warning { background: rgba(138, 83, 0, 0.25); }
+.eb-swatch-area-accent { background: rgba(13, 122, 116, 0.32); }
+.eb-swatch-line-danger,
+.eb-swatch-line-primary,
+.eb-swatch-line-ink,
+.eb-swatch-dash,
+.eb-swatch-solid {
+  height: 0;
+  border-radius: 0;
+  border-top: 3px solid var(--eb-danger);
+}
+.eb-swatch-line-primary { border-top-color: var(--eb-primary); }
+.eb-swatch-line-ink,
+.eb-swatch-solid { border-top-color: var(--eb-ink); border-top-width: 2px; }
+.eb-swatch-dash { border-top: 2px dashed var(--eb-ink); }
+
+.eb-lab-result {
+  margin: var(--eb-space-3) 0 var(--eb-space-4);
+  padding: var(--eb-space-4) var(--eb-space-5);
+  border: 1px solid var(--eb-border);
+  border-radius: var(--eb-radius);
+  background: var(--eb-surface-alt);
+}
+.eb-lab-result table {
+  margin-bottom: var(--eb-space-3);
+  font-size: 0.92rem;
+}
+
+.eb-lab-question {
+  margin: var(--eb-space-4) 0 var(--eb-space-7);
+  padding: var(--eb-space-4) var(--eb-space-5);
+  border: 1px dashed var(--eb-primary-tint);
+  border-radius: var(--eb-radius);
+}
+.eb-lab-question .callout {
+  margin-bottom: 0;
+}
+
+/* Gráficos del laboratorio: no desbordan la columna (solo en esta página) */
+main:has(#exp-normal) .cell-output-display svg {
+  max-width: 100%;
+  height: auto;
+}
+
+@media (max-width: 575.98px) {
+  .eb-lab-panel {
+    padding: var(--eb-space-3) var(--eb-space-4);
+  }
+  .eb-lab-panel form {
+    --label-width: 100%;
+    flex-wrap: wrap;
+  }
+  .eb-lab-result,
+  .eb-lab-question {
+    padding: var(--eb-space-3) var(--eb-space-4);
+  }
+}
+
+
+/* ------------------------------------------------------------
+   2) BLOQUES DE CITA (blockquote) — definiciones y avisos
+   ------------------------------------------------------------
+   Usados en el contenido para resaltar definiciones formales
+   (ej. "Teorema Central del Límite") y avisos conceptuales
+   (ej. "Correlación no implica causalidad"). Se les da un
+   estilo visual distinto al texto normal para que llamen
+   la atención sin ser tan intrusivos como una alerta de color. */
+.content blockquote,
+main blockquote {
+  border-left: 4px solid #2c3e50;
+  background-color: #f7f8fa;
+  padding: 0.75rem 1.25rem;
+  margin: 1.25rem 0;
+  border-radius: 0 4px 4px 0;
+}
+
+.content blockquote p:last-child,
+main blockquote p:last-child {
+  margin-bottom: 0;
+}
+
+
+/* ------------------------------------------------------------
+   3) BLOQUES DE CÓDIGO — mayor legibilidad
+   ------------------------------------------------------------ */
+
+/* Un poco más de aire interno en los bloques de código y bordes
+   redondeados suaves, para que no se sientan tan "pegados" al
+   texto que los rodea. */
+div.sourceCode {
+  border-radius: 6px;
+  margin: 1rem 0;
+}
+
+/* Tamaño de fuente ligeramente reducido en el código, útil
+   sobre todo en los notebooks con salidas largas. */
+pre.sourceCode code {
+  font-size: 0.88em;
+}
+
+
+/* ------------------------------------------------------------
+   4) TABLAS — más legibles en las comparativas de cada módulo
+   ------------------------------------------------------------
+   (ej. tabla de tipos de variable del Módulo 1, tabla de
+   errores Tipo I/II del Módulo 4, tabla de contingencia del
+   Módulo 6). */
+.content table,
+main table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 1.25rem 0;
+}
+
+.content table th,
+main table th {
+  background-color: #f0f2f5;
+  text-align: left;
+  padding: 0.5rem 0.75rem;
+  border-bottom: 2px solid #d0d4da;
+}
+
+.content table td,
+main table td {
+  padding: 0.5rem 0.75rem;
+  border-bottom: 1px solid #e5e7eb;
+}
+
+
+/* ------------------------------------------------------------
+   5) DIAGRAMAS MERMAID — centrado y espaciado
+   ------------------------------------------------------------
+   Cada módulo abre con un diagrama Mermaid a modo de mapa
+   conceptual; se centran y se les da algo de aire vertical
+   para que actúen como un respiro visual dentro del texto. */
+.mermaid,
+.cell-output-display svg {
+  display: block;
+  margin: 1.5rem auto;
+  max-width: 100%;
+}
+
+
+/* ------------------------------------------------------------
+   6) FÓRMULAS MATEMÁTICAS — algo de espacio de respiración
+   ------------------------------------------------------------
+   Las fórmulas en bloque ($$...$$) quedan muy pegadas al texto
+   circundante por defecto; les damos un poco más de margen
+   vertical para que se lean como un elemento propio. */
+.content .math.display,
+main .math.display {
+  margin: 1.25rem 0;
+  overflow-x: auto;
+}
+
+
+/* ------------------------------------------------------------
+   7) ENLACES — color acorde al tema "cosmo"
+   ------------------------------------------------------------
+   Un subrayado sutil solo al pasar el ratón, para que los
+   enlaces dentro del texto (referencias cruzadas entre
+   módulos, bibliografía) no compitan visualmente con el
+   texto normal salvo cuando se interactúa con ellos. */
+.content a:not(.sidebar-link):not(.nav-link),
+main a:not(.sidebar-link):not(.nav-link) {
+  text-decoration: none;
+}
+
+.content a:not(.sidebar-link):not(.nav-link):hover,
+main a:not(.sidebar-link):not(.nav-link):hover {
+  text-decoration: underline;
+}
+
+/* Figuras de los capítulos .qmd: Quarto les fija width/height sin img-fluid;
+   así se ajustan al ancho de la columna en lugar de desbordarla. */
+main .cell-output-display img.figure-img {
+  max-width: 100%;
+  height: auto;
+}
+
+/* Nombres de funciones largos en tablas y títulos: permitir el salto de línea */
+main table code,
+main :is(h1, h2, h3, h4) code {
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+
+/* Código en línea de los avisos «Ejecutar este cuaderno» (callout-note de las
+ * prácticas): rutas largas sin espacios, como /content/curso-aprendizaje-automatico,
+ * desbordaban la página a 375 px. Solo se parte la línea al mostrarla; el texto
+ * copiado es la ruta completa. No afecta a los bloques de código ni a las salidas:
+ * su código está dentro de pre, no es hijo directo de p o li. */
+main .callout-note .callout-body :is(p, li) > code {
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+
+/* Widgets (Observable JS): si sus bibliotecas no cargan (sin conexión), el aviso
+ * #aviso-widget-* sigue en la página y explica la situación; se ocultan entonces los
+ * mensajes de error técnicos. Con conexión, el aviso se retira y esta regla no actúa. */
+main:has(.callout[id^="aviso-widget"]) .observablehq--error {
+  display: none;
+}
+
+/* Pantallas estrechas: las fórmulas en bloque, el código y las tablas se desplazan
+ * dentro de su propia caja, en lugar de desplazar la página entera. */
+mjx-container[display="true"] {
+  display: block;
+  max-width: 100%;
+  overflow-x: auto;
+  overflow-y: hidden;
+}
+main pre,
+main div.sourceCode {
+  max-width: 100%;
+  overflow-x: auto;
+}
+@media (max-width: 767.98px) {
+  main table:not(.dataframe) {
+    display: block;
+    overflow-x: auto;
+  }
+}
+
+/* Bibliografía de Quarto (#refs): los DOI y URL largos pueden partirse en cualquier
+ * punto para no ensanchar la página en móvil; el destino del enlace no cambia. */
+.csl-bib-body .csl-entry a {
+  overflow-wrap: anywhere;
+}

@@ -1,0 +1,2320 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="es" xml:lang="es"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.10.18">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+
+<title>11&nbsp; Práctica: Atención y transformadores – Deep Learning con Python</title>
+<style>
+/* Default styles provided by pandoc.
+** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+*/
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: 1.5em;}
+div.column{flex: auto;}
+@media screen {
+div.columns{gap: min(4vw, 1.5em);}
+div.column{overflow-x: auto;}
+}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+/* CSS for syntax highlighting */
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+  }
+pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+</style>
+
+
+<script src="https://cdn.jsdelivr.net/npm/jquery@3.5.1/dist/jquery.min.js" integrity="sha384-ZvpUoO/+PpLXR1lu4jmpXWu80pZlYUAfxl5NsBMWOEPSjUn/6Z/hRTt8+pR6L4N2" crossorigin="anonymous"></script><script src="../../site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="../../site_libs/quarto-nav/headroom.min.js"></script>
+<script src="../../site_libs/clipboard/clipboard.min.js"></script>
+<script src="../../site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="../../site_libs/quarto-search/fuse.min.js"></script>
+<script src="../../site_libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="../../">
+<link href="../../notebooks/06_modelos_generativos/teoria.html" rel="next">
+<link href="../../notebooks/05_transformadores/teoria.html" rel="prev">
+<script src="../../site_libs/quarto-html/quarto.js" type="module"></script>
+<script src="../../site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="../../site_libs/quarto-html/popper.min.js"></script>
+<script src="../../site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="../../site_libs/quarto-html/anchor.min.js"></script>
+<link href="../../site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="../../site_libs/quarto-html/quarto-syntax-highlighting-64a204ab8560d761af7679ceaba22944.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<script src="../../site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="../../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="../../site_libs/bootstrap/bootstrap-816dd27da671f9fba5c49f66be31298f.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<script id="quarto-search-options" type="application/json">{
+  "location": "sidebar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "start",
+  "type": "textbox",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "show-item-context": false,
+  "language": {
+    "search-no-results-text": "No se han encontrado resultados",
+    "search-matching-documents-text": "documentos encontrados",
+    "search-copy-link-title": "Copiar el enlace en la búsqueda",
+    "search-hide-matches-text": "Ocultar resultados adicionales",
+    "search-more-match-text": "resultado adicional en este documento",
+    "search-more-matches-text": "resultados adicionales en este documento",
+    "search-clear-button-title": "Borrar",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "Cancelar",
+    "search-submit-button-title": "Enviar",
+    "search-label": "Buscar"
+  }
+}</script>
+<script src="https://cdn.jsdelivr.net/npm/requirejs@2.3.6/require.min.js" integrity="sha384-c9c+LnTbwQ3aujuU7ULEPVvgLs+Fn6fJUvIGTsuu1ZcCf11fiEubah0ttpca4ntM sha384-6V1/AdqZRWk1KAlWbKBlGhN7VG4iE/yAZcO6NZPMF8od0vukrvr0tg4qY6NSrItx" crossorigin="anonymous"></script>
+
+<script type="application/javascript">define('jquery', [],function() {return window.jQuery;})</script>
+
+  <script src="https://cdnjs.cloudflare.com/polyfill/v3/polyfill.min.js?features=es6"></script>
+  <script defer="" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-chtml.js" type="text/javascript"></script>
+
+<script type="text/javascript">
+const typesetMath = (el) => {
+  if (window.MathJax) {
+    // MathJax Typeset
+    window.MathJax.typeset([el]);
+  } else if (window.katex) {
+    // KaTeX Render
+    var mathElements = el.getElementsByClassName("math");
+    var macros = [];
+    for (var i = 0; i < mathElements.length; i++) {
+      var texText = mathElements[i].firstChild;
+      if (mathElements[i].tagName == "SPAN" && texText && texText.data) {
+        window.katex.render(texText.data, mathElements[i], {
+          displayMode: mathElements[i].classList.contains('display'),
+          throwOnError: false,
+          macros: macros,
+          fleqn: false
+        });
+      }
+    }
+  }
+}
+window.Quarto = {
+  typesetMath
+};
+</script>
+
+<link rel="stylesheet" href="../../styles.css">
+</head>
+
+<body class="nav-sidebar floating quarto-light">
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top">
+  <nav class="quarto-secondary-nav">
+    <div class="container-fluid d-flex">
+      <button type="button" class="quarto-btn-toggle btn" data-bs-toggle="collapse" role="button" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Alternar barra lateral" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+        <i class="bi bi-layout-text-sidebar-reverse"></i>
+      </button>
+        <nav class="quarto-page-breadcrumbs" aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="../../notebooks/05_transformadores/teoria.html">5&nbsp;Atención y transformadores</a></li><li class="breadcrumb-item"><a href="../../notebooks/05_transformadores/practica.html"><span class="chapter-number">11</span>&nbsp; <span class="chapter-title">Práctica</span></a></li></ol></nav>
+        <a class="flex-grow-1" role="navigation" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Alternar barra lateral" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">      
+        </a>
+      <button type="button" class="btn quarto-search-button" aria-label="Buscar" onclick="window.quartoOpenSearch();">
+        <i class="bi bi-search"></i>
+      </button>
+    </div>
+  </nav>
+</header>
+<!-- content -->
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article">
+<!-- sidebar -->
+  <nav id="quarto-sidebar" class="sidebar collapse collapse-horizontal quarto-sidebar-collapse-item sidebar-navigation floating overflow-auto">
+    <div class="pt-lg-2 mt-2 text-left sidebar-header sidebar-header-stacked">
+      <a href="../../index.html" class="sidebar-logo-link">
+      <img src="../../assets/logo.svg" alt="Logotipo del curso: una red neuronal de tres capas con un camino resaltado de la entrada a la salida" class="sidebar-logo light-content py-0 d-lg-inline d-none">
+      <img src="../../assets/logo.svg" alt="Logotipo del curso: una red neuronal de tres capas con un camino resaltado de la entrada a la salida" class="sidebar-logo dark-content py-0 d-lg-inline d-none">
+      </a>
+    <div class="sidebar-title mb-0 py-0">
+      <a href="../../">Deep Learning con Python</a> 
+        <div class="sidebar-tools-main">
+    <a href="https://github.com/JulioUQ/curso-deep-learning" title="Ejecutar el código" class="quarto-navigation-tool px-1" aria-label="Ejecutar el código"><i class="bi bi-github"></i></a>
+</div>
+    </div>
+      </div>
+        <div class="mt-2 flex-shrink-0 align-items-center">
+        <div class="sidebar-search">
+        <div id="quarto-search" class="" title="Buscar"></div>
+        </div>
+        </div>
+    <div class="sidebar-menu-container"> 
+    <ul class="list-unstyled mt-1">
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../index.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">1</span>&nbsp; <span class="chapter-title">Inicio</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-1" role="navigation" aria-expanded="false">
+ <span class="menu-text">1&nbsp;Fundamentos de las redes neuronales</span></a>
+          <a class="sidebar-item-toggle text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-1" role="navigation" aria-expanded="false" aria-label="Alternar sección">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-1" class="collapse list-unstyled sidebar-section depth1 ">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../notebooks/01_fundamentos_redes/teoria.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">2</span>&nbsp; <span class="chapter-title">Teoría</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../notebooks/01_fundamentos_redes/practica.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">3</span>&nbsp; <span class="chapter-title">Práctica</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-2" role="navigation" aria-expanded="false">
+ <span class="menu-text">2&nbsp;Entrenamiento y regularización</span></a>
+          <a class="sidebar-item-toggle text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-2" role="navigation" aria-expanded="false" aria-label="Alternar sección">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-2" class="collapse list-unstyled sidebar-section depth1 ">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../notebooks/02_entrenamiento_redes/teoria.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">4</span>&nbsp; <span class="chapter-title">Teoría</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../notebooks/02_entrenamiento_redes/practica.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">5</span>&nbsp; <span class="chapter-title">Práctica</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-3" role="navigation" aria-expanded="false">
+ <span class="menu-text">3&nbsp;Redes convolucionales</span></a>
+          <a class="sidebar-item-toggle text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-3" role="navigation" aria-expanded="false" aria-label="Alternar sección">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-3" class="collapse list-unstyled sidebar-section depth1 ">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../notebooks/03_redes_convolucionales/teoria.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">6</span>&nbsp; <span class="chapter-title">Teoría</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../notebooks/03_redes_convolucionales/practica.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">7</span>&nbsp; <span class="chapter-title">Práctica</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-4" role="navigation" aria-expanded="false">
+ <span class="menu-text">4&nbsp;Secuencias y redes recurrentes</span></a>
+          <a class="sidebar-item-toggle text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-4" role="navigation" aria-expanded="false" aria-label="Alternar sección">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-4" class="collapse list-unstyled sidebar-section depth1 ">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../notebooks/04_redes_recurrentes/teoria.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">8</span>&nbsp; <span class="chapter-title">Teoría</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../notebooks/04_redes_recurrentes/practica.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">9</span>&nbsp; <span class="chapter-title">Práctica</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-5" role="navigation" aria-expanded="true">
+ <span class="menu-text">5&nbsp;Atención y transformadores</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-5" role="navigation" aria-expanded="true" aria-label="Alternar sección">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-5" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../notebooks/05_transformadores/teoria.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">10</span>&nbsp; <span class="chapter-title">Teoría</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../notebooks/05_transformadores/practica.html" class="sidebar-item-text sidebar-link active">
+ <span class="menu-text"><span class="chapter-number">11</span>&nbsp; <span class="chapter-title">Práctica</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-6" role="navigation" aria-expanded="false">
+ <span class="menu-text">6&nbsp;Modelos generativos</span></a>
+          <a class="sidebar-item-toggle text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-6" role="navigation" aria-expanded="false" aria-label="Alternar sección">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-6" class="collapse list-unstyled sidebar-section depth1 ">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../notebooks/06_modelos_generativos/teoria.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">12</span>&nbsp; <span class="chapter-title">Teoría</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../notebooks/06_modelos_generativos/practica.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">13</span>&nbsp; <span class="chapter-title">Práctica</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-7" role="navigation" aria-expanded="false">
+ <span class="menu-text">Proyecto integrador</span></a>
+          <a class="sidebar-item-toggle text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-7" role="navigation" aria-expanded="false" aria-label="Alternar sección">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-7" class="collapse list-unstyled sidebar-section depth1 ">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../notebooks/07_proyecto_integrador/practica.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">14</span>&nbsp; <span class="chapter-title">Mantenimiento correctivo en 24 horas</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-8" role="navigation" aria-expanded="false">
+ <span class="menu-text">Apéndices</span></a>
+          <a class="sidebar-item-toggle text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-8" role="navigation" aria-expanded="false" aria-label="Alternar sección">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-8" class="collapse list-unstyled sidebar-section depth1 ">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../apendices/que_arquitectura_usar.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">A</span>&nbsp; <span class="chapter-title">¿Qué arquitectura usar?</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../apendices/lectura_critica.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">B</span>&nbsp; <span class="chapter-title">Lectura crítica</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../apendices/datos_planta.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">C</span>&nbsp; <span class="chapter-title">Datos de la planta</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../apendices/ampliaciones.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">D</span>&nbsp; <span class="chapter-title">Ampliaciones</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../apendices/notacion.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">E</span>&nbsp; <span class="chapter-title">Notación</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../apendices/glosario.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">F</span>&nbsp; <span class="chapter-title">Glosario</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+    </ul>
+    </div>
+</nav>
+<div id="quarto-sidebar-glass" class="quarto-sidebar-collapse-item" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item"></div>
+<!-- margin-sidebar -->
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <nav id="TOC" role="doc-toc" class="toc-active">
+    <h2 id="toc-title">Tabla de contenidos</h2>
+   
+  <ul>
+  <li><a href="#bloque-1.-el-corpus-y-la-partición-por-plantilla" id="toc-bloque-1.-el-corpus-y-la-partición-por-plantilla" class="nav-link active" data-scroll-target="#bloque-1.-el-corpus-y-la-partición-por-plantilla"><span class="header-section-number">11.1</span> Bloque 1. El corpus y la partición por plantilla</a>
+  <ul class="collapse">
+  <li><a href="#regla-de-partición-fijada-antes-de-entrenar" id="toc-regla-de-partición-fijada-antes-de-entrenar" class="nav-link" data-scroll-target="#regla-de-partición-fijada-antes-de-entrenar"><span class="header-section-number">11.1.1</span> Regla de partición, fijada antes de entrenar</a></li>
+  </ul></li>
+  <li><a href="#bloque-2.-del-texto-a-los-números" id="toc-bloque-2.-del-texto-a-los-números" class="nav-link" data-scroll-target="#bloque-2.-del-texto-a-los-números"><span class="header-section-number">11.2</span> Bloque 2. Del texto a los números</a>
+  <ul class="collapse">
+  <li><a href="#tf-idf-lo-que-conserva-y-lo-que-pierde" id="toc-tf-idf-lo-que-conserva-y-lo-que-pierde" class="nav-link" data-scroll-target="#tf-idf-lo-que-conserva-y-lo-que-pierde"><span class="header-section-number">11.2.1</span> TF-IDF: lo que conserva y lo que pierde</a></li>
+  <li><a href="#identificadores-con-relleno" id="toc-identificadores-con-relleno" class="nav-link" data-scroll-target="#identificadores-con-relleno"><span class="header-section-number">11.2.2</span> Identificadores con relleno</a></li>
+  </ul></li>
+  <li><a href="#bloque-3.-la-atención-comprobada" id="toc-bloque-3.-la-atención-comprobada" class="nav-link" data-scroll-target="#bloque-3.-la-atención-comprobada"><span class="header-section-number">11.3</span> Bloque 3. La atención, comprobada</a>
+  <ul class="collapse">
+  <li><a href="#el-ejemplo-a-mano-de-la-teoría" id="toc-el-ejemplo-a-mano-de-la-teoría" class="nav-link" data-scroll-target="#el-ejemplo-a-mano-de-la-teoría"><span class="header-section-number">11.3.1</span> El ejemplo a mano de la teoría</a></li>
+  <li><a href="#nuestra-atención-frente-a-nn.multiheadattention" id="toc-nuestra-atención-frente-a-nn.multiheadattention" class="nav-link" data-scroll-target="#nuestra-atención-frente-a-nn.multiheadattention"><span class="header-section-number">11.3.2</span> Nuestra atención frente a <code>nn.MultiheadAttention</code></a></li>
+  </ul></li>
+  <li><a href="#bloque-4.-cinco-modelos-con-las-mismas-particiones" id="toc-bloque-4.-cinco-modelos-con-las-mismas-particiones" class="nav-link" data-scroll-target="#bloque-4.-cinco-modelos-con-las-mismas-particiones"><span class="header-section-number">11.4</span> Bloque 4. Cinco modelos con las mismas particiones</a>
+  <ul class="collapse">
+  <li><a href="#comprobaciones-de-relleno-último-token-y-orden" id="toc-comprobaciones-de-relleno-último-token-y-orden" class="nav-link" data-scroll-target="#comprobaciones-de-relleno-último-token-y-orden"><span class="header-section-number">11.4.1</span> Comprobaciones de relleno, último token y orden</a></li>
+  <li><a href="#entrenamiento-y-criterios-de-selección" id="toc-entrenamiento-y-criterios-de-selección" class="nav-link" data-scroll-target="#entrenamiento-y-criterios-de-selección"><span class="header-section-number">11.4.2</span> Entrenamiento y criterios de selección</a></li>
+  <li><a href="#comparación-en-validación" id="toc-comparación-en-validación" class="nav-link" data-scroll-target="#comparación-en-validación"><span class="header-section-number">11.4.3</span> Comparación en validación</a></li>
+  <li><a href="#con-y-sin-información-posicional" id="toc-con-y-sin-información-posicional" class="nav-link" data-scroll-target="#con-y-sin-información-posicional"><span class="header-section-number">11.4.4</span> Con y sin información posicional</a></li>
+  <li><a href="#pares-de-desarrollo-donde-el-orden-o-la-negación-cambian-el-significado" id="toc-pares-de-desarrollo-donde-el-orden-o-la-negación-cambian-el-significado" class="nav-link" data-scroll-target="#pares-de-desarrollo-donde-el-orden-o-la-negación-cambian-el-significado"><span class="header-section-number">11.4.5</span> Pares de desarrollo donde el orden o la negación cambian el significado</a></li>
+  <li><a href="#qué-miran-las-cabezas-de-atención" id="toc-qué-miran-las-cabezas-de-atención" class="nav-link" data-scroll-target="#qué-miran-las-cabezas-de-atención"><span class="header-section-number">11.4.6</span> Qué miran las cabezas de atención</a></li>
+  </ul></li>
+  <li><a href="#bloque-5.-evaluación-final-en-la-prueba" id="toc-bloque-5.-evaluación-final-en-la-prueba" class="nav-link" data-scroll-target="#bloque-5.-evaluación-final-en-la-prueba"><span class="header-section-number">11.5</span> Bloque 5. Evaluación final en la prueba</a></li>
+  <li><a href="#conclusiones" id="toc-conclusiones" class="nav-link" data-scroll-target="#conclusiones"><span class="header-section-number">11.6</span> Conclusiones</a></li>
+  <li><a href="#ejercicios-propuestos" id="toc-ejercicios-propuestos" class="nav-link" data-scroll-target="#ejercicios-propuestos"><span class="header-section-number">11.7</span> Ejercicios propuestos</a></li>
+  <li><a href="#soluciones" id="toc-soluciones" class="nav-link" data-scroll-target="#soluciones"><span class="header-section-number">11.8</span> Soluciones</a></li>
+  <li><a href="#tiempo-de-ejecución" id="toc-tiempo-de-ejecución" class="nav-link" data-scroll-target="#tiempo-de-ejecución"><span class="header-section-number">11.9</span> Tiempo de ejecución</a></li>
+  </ul>
+<div class="toc-actions"><ul><li><a href="https://github.com/JulioUQ/curso-deep-learning/issues/new" class="toc-action"><i class="bi bi-github"></i>Informar sobre problema</a></li></ul></div></nav>
+    </div>
+<!-- main -->
+<main class="content" id="quarto-document-content">
+
+<header id="title-block-header" class="quarto-title-block default"><nav class="quarto-page-breadcrumbs quarto-title-breadcrumbs d-none d-lg-block" aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="../../notebooks/05_transformadores/teoria.html">5&nbsp;Atención y transformadores</a></li><li class="breadcrumb-item"><a href="../../notebooks/05_transformadores/practica.html"><span class="chapter-number">11</span>&nbsp; <span class="chapter-title">Práctica</span></a></li></ol></nav>
+<div class="quarto-title">
+<h1 class="title"><span class="chapter-number">11</span>&nbsp; <span class="chapter-title">Práctica: Atención y transformadores</span></h1>
+</div>
+
+
+
+<div class="quarto-title-meta">
+
+    
+  
+    
+  </div>
+  
+
+
+</header>
+
+
+<p>Aplicamos los conceptos de la <a href="../../notebooks/05_transformadores/teoria.html">teoría del módulo</a> a los partes de mantenimiento de la planta: textos breves en español que hay que clasificar según si describen un problema pendiente. La práctica tiene cinco bloques:</p>
+<ol type="1">
+<li><strong>El corpus y la partición por plantilla.</strong> Generamos los partes y los repartimos de forma que validación y prueba contengan plantillas que el entrenamiento no ha visto.</li>
+<li><strong>Del texto a los números.</strong> Tokens, vocabulario aprendido solo con el entrenamiento, palabras desconocidas y TF-IDF.</li>
+<li><strong>La atención, comprobada.</strong> El ejemplo a mano de la teoría, nuestra atención escalada frente a <code>nn.MultiheadAttention</code> y el papel de la máscara de relleno.</li>
+<li><strong>Cinco modelos.</strong> La clase mayoritaria, TF-IDF con regresión logística, una bolsa de <em>embeddings</em>, una GRU y un Transformer pequeño con y sin información posicional, con las mismas particiones.</li>
+<li><strong>Evaluación final.</strong> El modelo elegido y las referencias en la prueba, consultada una sola vez.</li>
+</ol>
+<div class="callout callout-style-simple callout-warning callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Advertencia</span>Datos sintéticos
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>Todos los partes de esta práctica son <strong>sintéticos</strong>: los genera en memoria el simulador de la planta del curso (<code>dl_toolkit.synthetic_plant</code>), con la semilla de desarrollo 2026, sin descargas ni archivos. Salen de diez plantillas de frase con componentes, síntomas y coletillas sorteados, así que su vocabulario es pequeño y muy repetitivo. Los resultados ilustran cómo se construye y se evalúa un clasificador de texto, <strong>no</strong> cómo funcionaría con partes reales. El apéndice <a href="../../apendices/datos_planta.html">Datos de la planta sintética</a> describe el contrato de los partes.</p>
+</div>
+</div>
+<div class="callout callout-style-simple callout-note callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Nota</span>Ejecutar este cuaderno
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>El cuaderno funciona sin conexión y solo con CPU: no descarga textos, modelos ni pesos preentrenados. Entrena doce redes pequeñas (cuatro arquitecturas con tres semillas) y tarda unos minutos. Necesita PyTorch, scikit-learn y el paquete del curso, <code>dl_toolkit</code>, que está en la carpeta <code>src/</code> de la raíz del repositorio y que el cuaderno importa con una ruta relativa.</p>
+<ul>
+<li><strong>En tu ordenador:</strong> con una copia local del repositorio, crea el entorno virtual e instala las dependencias desde la raíz siguiendo el orden de <code>CLAUDE.md</code>: primero PyTorch para CPU (<code>python -m pip install -r requirements-cpu.txt</code>) y después el resto (<code>python -m pip install -r requirements.txt</code>). Abre este cuaderno con Jupyter <strong>desde su carpeta</strong>, <code>notebooks/05_transformadores/</code>. Si lo copias a otro sitio, conserva la estructura: dos niveles por encima del cuaderno debe estar la carpeta <code>src/</code> con <code>dl_toolkit/</code> dentro.</li>
+<li><strong>En Google Colab (copia manual):</strong> Colab trae PyTorch y scikit-learn instalados, pero no el paquete del curso. Sube este cuaderno con <em>Archivo › Subir cuaderno</em> y, en el panel <em>Archivos</em>, crea en la carpeta de trabajo (<code>/content</code>) una carpeta <code>src/dl_toolkit/</code> con los archivos <code>__init__.py</code>, <code>synthetic_plant.py</code>, <code>splits.py</code> y <code>training.py</code> del repositorio. La celda siguiente busca el paquete primero en <code>../../src</code> y después en <code>src/</code>, junto al cuaderno. Esta vía no se ha probado en Colab y las cifras pueden variar ligeramente con otras versiones de las librerías o con otro número de hilos.</li>
+</ul>
+<p>Si la celda no encuentra el paquete, se detiene con un mensaje que explica dónde lo busca.</p>
+</div>
+</div>
+<div id="ecb6fb6d" class="cell" data-execution_count="1">
+<details class="code-fold">
+<summary>Código</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb1"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> sys</span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> pathlib <span class="im">import</span> Path</span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a><span class="co"># dl_toolkit está en la carpeta src/ de la raíz del repositorio: desde la carpeta de</span></span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a><span class="co"># este cuaderno, ../../src. En una copia manual en Colab, src/ junto al cuaderno.</span></span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> candidata <span class="kw">in</span> (Path(<span class="st">"../../src"</span>), Path(<span class="st">"src"</span>)):</span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> (candidata <span class="op">/</span> <span class="st">"dl_toolkit"</span> <span class="op">/</span> <span class="st">"training.py"</span>).is_file():</span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a>        <span class="cf">if</span> <span class="bu">str</span>(candidata) <span class="kw">not</span> <span class="kw">in</span> sys.path:</span>
+<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a>            sys.path.append(<span class="bu">str</span>(candidata))</span>
+<span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a>        <span class="cf">break</span></span>
+<span id="cb1-11"><a href="#cb1-11" aria-hidden="true" tabindex="-1"></a><span class="cf">else</span>:</span>
+<span id="cb1-12"><a href="#cb1-12" aria-hidden="true" tabindex="-1"></a>    <span class="cf">raise</span> <span class="pp">FileNotFoundError</span>(</span>
+<span id="cb1-13"><a href="#cb1-13" aria-hidden="true" tabindex="-1"></a>        <span class="st">"No se encuentra el paquete dl_toolkit. Ejecuta el cuaderno desde su carpeta del "</span></span>
+<span id="cb1-14"><a href="#cb1-14" aria-hidden="true" tabindex="-1"></a>        <span class="st">"repositorio o copia src/dl_toolkit/ junto al cuaderno (ver «Ejecutar este cuaderno»)."</span></span>
+<span id="cb1-15"><a href="#cb1-15" aria-hidden="true" tabindex="-1"></a>    )</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+</div>
+<div id="a5734b1f" class="cell" data-execution_count="2">
+<details class="code-fold">
+<summary>Código</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb2"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> math</span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> re</span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> time</span>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> collections <span class="im">import</span> Counter</span>
+<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> numpy <span class="im">as</span> np</span>
+<span id="cb2-7"><a href="#cb2-7" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> pandas <span class="im">as</span> pd</span>
+<span id="cb2-8"><a href="#cb2-8" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> matplotlib.pyplot <span class="im">as</span> plt</span>
+<span id="cb2-9"><a href="#cb2-9" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> torch</span>
+<span id="cb2-10"><a href="#cb2-10" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> torch <span class="im">import</span> nn</span>
+<span id="cb2-11"><a href="#cb2-11" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-12"><a href="#cb2-12" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> sklearn.dummy <span class="im">import</span> DummyClassifier</span>
+<span id="cb2-13"><a href="#cb2-13" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> sklearn.feature_extraction.text <span class="im">import</span> TfidfVectorizer</span>
+<span id="cb2-14"><a href="#cb2-14" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> sklearn.linear_model <span class="im">import</span> LogisticRegression</span>
+<span id="cb2-15"><a href="#cb2-15" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> sklearn.metrics <span class="im">import</span> accuracy_score, confusion_matrix, f1_score</span>
+<span id="cb2-16"><a href="#cb2-16" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-17"><a href="#cb2-17" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> dl_toolkit.synthetic_plant <span class="im">import</span> SEMILLA_DESARROLLO, generar_partes</span>
+<span id="cb2-18"><a href="#cb2-18" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> dl_toolkit.splits <span class="im">import</span> comprobar_grupos_disjuntos, particion_por_grupos</span>
+<span id="cb2-19"><a href="#cb2-19" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> dl_toolkit.training <span class="im">import</span> entrenar_epoca, perdida_media, predecir</span>
+<span id="cb2-20"><a href="#cb2-20" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-21"><a href="#cb2-21" aria-hidden="true" tabindex="-1"></a>SEMILLA <span class="op">=</span> SEMILLA_DESARROLLO   <span class="co"># 2026: partes y partición por plantilla</span></span>
+<span id="cb2-22"><a href="#cb2-22" aria-hidden="true" tabindex="-1"></a>SEMILLAS_REDES <span class="op">=</span> (<span class="dv">0</span>, <span class="dv">1</span>, <span class="dv">2</span>)     <span class="co"># inicialización, orden de los lotes y dropout de cada red</span></span>
+<span id="cb2-23"><a href="#cb2-23" aria-hidden="true" tabindex="-1"></a>HILOS <span class="op">=</span> <span class="dv">2</span>                      <span class="co"># fijado tras medir en CPU; otro número puede cambiar los últimos decimales</span></span>
+<span id="cb2-24"><a href="#cb2-24" aria-hidden="true" tabindex="-1"></a>torch.set_num_threads(HILOS)</span>
+<span id="cb2-25"><a href="#cb2-25" aria-hidden="true" tabindex="-1"></a>inicio_cuaderno <span class="op">=</span> time.perf_counter()</span>
+<span id="cb2-26"><a href="#cb2-26" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"PyTorch </span><span class="sc">{</span>torch<span class="sc">.</span>__version__<span class="sc">}</span><span class="ss">; dispositivo: CPU; hilos: </span><span class="sc">{</span>torch<span class="sc">.</span>get_num_threads()<span class="sc">}</span><span class="ss">"</span>)</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output cell-output-stdout">
+<pre><code>PyTorch 2.15.0+cpu; dispositivo: CPU; hilos: 2</code></pre>
+</div>
+</div>
+<section id="bloque-1.-el-corpus-y-la-partición-por-plantilla" class="level2" data-number="11.1">
+<h2 data-number="11.1" class="anchored" data-anchor-id="bloque-1.-el-corpus-y-la-partición-por-plantilla"><span class="header-section-number">11.1</span> Bloque 1. El corpus y la partición por plantilla</h2>
+<p><code>generar_partes</code> devuelve 1600 partes con la semilla 2026. Cada parte tiene un identificador, la <strong>plantilla</strong> de la que procede (<code>T01</code> a <code>T10</code>), el texto y la etiqueta <code>requiere_intervencion</code>:</p>
+<ul>
+<li><strong>1, requiere intervención:</strong> el parte describe un problema que sigue pendiente;</li>
+<li><strong>0, no requiere intervención:</strong> el parte dice que no hay problema o que ya se ha resuelto.</li>
+</ul>
+<p>Cada plantilla tiene dos formas con etiquetas opuestas y casi las mismas palabras. A veces cambia una negación; en <code>T02</code> y <code>T09</code> cambia <strong>solo el orden</strong> de los hechos, con exactamente las mismas palabras.</p>
+<div id="43e1fb17" class="cell" data-execution_count="3">
+<details class="code-fold">
+<summary>Código</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb4"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a>partes <span class="op">=</span> generar_partes(n<span class="op">=</span><span class="dv">1600</span>, semilla<span class="op">=</span>SEMILLA)</span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a>CLASES <span class="op">=</span> [<span class="st">"no requiere (0)"</span>, <span class="st">"requiere (1)"</span>]</span>
+<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(partes.shape, <span class="st">"| proporción de la clase 1:"</span>, <span class="bu">round</span>(partes[<span class="st">"requiere_intervencion"</span>].mean(), <span class="dv">3</span>))</span>
+<span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a>partes.head()</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output cell-output-stdout">
+<pre><code>(1600, 4) | proporción de la clase 1: 0.482</code></pre>
+</div>
+<div class="cell-output cell-output-display" data-execution_count="3">
+<div>
+
+
+<table class="dataframe caption-top table table-sm table-striped small" data-border="1">
+<thead>
+<tr class="header">
+<th data-quarto-table-cell-role="th"></th>
+<th data-quarto-table-cell-role="th">parte_id</th>
+<th data-quarto-table-cell-role="th">plantilla_id</th>
+<th data-quarto-table-cell-role="th">texto</th>
+<th data-quarto-table-cell-role="th">requiere_intervencion</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">0</th>
+<td>PT00001</td>
+<td>T02</td>
+<td>Ronda rutinaria. Primero apareció vibración an...</td>
+<td>0</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">1</th>
+<td>PT00002</td>
+<td>T03</td>
+<td>Turno de mañana. No persiste fuga de aceite en...</td>
+<td>0</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">2</th>
+<td>PT00003</td>
+<td>T06</td>
+<td>Vibración anómala en la válvula: aumenta tras ...</td>
+<td>1</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">3</th>
+<td>PT00004</td>
+<td>T02</td>
+<td>Turno de mañana. Primero apareció desgaste vis...</td>
+<td>0</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">4</th>
+<td>PT00005</td>
+<td>T08</td>
+<td>Se revisa el compresor: no hay fuga de aceite.</td>
+<td>0</td>
+</tr>
+</tbody>
+</table>
+
+</div>
+</div>
+</div>
+<section id="regla-de-partición-fijada-antes-de-entrenar" class="level3" data-number="11.1.1">
+<h3 data-number="11.1.1" class="anchored" data-anchor-id="regla-de-partición-fijada-antes-de-entrenar"><span class="header-section-number">11.1.1</span> Regla de partición, fijada antes de entrenar</h3>
+<p>Para medir si un modelo generaliza a <strong>frases nuevas</strong>, y no a plantillas ya vistas, cada plantilla va entera a una sola partición. Usamos <code>particion_por_grupos</code> con la regla y la semilla de todo el curso: fracciones 60/20/20 sobre las <strong>diez plantillas</strong>, semilla 2026. Eso da seis plantillas de entrenamiento, dos de validación y dos de prueba. La asignación no se cambia después de ver ningún resultado.</p>
+<div id="cfc8d6c5" class="cell" data-execution_count="4">
+<details class="code-fold">
+<summary>Código</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb6"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a>partes[<span class="st">"particion"</span>] <span class="op">=</span> particion_por_grupos(partes[<span class="st">"plantilla_id"</span>], fracciones<span class="op">=</span>(<span class="fl">0.6</span>, <span class="fl">0.2</span>, <span class="fl">0.2</span>), semilla<span class="op">=</span>SEMILLA)</span>
+<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a>comprobar_grupos_disjuntos(partes[<span class="st">"plantilla_id"</span>], partes[<span class="st">"particion"</span>], nombre<span class="op">=</span><span class="st">"plantilla_id"</span>)</span>
+<span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb6-4"><a href="#cb6-4" aria-hidden="true" tabindex="-1"></a>ORDEN <span class="op">=</span> [<span class="st">"entrenamiento"</span>, <span class="st">"validacion"</span>, <span class="st">"prueba"</span>]</span>
+<span id="cb6-5"><a href="#cb6-5" aria-hidden="true" tabindex="-1"></a>resumen <span class="op">=</span> (partes.groupby(<span class="st">"particion"</span>)</span>
+<span id="cb6-6"><a href="#cb6-6" aria-hidden="true" tabindex="-1"></a>           .agg(plantillas<span class="op">=</span>(<span class="st">"plantilla_id"</span>, <span class="kw">lambda</span> s: <span class="st">", "</span>.join(<span class="bu">sorted</span>(s.unique()))),</span>
+<span id="cb6-7"><a href="#cb6-7" aria-hidden="true" tabindex="-1"></a>                textos<span class="op">=</span>(<span class="st">"texto"</span>, <span class="st">"size"</span>),</span>
+<span id="cb6-8"><a href="#cb6-8" aria-hidden="true" tabindex="-1"></a>                clase_0<span class="op">=</span>(<span class="st">"requiere_intervencion"</span>, <span class="kw">lambda</span> s: <span class="bu">int</span>((s <span class="op">==</span> <span class="dv">0</span>).<span class="bu">sum</span>())),</span>
+<span id="cb6-9"><a href="#cb6-9" aria-hidden="true" tabindex="-1"></a>                clase_1<span class="op">=</span>(<span class="st">"requiere_intervencion"</span>, <span class="st">"sum"</span>))</span>
+<span id="cb6-10"><a href="#cb6-10" aria-hidden="true" tabindex="-1"></a>           .reindex(ORDEN))</span>
+<span id="cb6-11"><a href="#cb6-11" aria-hidden="true" tabindex="-1"></a><span class="cf">assert</span> (resumen[[<span class="st">"clase_0"</span>, <span class="st">"clase_1"</span>]] <span class="op">&gt;</span> <span class="dv">0</span>).<span class="bu">all</span>().<span class="bu">all</span>(), <span class="st">"alguna partición no tiene las dos clases"</span></span>
+<span id="cb6-12"><a href="#cb6-12" aria-hidden="true" tabindex="-1"></a>resumen</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output cell-output-display" data-execution_count="4">
+<div>
+
+
+<table class="dataframe caption-top table table-sm table-striped small" data-border="1">
+<thead>
+<tr class="header">
+<th data-quarto-table-cell-role="th"></th>
+<th data-quarto-table-cell-role="th">plantillas</th>
+<th data-quarto-table-cell-role="th">textos</th>
+<th data-quarto-table-cell-role="th">clase_0</th>
+<th data-quarto-table-cell-role="th">clase_1</th>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">particion</th>
+<th data-quarto-table-cell-role="th"></th>
+<th data-quarto-table-cell-role="th"></th>
+<th data-quarto-table-cell-role="th"></th>
+<th data-quarto-table-cell-role="th"></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">entrenamiento</th>
+<td>T01, T02, T04, T07, T09, T10</td>
+<td>962</td>
+<td>521</td>
+<td>441</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">validacion</th>
+<td>T03, T06</td>
+<td>311</td>
+<td>160</td>
+<td>151</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">prueba</th>
+<td>T05, T08</td>
+<td>327</td>
+<td>148</td>
+<td>179</td>
+</tr>
+</tbody>
+</table>
+
+</div>
+</div>
+</div>
+<p>Ejemplos de las plantillas de <strong>desarrollo</strong> (entrenamiento y validación), una frase de cada clase. Las plantillas de prueba no se miran hasta el bloque 5.</p>
+<div id="38b6b3d6" class="cell" data-execution_count="5">
+<details class="code-fold">
+<summary>Código</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb7"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a>desarrollo <span class="op">=</span> partes[partes[<span class="st">"particion"</span>] <span class="op">!=</span> <span class="st">"prueba"</span>]</span>
+<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a>ejemplos <span class="op">=</span> (desarrollo.sort_values(<span class="st">"parte_id"</span>).groupby([<span class="st">"plantilla_id"</span>, <span class="st">"requiere_intervencion"</span>])[<span class="st">"texto"</span>].first()</span>
+<span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a>            .unstack().rename(columns<span class="op">=</span>{<span class="dv">0</span>: <span class="st">"0: no requiere"</span>, <span class="dv">1</span>: <span class="st">"1: requiere"</span>}).rename_axis(columns<span class="op">=</span><span class="va">None</span>))</span>
+<span id="cb7-4"><a href="#cb7-4" aria-hidden="true" tabindex="-1"></a>ejemplos.insert(<span class="dv">0</span>, <span class="st">"partición"</span>, desarrollo.groupby(<span class="st">"plantilla_id"</span>)[<span class="st">"particion"</span>].first())</span>
+<span id="cb7-5"><a href="#cb7-5" aria-hidden="true" tabindex="-1"></a><span class="cf">with</span> pd.option_context(<span class="st">"display.max_colwidth"</span>, <span class="dv">130</span>):</span>
+<span id="cb7-6"><a href="#cb7-6" aria-hidden="true" tabindex="-1"></a>    display(ejemplos)</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output cell-output-display">
+<div>
+
+
+<table class="dataframe caption-top table table-sm table-striped small" data-border="1">
+<thead>
+<tr class="header">
+<th data-quarto-table-cell-role="th"></th>
+<th data-quarto-table-cell-role="th">partición</th>
+<th data-quarto-table-cell-role="th">0: no requiere</th>
+<th data-quarto-table-cell-role="th">1: requiere</th>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">plantilla_id</th>
+<th data-quarto-table-cell-role="th"></th>
+<th data-quarto-table-cell-role="th"></th>
+<th data-quarto-table-cell-role="th"></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">T01</th>
+<td>entrenamiento</td>
+<td>No se detecta vibración anómala en el motor.</td>
+<td>Se detecta holgura en la válvula.</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">T02</th>
+<td>entrenamiento</td>
+<td>Ronda rutinaria. Primero apareció vibración anómala y después se ajustó el filtro. Se anota en el registro.</td>
+<td>Primero se ajustó el motor y después apareció desgaste visible.</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">T03</th>
+<td>validacion</td>
+<td>Turno de mañana. No persiste fuga de aceite en el filtro tras la revisión. Sin otras incidencias.</td>
+<td>Turno de mañana. Persiste sobrecalentamiento en la correa tras la revisión.</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">T04</th>
+<td>entrenamiento</td>
+<td>El filtro no presenta sobrecalentamiento; no se recomienda parar.</td>
+<td>Turno de mañana. El motor presenta holgura; se recomienda parar.</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">T06</th>
+<td>validacion</td>
+<td>Turno de mañana. Vibración anómala en el rodamiento: desaparece tras el arranque. Se anota en el registro.</td>
+<td>Vibración anómala en la válvula: aumenta tras el arranque.</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">T07</th>
+<td>entrenamiento</td>
+<td>Ronda rutinaria. Se indica fuga de aceite en la bomba y se ha corregido. Se anota en el registro.</td>
+<td>Turno de mañana. Se indica vibración anómala en la correa y no se ha corregido.</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">T09</th>
+<td>entrenamiento</td>
+<td>Volvió a aparecer sobrecalentamiento en el compresor, pero se corrigió. Sin otras incidencias.</td>
+<td>Ronda rutinaria. Se corrigió fuga de aceite en el compresor, pero volvió a aparecer.</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">T10</th>
+<td>entrenamiento</td>
+<td>Sin sobrecalentamiento en el filtro durante la ronda.</td>
+<td>Ronda rutinaria. Con vibración anómala en la correa durante la ronda. Sin otras incidencias.</td>
+</tr>
+</tbody>
+</table>
+
+</div>
+</div>
+</div>
+<p>La partición deja seis plantillas en entrenamiento (962 partes), dos en validación (<code>T03</code> y <code>T06</code>, 311 partes) y dos en prueba (<code>T05</code> y <code>T08</code>, 327 partes). Las tres particiones tienen las dos clases, cerca de la mitad de cada una. Tres consecuencias de esta asignación, que conviene tener presentes al leer los resultados:</p>
+<ul>
+<li><strong>Las dos plantillas de orden, <code>T02</code> y <code>T09</code>, quedan en entrenamiento.</strong> Ni la validación ni la prueba contienen pares que solo se distingan por el orden. Para ver el efecto de las posiciones habrá que mirar también el ajuste al entrenamiento.</li>
+<li><strong>Validación y prueba son plantillas nuevas.</strong> Un modelo puede acertar mucho en el entrenamiento y fallar en ellas, porque las frases no se parecen a nada visto.</li>
+<li><strong>Dos plantillas por partición son muy poca variedad.</strong> Las cifras de validación y de prueba dependen mucho de cómo se escriban esas dos plantillas concretas.</li>
+</ul>
+</section>
+</section>
+<section id="bloque-2.-del-texto-a-los-números" class="level2" data-number="11.2">
+<h2 data-number="11.2" class="anchored" data-anchor-id="bloque-2.-del-texto-a-los-números"><span class="header-section-number">11.2</span> Bloque 2. Del texto a los números</h2>
+<p><strong>Tokens.</strong> Pasamos el texto a minúsculas y lo cortamos en palabras y signos de puntuación. <strong>Vocabulario.</strong> Se construye <strong>solo con el entrenamiento</strong>: un número por cada token visto allí, más dos reservados, <code>&lt;pad&gt;</code> (0, relleno) y <code>&lt;unk&gt;</code> (1, token desconocido). Un token de validación o de prueba que no aparece en el entrenamiento se convierte en <code>&lt;unk&gt;</code>: el modelo no sabe nada de él.</p>
+<div id="446877d2" class="cell" data-execution_count="6">
+<details class="code-fold">
+<summary>Código</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb8"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> tokenizar(texto):</span>
+<span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> re.findall(<span class="vs">r"</span><span class="dv">\w</span><span class="op">+</span><span class="cf">|</span><span class="pp">[^</span><span class="dv">\w\s</span><span class="pp">]</span><span class="vs">"</span>, texto.lower())</span>
+<span id="cb8-3"><a href="#cb8-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-4"><a href="#cb8-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-5"><a href="#cb8-5" aria-hidden="true" tabindex="-1"></a>partes[<span class="st">"tokens"</span>] <span class="op">=</span> partes[<span class="st">"texto"</span>].<span class="bu">map</span>(tokenizar)</span>
+<span id="cb8-6"><a href="#cb8-6" aria-hidden="true" tabindex="-1"></a>ent, val, prueba <span class="op">=</span> (partes[partes[<span class="st">"particion"</span>] <span class="op">==</span> p] <span class="cf">for</span> p <span class="kw">in</span> ORDEN)</span>
+<span id="cb8-7"><a href="#cb8-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-8"><a href="#cb8-8" aria-hidden="true" tabindex="-1"></a>PAD, UNK <span class="op">=</span> <span class="dv">0</span>, <span class="dv">1</span></span>
+<span id="cb8-9"><a href="#cb8-9" aria-hidden="true" tabindex="-1"></a>vocabulario <span class="op">=</span> {<span class="st">"&lt;pad&gt;"</span>: PAD, <span class="st">"&lt;unk&gt;"</span>: UNK}</span>
+<span id="cb8-10"><a href="#cb8-10" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> tokens <span class="kw">in</span> ent[<span class="st">"tokens"</span>]:</span>
+<span id="cb8-11"><a href="#cb8-11" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> t <span class="kw">in</span> tokens:</span>
+<span id="cb8-12"><a href="#cb8-12" aria-hidden="true" tabindex="-1"></a>        vocabulario.setdefault(t, <span class="bu">len</span>(vocabulario))</span>
+<span id="cb8-13"><a href="#cb8-13" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"Vocabulario de entrenamiento: </span><span class="sc">{</span><span class="bu">len</span>(vocabulario)<span class="sc">}</span><span class="ss"> entradas (incluidas &lt;pad&gt; y &lt;unk&gt;)"</span>)</span>
+<span id="cb8-14"><a href="#cb8-14" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-15"><a href="#cb8-15" aria-hidden="true" tabindex="-1"></a>filas <span class="op">=</span> {}</span>
+<span id="cb8-16"><a href="#cb8-16" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> nombre, df <span class="kw">in</span> [(<span class="st">"validación"</span>, val), (<span class="st">"prueba"</span>, prueba)]:</span>
+<span id="cb8-17"><a href="#cb8-17" aria-hidden="true" tabindex="-1"></a>    todos <span class="op">=</span> [t <span class="cf">for</span> tokens <span class="kw">in</span> df[<span class="st">"tokens"</span>] <span class="cf">for</span> t <span class="kw">in</span> tokens]</span>
+<span id="cb8-18"><a href="#cb8-18" aria-hidden="true" tabindex="-1"></a>    fuera <span class="op">=</span> [t <span class="cf">for</span> t <span class="kw">in</span> todos <span class="cf">if</span> t <span class="kw">not</span> <span class="kw">in</span> vocabulario]</span>
+<span id="cb8-19"><a href="#cb8-19" aria-hidden="true" tabindex="-1"></a>    filas[nombre] <span class="op">=</span> {<span class="st">"tokens"</span>: <span class="bu">len</span>(todos), <span class="st">"fuera del vocabulario"</span>: <span class="bu">len</span>(fuera),</span>
+<span id="cb8-20"><a href="#cb8-20" aria-hidden="true" tabindex="-1"></a>                     <span class="st">"proporción"</span>: <span class="bu">round</span>(<span class="bu">len</span>(fuera) <span class="op">/</span> <span class="bu">len</span>(todos), <span class="dv">3</span>),</span>
+<span id="cb8-21"><a href="#cb8-21" aria-hidden="true" tabindex="-1"></a>                     <span class="st">"tokens distintos fuera"</span>: <span class="bu">len</span>(<span class="bu">set</span>(fuera)),</span>
+<span id="cb8-22"><a href="#cb8-22" aria-hidden="true" tabindex="-1"></a>                     <span class="st">"partes con alguno fuera"</span>: <span class="bu">int</span>(df[<span class="st">"tokens"</span>].<span class="bu">map</span>(<span class="kw">lambda</span> ts: <span class="bu">any</span>(t <span class="kw">not</span> <span class="kw">in</span> vocabulario <span class="cf">for</span> t <span class="kw">in</span> ts)).<span class="bu">sum</span>())}</span>
+<span id="cb8-23"><a href="#cb8-23" aria-hidden="true" tabindex="-1"></a>display(pd.DataFrame.from_dict(filas, orient<span class="op">=</span><span class="st">"index"</span>))</span>
+<span id="cb8-24"><a href="#cb8-24" aria-hidden="true" tabindex="-1"></a>fuera_val <span class="op">=</span> Counter(t <span class="cf">for</span> tokens <span class="kw">in</span> val[<span class="st">"tokens"</span>] <span class="cf">for</span> t <span class="kw">in</span> tokens <span class="cf">if</span> t <span class="kw">not</span> <span class="kw">in</span> vocabulario)</span>
+<span id="cb8-25"><a href="#cb8-25" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">"Tokens de validación fuera del vocabulario, por frecuencia:"</span>, <span class="bu">dict</span>(fuera_val.most_common()))</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output cell-output-stdout">
+<pre><code>Vocabulario de entrenamiento: 58 entradas (incluidas &lt;pad&gt; y &lt;unk&gt;)</code></pre>
+</div>
+<div class="cell-output cell-output-display">
+<div>
+
+
+<table class="dataframe caption-top table table-sm table-striped small" data-border="1">
+<thead>
+<tr class="header">
+<th data-quarto-table-cell-role="th"></th>
+<th data-quarto-table-cell-role="th">tokens</th>
+<th data-quarto-table-cell-role="th">fuera del vocabulario</th>
+<th data-quarto-table-cell-role="th">proporción</th>
+<th data-quarto-table-cell-role="th">tokens distintos fuera</th>
+<th data-quarto-table-cell-role="th">partes con alguno fuera</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">validación</th>
+<td>4498</td>
+<td>1081</td>
+<td>0.240</td>
+<td>7</td>
+<td>311</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">prueba</th>
+<td>4397</td>
+<td>1215</td>
+<td>0.276</td>
+<td>9</td>
+<td>327</td>
+</tr>
+</tbody>
+</table>
+
+</div>
+</div>
+<div class="cell-output cell-output-stdout">
+<pre><code>Tokens de validación fuera del vocabulario, por frecuencia: {'tras': 311, 'persiste': 163, 'revisión': 163, ':': 148, 'arranque': 148, 'aumenta': 76, 'desaparece': 72}</code></pre>
+</div>
+</div>
+<p>El vocabulario de entrenamiento tiene solo 58 entradas: los partes son muy repetitivos. Aun así, en validación el 24 % de los tokens (1081 de 4498) no aparece en el entrenamiento, y en prueba, el 27,6 % (1215 de 4397). <strong>Todos</strong> los partes de validación y de prueba tienen al menos un token desconocido. En validación son 7 tokens distintos, y varios son justo los que deciden la clase: «persiste» en <code>T03</code>, y «aumenta» y «desaparece» en <code>T06</code>. En <code>T06</code>, las dos formas («…: aumenta tras el arranque» y «…: desaparece tras el arranque») solo se diferencian en un token, y ese token es <code>&lt;unk&gt;</code> en las dos: para cualquier modelo, la única diferencia entre ellas desaparece. <strong>Ningún modelo de esta práctica puede distinguir las dos formas de <code>T06</code></strong>; en <code>T03</code>, la única pista es la presencia de «no».</p>
+<section id="tf-idf-lo-que-conserva-y-lo-que-pierde" class="level3" data-number="11.2.1">
+<h3 data-number="11.2.1" class="anchored" data-anchor-id="tf-idf-lo-que-conserva-y-lo-que-pierde"><span class="header-section-number">11.2.1</span> TF-IDF: lo que conserva y lo que pierde</h3>
+<p>TF-IDF, como en la Parte 2, representa cada texto por el peso de cada token del vocabulario, <strong>sin orden</strong>. Lo ajustamos solo con el entrenamiento, con los mismos tokens. Buscamos en el entrenamiento dos partes con <strong>exactamente los mismos tokens</strong> y etiquetas opuestas, y comparamos sus vectores.</p>
+<div id="aebe0125" class="cell" data-execution_count="7">
+<details class="code-fold">
+<summary>Código</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb11"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a>tfidf <span class="op">=</span> TfidfVectorizer(analyzer<span class="op">=</span>tokenizar).fit(ent[<span class="st">"texto"</span>])      <span class="co"># vocabulario e IDF solo con entrenamiento</span></span>
+<span id="cb11-2"><a href="#cb11-2" aria-hidden="true" tabindex="-1"></a>bolsas <span class="op">=</span> ent[<span class="st">"tokens"</span>].<span class="bu">map</span>(<span class="kw">lambda</span> ts: <span class="bu">tuple</span>(<span class="bu">sorted</span>(ts)))</span>
+<span id="cb11-3"><a href="#cb11-3" aria-hidden="true" tabindex="-1"></a>par <span class="op">=</span> <span class="va">None</span></span>
+<span id="cb11-4"><a href="#cb11-4" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> _, grupo <span class="kw">in</span> ent.assign(bolsa<span class="op">=</span>bolsas).groupby(<span class="st">"bolsa"</span>):</span>
+<span id="cb11-5"><a href="#cb11-5" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> grupo[<span class="st">"requiere_intervencion"</span>].nunique() <span class="op">==</span> <span class="dv">2</span>:</span>
+<span id="cb11-6"><a href="#cb11-6" aria-hidden="true" tabindex="-1"></a>        par <span class="op">=</span> (grupo[grupo[<span class="st">"requiere_intervencion"</span>] <span class="op">==</span> <span class="dv">1</span>].iloc[<span class="dv">0</span>], grupo[grupo[<span class="st">"requiere_intervencion"</span>] <span class="op">==</span> <span class="dv">0</span>].iloc[<span class="dv">0</span>])</span>
+<span id="cb11-7"><a href="#cb11-7" aria-hidden="true" tabindex="-1"></a>        <span class="cf">break</span></span>
+<span id="cb11-8"><a href="#cb11-8" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> fila <span class="kw">in</span> par:</span>
+<span id="cb11-9"><a href="#cb11-9" aria-hidden="true" tabindex="-1"></a>    <span class="bu">print</span>(<span class="ss">f"[</span><span class="sc">{</span>fila[<span class="st">'plantilla_id'</span>]<span class="sc">}</span><span class="ss">, etiqueta </span><span class="sc">{</span>fila[<span class="st">'requiere_intervencion'</span>]<span class="sc">}</span><span class="ss">] </span><span class="sc">{</span>fila[<span class="st">'texto'</span>]<span class="sc">}</span><span class="ss">"</span>)</span>
+<span id="cb11-10"><a href="#cb11-10" aria-hidden="true" tabindex="-1"></a>v1, v0 <span class="op">=</span> tfidf.transform([par[<span class="dv">0</span>][<span class="st">"texto"</span>], par[<span class="dv">1</span>][<span class="st">"texto"</span>]]).toarray()</span>
+<span id="cb11-11"><a href="#cb11-11" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">"¿Vectores TF-IDF idénticos?"</span>, np.allclose(v1, v0))</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output cell-output-stdout">
+<pre><code>[T09, etiqueta 1] Ronda rutinaria. Se corrigió ruido metálico en el eje, pero volvió a aparecer. Se anota en el registro.
+[T09, etiqueta 0] Ronda rutinaria. Volvió a aparecer ruido metálico en el eje, pero se corrigió. Se anota en el registro.
+¿Vectores TF-IDF idénticos? True</code></pre>
+</div>
+</div>
+<p>Los dos partes de <code>T09</code> tienen exactamente los mismos tokens y etiquetas opuestas: en uno, el problema volvió a aparecer después de corregirlo; en el otro, se corrigió después de volver a aparecer. Sus vectores TF-IDF son <strong>idénticos</strong>, así que cualquier modelo que solo vea TF-IDF les dará la misma predicción. TF-IDF conserva <strong>qué</strong> palabras aparecen y cuánto informan; pierde <strong>dónde</strong> aparecen y con qué otras se combinan.</p>
+</section>
+<section id="identificadores-con-relleno" class="level3" data-number="11.2.2">
+<h3 data-number="11.2.2" class="anchored" data-anchor-id="identificadores-con-relleno"><span class="header-section-number">11.2.2</span> Identificadores con relleno</h3>
+<p>Las redes reciben cada texto como una fila de identificadores de longitud fija, <code>L_MAX = 32</code>, rellenada <strong>por la derecha</strong> con <code>&lt;pad&gt;</code> (0). La máscara de relleno es simplemente <code>x != 0</code>.</p>
+<div id="e8c1312e" class="cell" data-execution_count="8">
+<details class="code-fold">
+<summary>Código</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb13"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a>L_MAX <span class="op">=</span> <span class="dv">32</span></span>
+<span id="cb13-2"><a href="#cb13-2" aria-hidden="true" tabindex="-1"></a><span class="cf">assert</span> partes[<span class="st">"tokens"</span>].<span class="bu">map</span>(<span class="bu">len</span>).<span class="bu">max</span>() <span class="op">&lt;=</span> L_MAX, <span class="st">"algún parte supera L_MAX"</span></span>
+<span id="cb13-3"><a href="#cb13-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb13-4"><a href="#cb13-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb13-5"><a href="#cb13-5" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> a_ids(df):</span>
+<span id="cb13-6"><a href="#cb13-6" aria-hidden="true" tabindex="-1"></a>    X <span class="op">=</span> np.full((<span class="bu">len</span>(df), L_MAX), PAD, dtype<span class="op">=</span>np.int64)</span>
+<span id="cb13-7"><a href="#cb13-7" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> i, tokens <span class="kw">in</span> <span class="bu">enumerate</span>(df[<span class="st">"tokens"</span>]):</span>
+<span id="cb13-8"><a href="#cb13-8" aria-hidden="true" tabindex="-1"></a>        X[i, :<span class="bu">len</span>(tokens)] <span class="op">=</span> [vocabulario.get(t, UNK) <span class="cf">for</span> t <span class="kw">in</span> tokens]</span>
+<span id="cb13-9"><a href="#cb13-9" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> torch.tensor(X)</span>
+<span id="cb13-10"><a href="#cb13-10" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb13-11"><a href="#cb13-11" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb13-12"><a href="#cb13-12" aria-hidden="true" tabindex="-1"></a>X <span class="op">=</span> {nombre: a_ids(df) <span class="cf">for</span> nombre, df <span class="kw">in</span> <span class="bu">zip</span>(ORDEN, (ent, val, prueba))}</span>
+<span id="cb13-13"><a href="#cb13-13" aria-hidden="true" tabindex="-1"></a>y <span class="op">=</span> {nombre: torch.tensor(df[<span class="st">"requiere_intervencion"</span>].to_numpy()) <span class="cf">for</span> nombre, df <span class="kw">in</span> <span class="bu">zip</span>(ORDEN, (ent, val, prueba))}</span>
+<span id="cb13-14"><a href="#cb13-14" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>({nombre: <span class="bu">tuple</span>(x.shape) <span class="cf">for</span> nombre, x <span class="kw">in</span> X.items()})</span>
+<span id="cb13-15"><a href="#cb13-15" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">"Primer parte de entrenamiento:"</span>, ent[<span class="st">"texto"</span>].iloc[<span class="dv">0</span>])</span>
+<span id="cb13-16"><a href="#cb13-16" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">"Identificadores:"</span>, X[<span class="st">"entrenamiento"</span>][<span class="dv">0</span>].tolist())</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output cell-output-stdout">
+<pre><code>{'entrenamiento': (962, 32), 'validacion': (311, 32), 'prueba': (327, 32)}
+Primer parte de entrenamiento: Ronda rutinaria. Primero apareció vibración anómala y después se ajustó el filtro. Se anota en el registro.
+Identificadores: [2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 4, 11, 15, 16, 13, 17, 4, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]</code></pre>
+</div>
+</div>
+</section>
+</section>
+<section id="bloque-3.-la-atención-comprobada" class="level2" data-number="11.3">
+<h2 data-number="11.3" class="anchored" data-anchor-id="bloque-3.-la-atención-comprobada"><span class="header-section-number">11.3</span> Bloque 3. La atención, comprobada</h2>
+<section id="el-ejemplo-a-mano-de-la-teoría" class="level3" data-number="11.3.1">
+<h3 data-number="11.3.1" class="anchored" data-anchor-id="el-ejemplo-a-mano-de-la-teoría"><span class="header-section-number">11.3.1</span> El ejemplo a mano de la teoría</h3>
+<p>En la frase «no hay holgura», la consulta de «holgura» es <span class="math inline">\(q = (2, 0)\)</span>; las claves de «no», «hay» y «holgura» son <span class="math inline">\((1, 0)\)</span>, <span class="math inline">\((0, 1)\)</span> y <span class="math inline">\((0, 0)\)</span>; y sus valores, <span class="math inline">\((1, 0)\)</span>, <span class="math inline">\((0, 1)\)</span> y <span class="math inline">\((0, 1)\)</span>. Con <span class="math inline">\(d_k = 2\)</span>, los pesos son <span class="math inline">\(\mathrm{softmax}(q K^\top / \sqrt{2})\)</span> y la salida, la media de los valores con esos pesos.</p>
+<div id="c7e71122" class="cell" data-execution_count="9">
+<details class="code-fold">
+<summary>Código</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb15"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb15-1"><a href="#cb15-1" aria-hidden="true" tabindex="-1"></a>q <span class="op">=</span> torch.tensor([[<span class="fl">2.0</span>, <span class="fl">0.0</span>]])</span>
+<span id="cb15-2"><a href="#cb15-2" aria-hidden="true" tabindex="-1"></a>K <span class="op">=</span> torch.tensor([[<span class="fl">1.0</span>, <span class="fl">0.0</span>], [<span class="fl">0.0</span>, <span class="fl">1.0</span>], [<span class="fl">0.0</span>, <span class="fl">0.0</span>]])</span>
+<span id="cb15-3"><a href="#cb15-3" aria-hidden="true" tabindex="-1"></a>V <span class="op">=</span> torch.tensor([[<span class="fl">1.0</span>, <span class="fl">0.0</span>], [<span class="fl">0.0</span>, <span class="fl">1.0</span>], [<span class="fl">0.0</span>, <span class="fl">1.0</span>]])</span>
+<span id="cb15-4"><a href="#cb15-4" aria-hidden="true" tabindex="-1"></a>puntuaciones <span class="op">=</span> q <span class="op">@</span> K.T <span class="op">/</span> math.sqrt(<span class="dv">2</span>)</span>
+<span id="cb15-5"><a href="#cb15-5" aria-hidden="true" tabindex="-1"></a>pesos <span class="op">=</span> torch.softmax(puntuaciones, dim<span class="op">=-</span><span class="dv">1</span>)</span>
+<span id="cb15-6"><a href="#cb15-6" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">"puntuaciones:"</span>, puntuaciones.numpy().<span class="bu">round</span>(<span class="dv">3</span>))</span>
+<span id="cb15-7"><a href="#cb15-7" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">"pesos:       "</span>, pesos.numpy().<span class="bu">round</span>(<span class="dv">3</span>))</span>
+<span id="cb15-8"><a href="#cb15-8" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">"salida:      "</span>, (pesos <span class="op">@</span> V).numpy().<span class="bu">round</span>(<span class="dv">3</span>))</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output cell-output-stdout">
+<pre><code>puntuaciones: [[1.414 0.    0.   ]]
+pesos:        [[0.673 0.164 0.164]]
+salida:       [[0.673 0.327]]</code></pre>
+</div>
+</div>
+</section>
+<section id="nuestra-atención-frente-a-nn.multiheadattention" class="level3" data-number="11.3.2">
+<h3 data-number="11.3.2" class="anchored" data-anchor-id="nuestra-atención-frente-a-nn.multiheadattention"><span class="header-section-number">11.3.2</span> Nuestra atención frente a <code>nn.MultiheadAttention</code></h3>
+<p>Escribimos la atención multicabeza con operaciones elementales, <strong>usando las mismas proyecciones</strong> que una capa <code>nn.MultiheadAttention</code> (sus matrices <span class="math inline">\(W^Q\)</span>, <span class="math inline">\(W^K\)</span>, <span class="math inline">\(W^V\)</span> y <span class="math inline">\(W^O\)</span>), y comparamos las dos salidas con un lote de dos frases, la segunda con dos posiciones de relleno. La máscara de relleno pone <span class="math inline">\(-\infty\)</span> en las puntuaciones de las <strong>claves</strong> de relleno, así que su peso tras la softmax es exactamente 0.</p>
+<div id="24de3217" class="cell" data-execution_count="10">
+<details class="code-fold">
+<summary>Código</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb17"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb17-1"><a href="#cb17-1" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> atencion_multicabeza(x, capa, relleno):</span>
+<span id="cb17-2"><a href="#cb17-2" aria-hidden="true" tabindex="-1"></a>    <span class="co"># x: (lote, L, d); relleno: (lote, L), True en las posiciones de relleno.</span></span>
+<span id="cb17-3"><a href="#cb17-3" aria-hidden="true" tabindex="-1"></a>    lote, L, d <span class="op">=</span> x.shape</span>
+<span id="cb17-4"><a href="#cb17-4" aria-hidden="true" tabindex="-1"></a>    h <span class="op">=</span> capa.num_heads</span>
+<span id="cb17-5"><a href="#cb17-5" aria-hidden="true" tabindex="-1"></a>    dk <span class="op">=</span> d <span class="op">//</span> h</span>
+<span id="cb17-6"><a href="#cb17-6" aria-hidden="true" tabindex="-1"></a>    Wq, Wk, Wv <span class="op">=</span> capa.in_proj_weight.split(d)</span>
+<span id="cb17-7"><a href="#cb17-7" aria-hidden="true" tabindex="-1"></a>    bq, bk, bv <span class="op">=</span> capa.in_proj_bias.split(d)</span>
+<span id="cb17-8"><a href="#cb17-8" aria-hidden="true" tabindex="-1"></a>    separar <span class="op">=</span> <span class="kw">lambda</span> t: t.view(lote, L, h, dk).transpose(<span class="dv">1</span>, <span class="dv">2</span>)            <span class="co"># (lote, h, L, dk)</span></span>
+<span id="cb17-9"><a href="#cb17-9" aria-hidden="true" tabindex="-1"></a>    Q, K, V <span class="op">=</span> separar(x <span class="op">@</span> Wq.T <span class="op">+</span> bq), separar(x <span class="op">@</span> Wk.T <span class="op">+</span> bk), separar(x <span class="op">@</span> Wv.T <span class="op">+</span> bv)</span>
+<span id="cb17-10"><a href="#cb17-10" aria-hidden="true" tabindex="-1"></a>    puntuaciones <span class="op">=</span> Q <span class="op">@</span> K.transpose(<span class="op">-</span><span class="dv">2</span>, <span class="op">-</span><span class="dv">1</span>) <span class="op">/</span> math.sqrt(dk)                <span class="co"># (lote, h, L, L)</span></span>
+<span id="cb17-11"><a href="#cb17-11" aria-hidden="true" tabindex="-1"></a>    puntuaciones <span class="op">=</span> puntuaciones.masked_fill(relleno[:, <span class="va">None</span>, <span class="va">None</span>, :], <span class="bu">float</span>(<span class="st">"-inf"</span>))</span>
+<span id="cb17-12"><a href="#cb17-12" aria-hidden="true" tabindex="-1"></a>    pesos <span class="op">=</span> torch.softmax(puntuaciones, dim<span class="op">=-</span><span class="dv">1</span>)</span>
+<span id="cb17-13"><a href="#cb17-13" aria-hidden="true" tabindex="-1"></a>    salida <span class="op">=</span> (pesos <span class="op">@</span> V).transpose(<span class="dv">1</span>, <span class="dv">2</span>).reshape(lote, L, d)              <span class="co"># concatenar cabezas</span></span>
+<span id="cb17-14"><a href="#cb17-14" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> capa.out_proj(salida), pesos</span>
+<span id="cb17-15"><a href="#cb17-15" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb17-16"><a href="#cb17-16" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb17-17"><a href="#cb17-17" aria-hidden="true" tabindex="-1"></a>torch.manual_seed(<span class="dv">0</span>)</span>
+<span id="cb17-18"><a href="#cb17-18" aria-hidden="true" tabindex="-1"></a>capa <span class="op">=</span> nn.MultiheadAttention(embed_dim<span class="op">=</span><span class="dv">8</span>, num_heads<span class="op">=</span><span class="dv">2</span>, batch_first<span class="op">=</span><span class="va">True</span>)</span>
+<span id="cb17-19"><a href="#cb17-19" aria-hidden="true" tabindex="-1"></a>x <span class="op">=</span> torch.randn(<span class="dv">2</span>, <span class="dv">5</span>, <span class="dv">8</span>)</span>
+<span id="cb17-20"><a href="#cb17-20" aria-hidden="true" tabindex="-1"></a>relleno <span class="op">=</span> torch.tensor([[<span class="va">False</span>] <span class="op">*</span> <span class="dv">5</span>, [<span class="va">False</span>, <span class="va">False</span>, <span class="va">False</span>, <span class="va">True</span>, <span class="va">True</span>]])</span>
+<span id="cb17-21"><a href="#cb17-21" aria-hidden="true" tabindex="-1"></a><span class="cf">with</span> torch.no_grad():</span>
+<span id="cb17-22"><a href="#cb17-22" aria-hidden="true" tabindex="-1"></a>    propia, pesos_propios <span class="op">=</span> atencion_multicabeza(x, capa, relleno)</span>
+<span id="cb17-23"><a href="#cb17-23" aria-hidden="true" tabindex="-1"></a>    referencia, pesos_ref <span class="op">=</span> capa(x, x, x, key_padding_mask<span class="op">=</span>relleno, average_attn_weights<span class="op">=</span><span class="va">False</span>)</span>
+<span id="cb17-24"><a href="#cb17-24" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">"Salidas iguales:"</span>, torch.allclose(propia, referencia, atol<span class="op">=</span><span class="fl">1e-6</span>))</span>
+<span id="cb17-25"><a href="#cb17-25" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">"Pesos iguales:  "</span>, torch.allclose(pesos_propios, pesos_ref, atol<span class="op">=</span><span class="fl">1e-6</span>))</span>
+<span id="cb17-26"><a href="#cb17-26" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">"Peso máximo sobre claves de relleno:"</span>, pesos_ref[<span class="dv">1</span>, :, :, <span class="dv">3</span>:].<span class="bu">max</span>().item())</span>
+<span id="cb17-27"><a href="#cb17-27" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">"Cada fila de pesos suma 1:"</span>, torch.allclose(pesos_ref.<span class="bu">sum</span>(<span class="op">-</span><span class="dv">1</span>), torch.ones(<span class="dv">2</span>, <span class="dv">2</span>, <span class="dv">5</span>)))</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output cell-output-stdout">
+<pre><code>Salidas iguales: True
+Pesos iguales:   True
+Peso máximo sobre claves de relleno: 0.0
+Cada fila de pesos suma 1: True</code></pre>
+</div>
+</div>
+<p>La comprobación da los números de la teoría: con la consulta de «holgura», «no» recibe un peso de 0,673 y «hay» y «holgura», 0,164 cada uno, así que la salida es <span class="math inline">\((0{,}673;\ 0{,}327)\)</span>. Nuestra atención multicabeza, escrita con productos de matrices, máscara y softmax, da <strong>las mismas salidas y los mismos pesos</strong> que <code>nn.MultiheadAttention</code> cuando usa sus proyecciones. Las claves de relleno reciben un peso exactamente 0, y los pesos de cada consulta suman 1 sobre las claves válidas.</p>
+</section>
+</section>
+<section id="bloque-4.-cinco-modelos-con-las-mismas-particiones" class="level2" data-number="11.4">
+<h2 data-number="11.4" class="anchored" data-anchor-id="bloque-4.-cinco-modelos-con-las-mismas-particiones"><span class="header-section-number">11.4</span> Bloque 4. Cinco modelos con las mismas particiones</h2>
+<p><strong>Referencias.</strong> La clase mayoritaria del entrenamiento y una regresión logística sobre TF-IDF.</p>
+<p><strong>Redes.</strong> Todas usan <em>embeddings</em> de 32 dimensiones aprendidos desde cero, la máscara de relleno y una capa lineal final con dos salidas:</p>
+<ul>
+<li><strong>bolsa de <em>embeddings</em>:</strong> media de los <em>embeddings</em> de los tokens válidos; sin orden, como TF-IDF, pero con vectores aprendidos;</li>
+<li><strong>GRU:</strong> una capa GRU de 32 unidades; clasifica con su salida en el <strong>último token válido</strong> de cada parte, no en la última posición del relleno;</li>
+<li><strong>Transformer:</strong> un bloque codificador (<code>nn.TransformerEncoderLayer</code>, 4 cabezas, red interna de 64 unidades, <em>dropout</em> 0,1) con la máscara de relleno, seguido de la <strong>media de las salidas de los tokens válidos</strong>. Se entrena <strong>con</strong> codificación posicional sinusoidal y <strong>sin</strong> ella; todo lo demás es igual.</li>
+</ul>
+<div id="7f13bf47" class="cell" data-execution_count="11">
+<details class="code-fold">
+<summary>Código</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb19"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb19-1"><a href="#cb19-1" aria-hidden="true" tabindex="-1"></a>D <span class="op">=</span> <span class="dv">32</span>           <span class="co"># dimensión de los embeddings y de los estados</span></span>
+<span id="cb19-2"><a href="#cb19-2" aria-hidden="true" tabindex="-1"></a>POS_MAX <span class="op">=</span> <span class="dv">64</span>     <span class="co"># longitud máxima de la codificación posicional (mayor que L_MAX para las comprobaciones)</span></span>
+<span id="cb19-3"><a href="#cb19-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb19-4"><a href="#cb19-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb19-5"><a href="#cb19-5" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> media_valida(h, validos):</span>
+<span id="cb19-6"><a href="#cb19-6" aria-hidden="true" tabindex="-1"></a>    <span class="co"># Media de h (lote, L, d) sobre las posiciones válidas: el relleno no cuenta.</span></span>
+<span id="cb19-7"><a href="#cb19-7" aria-hidden="true" tabindex="-1"></a>    m <span class="op">=</span> validos.unsqueeze(<span class="op">-</span><span class="dv">1</span>).to(h.dtype)</span>
+<span id="cb19-8"><a href="#cb19-8" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> (h <span class="op">*</span> m).<span class="bu">sum</span>(dim<span class="op">=</span><span class="dv">1</span>) <span class="op">/</span> m.<span class="bu">sum</span>(dim<span class="op">=</span><span class="dv">1</span>)</span>
+<span id="cb19-9"><a href="#cb19-9" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb19-10"><a href="#cb19-10" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb19-11"><a href="#cb19-11" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> codificacion_senoidal(L, d):</span>
+<span id="cb19-12"><a href="#cb19-12" aria-hidden="true" tabindex="-1"></a>    posicion <span class="op">=</span> torch.arange(L).unsqueeze(<span class="dv">1</span>)</span>
+<span id="cb19-13"><a href="#cb19-13" aria-hidden="true" tabindex="-1"></a>    i <span class="op">=</span> torch.arange(<span class="dv">0</span>, d, <span class="dv">2</span>)</span>
+<span id="cb19-14"><a href="#cb19-14" aria-hidden="true" tabindex="-1"></a>    angulo <span class="op">=</span> posicion <span class="op">/</span> <span class="dv">10000</span> <span class="op">**</span> (i <span class="op">/</span> d)</span>
+<span id="cb19-15"><a href="#cb19-15" aria-hidden="true" tabindex="-1"></a>    pe <span class="op">=</span> torch.zeros(L, d)</span>
+<span id="cb19-16"><a href="#cb19-16" aria-hidden="true" tabindex="-1"></a>    pe[:, <span class="dv">0</span>::<span class="dv">2</span>], pe[:, <span class="dv">1</span>::<span class="dv">2</span>] <span class="op">=</span> torch.sin(angulo), torch.cos(angulo)</span>
+<span id="cb19-17"><a href="#cb19-17" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> pe</span>
+<span id="cb19-18"><a href="#cb19-18" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb19-19"><a href="#cb19-19" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb19-20"><a href="#cb19-20" aria-hidden="true" tabindex="-1"></a><span class="kw">class</span> BolsaEmbeddings(nn.Module):</span>
+<span id="cb19-21"><a href="#cb19-21" aria-hidden="true" tabindex="-1"></a>    <span class="kw">def</span> <span class="fu">__init__</span>(<span class="va">self</span>, n_vocab):</span>
+<span id="cb19-22"><a href="#cb19-22" aria-hidden="true" tabindex="-1"></a>        <span class="bu">super</span>().<span class="fu">__init__</span>()</span>
+<span id="cb19-23"><a href="#cb19-23" aria-hidden="true" tabindex="-1"></a>        <span class="va">self</span>.emb <span class="op">=</span> nn.Embedding(n_vocab, D, padding_idx<span class="op">=</span>PAD)</span>
+<span id="cb19-24"><a href="#cb19-24" aria-hidden="true" tabindex="-1"></a>        <span class="va">self</span>.salida <span class="op">=</span> nn.Linear(D, <span class="dv">2</span>)</span>
+<span id="cb19-25"><a href="#cb19-25" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb19-26"><a href="#cb19-26" aria-hidden="true" tabindex="-1"></a>    <span class="kw">def</span> forward(<span class="va">self</span>, x):</span>
+<span id="cb19-27"><a href="#cb19-27" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span> <span class="va">self</span>.salida(media_valida(<span class="va">self</span>.emb(x), x <span class="op">!=</span> PAD))</span>
+<span id="cb19-28"><a href="#cb19-28" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb19-29"><a href="#cb19-29" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb19-30"><a href="#cb19-30" aria-hidden="true" tabindex="-1"></a><span class="kw">class</span> ClasificadorGRU(nn.Module):</span>
+<span id="cb19-31"><a href="#cb19-31" aria-hidden="true" tabindex="-1"></a>    <span class="kw">def</span> <span class="fu">__init__</span>(<span class="va">self</span>, n_vocab):</span>
+<span id="cb19-32"><a href="#cb19-32" aria-hidden="true" tabindex="-1"></a>        <span class="bu">super</span>().<span class="fu">__init__</span>()</span>
+<span id="cb19-33"><a href="#cb19-33" aria-hidden="true" tabindex="-1"></a>        <span class="va">self</span>.emb <span class="op">=</span> nn.Embedding(n_vocab, D, padding_idx<span class="op">=</span>PAD)</span>
+<span id="cb19-34"><a href="#cb19-34" aria-hidden="true" tabindex="-1"></a>        <span class="va">self</span>.gru <span class="op">=</span> nn.GRU(D, D, batch_first<span class="op">=</span><span class="va">True</span>)</span>
+<span id="cb19-35"><a href="#cb19-35" aria-hidden="true" tabindex="-1"></a>        <span class="va">self</span>.salida <span class="op">=</span> nn.Linear(D, <span class="dv">2</span>)</span>
+<span id="cb19-36"><a href="#cb19-36" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb19-37"><a href="#cb19-37" aria-hidden="true" tabindex="-1"></a>    <span class="kw">def</span> estados(<span class="va">self</span>, x):</span>
+<span id="cb19-38"><a href="#cb19-38" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span> <span class="va">self</span>.gru(<span class="va">self</span>.emb(x))[<span class="dv">0</span>]                       <span class="co"># (lote, L, D)</span></span>
+<span id="cb19-39"><a href="#cb19-39" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb19-40"><a href="#cb19-40" aria-hidden="true" tabindex="-1"></a>    <span class="kw">def</span> forward(<span class="va">self</span>, x):</span>
+<span id="cb19-41"><a href="#cb19-41" aria-hidden="true" tabindex="-1"></a>        ultimo <span class="op">=</span> (x <span class="op">!=</span> PAD).<span class="bu">sum</span>(dim<span class="op">=</span><span class="dv">1</span>) <span class="op">-</span> <span class="dv">1</span>                    <span class="co"># índice del último token válido</span></span>
+<span id="cb19-42"><a href="#cb19-42" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span> <span class="va">self</span>.salida(<span class="va">self</span>.estados(x)[torch.arange(<span class="bu">len</span>(x)), ultimo])</span>
+<span id="cb19-43"><a href="#cb19-43" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb19-44"><a href="#cb19-44" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb19-45"><a href="#cb19-45" aria-hidden="true" tabindex="-1"></a><span class="kw">class</span> TransformerPequeno(nn.Module):</span>
+<span id="cb19-46"><a href="#cb19-46" aria-hidden="true" tabindex="-1"></a>    <span class="kw">def</span> <span class="fu">__init__</span>(<span class="va">self</span>, n_vocab, posiciones<span class="op">=</span><span class="va">True</span>):</span>
+<span id="cb19-47"><a href="#cb19-47" aria-hidden="true" tabindex="-1"></a>        <span class="bu">super</span>().<span class="fu">__init__</span>()</span>
+<span id="cb19-48"><a href="#cb19-48" aria-hidden="true" tabindex="-1"></a>        <span class="va">self</span>.posiciones <span class="op">=</span> posiciones</span>
+<span id="cb19-49"><a href="#cb19-49" aria-hidden="true" tabindex="-1"></a>        <span class="va">self</span>.emb <span class="op">=</span> nn.Embedding(n_vocab, D, padding_idx<span class="op">=</span>PAD)</span>
+<span id="cb19-50"><a href="#cb19-50" aria-hidden="true" tabindex="-1"></a>        <span class="va">self</span>.register_buffer(<span class="st">"pe"</span>, codificacion_senoidal(POS_MAX, D))</span>
+<span id="cb19-51"><a href="#cb19-51" aria-hidden="true" tabindex="-1"></a>        <span class="va">self</span>.bloque <span class="op">=</span> nn.TransformerEncoderLayer(D, nhead<span class="op">=</span><span class="dv">4</span>, dim_feedforward<span class="op">=</span><span class="dv">64</span>, dropout<span class="op">=</span><span class="fl">0.1</span>, batch_first<span class="op">=</span><span class="va">True</span>)</span>
+<span id="cb19-52"><a href="#cb19-52" aria-hidden="true" tabindex="-1"></a>        <span class="va">self</span>.salida <span class="op">=</span> nn.Linear(D, <span class="dv">2</span>)</span>
+<span id="cb19-53"><a href="#cb19-53" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb19-54"><a href="#cb19-54" aria-hidden="true" tabindex="-1"></a>    <span class="kw">def</span> entrada(<span class="va">self</span>, x):</span>
+<span id="cb19-55"><a href="#cb19-55" aria-hidden="true" tabindex="-1"></a>        h <span class="op">=</span> <span class="va">self</span>.emb(x) <span class="op">*</span> math.sqrt(D)</span>
+<span id="cb19-56"><a href="#cb19-56" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span> h <span class="op">+</span> <span class="va">self</span>.pe[: x.shape[<span class="dv">1</span>]] <span class="cf">if</span> <span class="va">self</span>.posiciones <span class="cf">else</span> h</span>
+<span id="cb19-57"><a href="#cb19-57" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb19-58"><a href="#cb19-58" aria-hidden="true" tabindex="-1"></a>    <span class="kw">def</span> forward(<span class="va">self</span>, x):</span>
+<span id="cb19-59"><a href="#cb19-59" aria-hidden="true" tabindex="-1"></a>        validos <span class="op">=</span> x <span class="op">!=</span> PAD</span>
+<span id="cb19-60"><a href="#cb19-60" aria-hidden="true" tabindex="-1"></a>        h <span class="op">=</span> <span class="va">self</span>.bloque(<span class="va">self</span>.entrada(x), src_key_padding_mask<span class="op">=~</span>validos)</span>
+<span id="cb19-61"><a href="#cb19-61" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span> <span class="va">self</span>.salida(media_valida(h, validos))</span>
+<span id="cb19-62"><a href="#cb19-62" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb19-63"><a href="#cb19-63" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb19-64"><a href="#cb19-64" aria-hidden="true" tabindex="-1"></a>ARQUITECTURAS <span class="op">=</span> {</span>
+<span id="cb19-65"><a href="#cb19-65" aria-hidden="true" tabindex="-1"></a>    <span class="st">"bolsa de embeddings"</span>: <span class="kw">lambda</span>: BolsaEmbeddings(<span class="bu">len</span>(vocabulario)),</span>
+<span id="cb19-66"><a href="#cb19-66" aria-hidden="true" tabindex="-1"></a>    <span class="st">"GRU"</span>: <span class="kw">lambda</span>: ClasificadorGRU(<span class="bu">len</span>(vocabulario)),</span>
+<span id="cb19-67"><a href="#cb19-67" aria-hidden="true" tabindex="-1"></a>    <span class="st">"Transformer con posiciones"</span>: <span class="kw">lambda</span>: TransformerPequeno(<span class="bu">len</span>(vocabulario), posiciones<span class="op">=</span><span class="va">True</span>),</span>
+<span id="cb19-68"><a href="#cb19-68" aria-hidden="true" tabindex="-1"></a>    <span class="st">"Transformer sin posiciones"</span>: <span class="kw">lambda</span>: TransformerPequeno(<span class="bu">len</span>(vocabulario), posiciones<span class="op">=</span><span class="va">False</span>),</span>
+<span id="cb19-69"><a href="#cb19-69" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb19-70"><a href="#cb19-70" aria-hidden="true" tabindex="-1"></a>parametros <span class="op">=</span> <span class="kw">lambda</span> red: <span class="bu">sum</span>(p.numel() <span class="cf">for</span> p <span class="kw">in</span> red.parameters())</span>
+<span id="cb19-71"><a href="#cb19-71" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>({nombre: parametros(crear()) <span class="cf">for</span> nombre, crear <span class="kw">in</span> ARQUITECTURAS.items()})</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output cell-output-stdout">
+<pre><code>{'bolsa de embeddings': 1922, 'GRU': 8258, 'Transformer con posiciones': 10466, 'Transformer sin posiciones': 10466}</code></pre>
+</div>
+</div>
+<section id="comprobaciones-de-relleno-último-token-y-orden" class="level3" data-number="11.4.1">
+<h3 data-number="11.4.1" class="anchored" data-anchor-id="comprobaciones-de-relleno-último-token-y-orden"><span class="header-section-number">11.4.1</span> Comprobaciones de relleno, último token y orden</h3>
+<p>Antes de entrenar comprobamos, con redes recién inicializadas y en modo evaluación, tres propiedades de los modelos <strong>tal como están escritos</strong>:</p>
+<ol type="1">
+<li><strong>El relleno no cambia nada.</strong> Añadir 20 posiciones de relleno más a un lote no cambia las salidas de ninguna red.</li>
+<li><strong>La GRU usa el último token válido.</strong> Su salida coincide con la de pasar cada parte <strong>sin relleno</strong>, uno a uno, y quedarse con el último estado.</li>
+<li><strong>Sin posiciones, el orden no importa.</strong> Si se desordenan los tokens válidos de cada parte (el relleno queda al final), el Transformer sin posiciones da exactamente la misma salida; con posiciones, no.</li>
+</ol>
+<div id="5cd5dddf" class="cell" data-execution_count="12">
+<details class="code-fold">
+<summary>Código</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb21"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb21-1"><a href="#cb21-1" aria-hidden="true" tabindex="-1"></a>torch.manual_seed(<span class="dv">0</span>)</span>
+<span id="cb21-2"><a href="#cb21-2" aria-hidden="true" tabindex="-1"></a>muestra <span class="op">=</span> X[<span class="st">"entrenamiento"</span>][:<span class="dv">64</span>]</span>
+<span id="cb21-3"><a href="#cb21-3" aria-hidden="true" tabindex="-1"></a>mas_relleno <span class="op">=</span> torch.cat([muestra, torch.full((<span class="bu">len</span>(muestra), <span class="dv">20</span>), PAD)], dim<span class="op">=</span><span class="dv">1</span>)</span>
+<span id="cb21-4"><a href="#cb21-4" aria-hidden="true" tabindex="-1"></a><span class="cf">with</span> torch.no_grad():</span>
+<span id="cb21-5"><a href="#cb21-5" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> nombre, crear <span class="kw">in</span> ARQUITECTURAS.items():</span>
+<span id="cb21-6"><a href="#cb21-6" aria-hidden="true" tabindex="-1"></a>        red <span class="op">=</span> crear().<span class="bu">eval</span>()</span>
+<span id="cb21-7"><a href="#cb21-7" aria-hidden="true" tabindex="-1"></a>        <span class="bu">print</span>(<span class="ss">f"1. </span><span class="sc">{</span>nombre<span class="sc">}</span><span class="ss">: relleno extra sin efecto -&gt; </span><span class="sc">{</span>torch<span class="sc">.</span>allclose(red(muestra), red(mas_relleno), atol<span class="op">=</span><span class="fl">1e-5</span>)<span class="sc">}</span><span class="ss">"</span>)</span>
+<span id="cb21-8"><a href="#cb21-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb21-9"><a href="#cb21-9" aria-hidden="true" tabindex="-1"></a>    gru <span class="op">=</span> ARQUITECTURAS[<span class="st">"GRU"</span>]().<span class="bu">eval</span>()</span>
+<span id="cb21-10"><a href="#cb21-10" aria-hidden="true" tabindex="-1"></a>    longitudes <span class="op">=</span> (muestra <span class="op">!=</span> PAD).<span class="bu">sum</span>(dim<span class="op">=</span><span class="dv">1</span>)</span>
+<span id="cb21-11"><a href="#cb21-11" aria-hidden="true" tabindex="-1"></a>    uno_a_uno <span class="op">=</span> torch.stack([gru.gru(gru.emb(fila[:n].unsqueeze(<span class="dv">0</span>)))[<span class="dv">0</span>][<span class="dv">0</span>, <span class="op">-</span><span class="dv">1</span>] <span class="cf">for</span> fila, n <span class="kw">in</span> <span class="bu">zip</span>(muestra, longitudes)])</span>
+<span id="cb21-12"><a href="#cb21-12" aria-hidden="true" tabindex="-1"></a>    ultimo_valido <span class="op">=</span> gru.estados(muestra)[torch.arange(<span class="bu">len</span>(muestra)), longitudes <span class="op">-</span> <span class="dv">1</span>]</span>
+<span id="cb21-13"><a href="#cb21-13" aria-hidden="true" tabindex="-1"></a>    <span class="bu">print</span>(<span class="st">"2. GRU: último token válido = último estado sin relleno -&gt;"</span>, torch.allclose(ultimo_valido, uno_a_uno, atol<span class="op">=</span><span class="fl">1e-6</span>))</span>
+<span id="cb21-14"><a href="#cb21-14" aria-hidden="true" tabindex="-1"></a>    <span class="bu">print</span>(<span class="st">"   (la última posición del relleno daría otro estado -&gt;"</span>,</span>
+<span id="cb21-15"><a href="#cb21-15" aria-hidden="true" tabindex="-1"></a>          <span class="kw">not</span> torch.allclose(gru.estados(muestra)[:, <span class="op">-</span><span class="dv">1</span>], uno_a_uno, atol<span class="op">=</span><span class="fl">1e-3</span>), <span class="st">")"</span>)</span>
+<span id="cb21-16"><a href="#cb21-16" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb21-17"><a href="#cb21-17" aria-hidden="true" tabindex="-1"></a>    generador <span class="op">=</span> torch.Generator().manual_seed(<span class="dv">0</span>)</span>
+<span id="cb21-18"><a href="#cb21-18" aria-hidden="true" tabindex="-1"></a>    desordenada <span class="op">=</span> muestra.clone()</span>
+<span id="cb21-19"><a href="#cb21-19" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> i, n <span class="kw">in</span> <span class="bu">enumerate</span>(longitudes):</span>
+<span id="cb21-20"><a href="#cb21-20" aria-hidden="true" tabindex="-1"></a>        desordenada[i, :n] <span class="op">=</span> muestra[i, :n][torch.randperm(<span class="bu">int</span>(n), generator<span class="op">=</span>generador)]</span>
+<span id="cb21-21"><a href="#cb21-21" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> nombre <span class="kw">in</span> [<span class="st">"Transformer sin posiciones"</span>, <span class="st">"Transformer con posiciones"</span>]:</span>
+<span id="cb21-22"><a href="#cb21-22" aria-hidden="true" tabindex="-1"></a>        red <span class="op">=</span> ARQUITECTURAS[nombre]().<span class="bu">eval</span>()</span>
+<span id="cb21-23"><a href="#cb21-23" aria-hidden="true" tabindex="-1"></a>        <span class="bu">print</span>(<span class="ss">f"3. </span><span class="sc">{</span>nombre<span class="sc">}</span><span class="ss">: misma salida al desordenar -&gt; </span><span class="sc">{</span>torch<span class="sc">.</span>allclose(red(muestra), red(desordenada), atol<span class="op">=</span><span class="fl">1e-5</span>)<span class="sc">}</span><span class="ss">"</span>)</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output cell-output-stdout">
+<pre><code>1. bolsa de embeddings: relleno extra sin efecto -&gt; True
+1. GRU: relleno extra sin efecto -&gt; True
+1. Transformer con posiciones: relleno extra sin efecto -&gt; True
+1. Transformer sin posiciones: relleno extra sin efecto -&gt; True
+2. GRU: último token válido = último estado sin relleno -&gt; True
+   (la última posición del relleno daría otro estado -&gt; True )
+3. Transformer sin posiciones: misma salida al desordenar -&gt; True
+3. Transformer con posiciones: misma salida al desordenar -&gt; False</code></pre>
+</div>
+</div>
+</section>
+<section id="entrenamiento-y-criterios-de-selección" class="level3" data-number="11.4.2">
+<h3 data-number="11.4.2" class="anchored" data-anchor-id="entrenamiento-y-criterios-de-selección"><span class="header-section-number">11.4.2</span> Entrenamiento y criterios de selección</h3>
+<p><strong>Métrica principal:</strong> F1 macro, que da el mismo peso a las dos clases.</p>
+<p><strong>Época.</strong> Cada red se entrena 30 épocas con Adam (tasa 0,001), lotes de 32 y entropía cruzada, usando <code>entrenar_epoca</code> y <code>predecir</code> de <code>dl_toolkit.training</code>. Al final de cada época medimos la <strong>F1 macro de validación</strong> y nos quedamos con los pesos de la mejor (ante un empate, la primera). No usamos <code>entrenar</code>, que elige la época por la pérdida de validación: en las pruebas de desarrollo, con plantillas de validación que el entrenamiento no contiene, esa pérdida <strong>subía desde las primeras épocas</strong> aunque la F1 se mantuviera o mejorase, porque unos pocos errores muy confiados la dominan. Elegir por pérdida habría retenido redes casi sin entrenar.</p>
+<p><strong>Semillas.</strong> En desarrollo, el resultado de una misma red cambiaba mucho de una semilla a otra. Por eso cada arquitectura se entrena con <strong>tres semillas (0, 1 y 2)</strong>, que fijan la inicialización, el orden de los lotes y el <em>dropout</em>.</p>
+<p><strong>Modelo.</strong> Entre las referencias y las cuatro redes, el de mayor <strong>F1 macro media de validación</strong>.</p>
+<div id="96fe8fd6" class="cell" data-execution_count="13">
+<details class="code-fold">
+<summary>Código</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb23"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb23-1"><a href="#cb23-1" aria-hidden="true" tabindex="-1"></a>EPOCAS, LOTE, TASA <span class="op">=</span> <span class="dv">30</span>, <span class="dv">32</span>, <span class="fl">1e-3</span></span>
+<span id="cb23-2"><a href="#cb23-2" aria-hidden="true" tabindex="-1"></a>perdida <span class="op">=</span> nn.CrossEntropyLoss()</span>
+<span id="cb23-3"><a href="#cb23-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb23-4"><a href="#cb23-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb23-5"><a href="#cb23-5" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> f1_macro(y_real, logits):</span>
+<span id="cb23-6"><a href="#cb23-6" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> f1_score(y_real, logits.argmax(dim<span class="op">=</span><span class="dv">1</span>).numpy(), average<span class="op">=</span><span class="st">"macro"</span>)</span>
+<span id="cb23-7"><a href="#cb23-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb23-8"><a href="#cb23-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb23-9"><a href="#cb23-9" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> entrenar_por_f1(crear, semilla):</span>
+<span id="cb23-10"><a href="#cb23-10" aria-hidden="true" tabindex="-1"></a>    torch.manual_seed(semilla)</span>
+<span id="cb23-11"><a href="#cb23-11" aria-hidden="true" tabindex="-1"></a>    red <span class="op">=</span> crear()</span>
+<span id="cb23-12"><a href="#cb23-12" aria-hidden="true" tabindex="-1"></a>    optimizador <span class="op">=</span> torch.optim.Adam(red.parameters(), lr<span class="op">=</span>TASA)</span>
+<span id="cb23-13"><a href="#cb23-13" aria-hidden="true" tabindex="-1"></a>    generador <span class="op">=</span> torch.Generator().manual_seed(semilla)</span>
+<span id="cb23-14"><a href="#cb23-14" aria-hidden="true" tabindex="-1"></a>    historial, mejor_f1, mejor_estado, mejor_epoca <span class="op">=</span> [], <span class="op">-</span><span class="fl">1.0</span>, <span class="va">None</span>, <span class="dv">0</span></span>
+<span id="cb23-15"><a href="#cb23-15" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> epoca <span class="kw">in</span> <span class="bu">range</span>(<span class="dv">1</span>, EPOCAS <span class="op">+</span> <span class="dv">1</span>):</span>
+<span id="cb23-16"><a href="#cb23-16" aria-hidden="true" tabindex="-1"></a>        perdida_ent <span class="op">=</span> entrenar_epoca(red, X[<span class="st">"entrenamiento"</span>], y[<span class="st">"entrenamiento"</span>], optimizador, perdida, LOTE, generador)</span>
+<span id="cb23-17"><a href="#cb23-17" aria-hidden="true" tabindex="-1"></a>        f1_val <span class="op">=</span> f1_macro(y[<span class="st">"validacion"</span>].numpy(), predecir(red, X[<span class="st">"validacion"</span>]))</span>
+<span id="cb23-18"><a href="#cb23-18" aria-hidden="true" tabindex="-1"></a>        historial.append({<span class="st">"epoca"</span>: epoca, <span class="st">"pérdida de entrenamiento"</span>: perdida_ent,</span>
+<span id="cb23-19"><a href="#cb23-19" aria-hidden="true" tabindex="-1"></a>                          <span class="st">"pérdida de validación"</span>: perdida_media(red, X[<span class="st">"validacion"</span>], y[<span class="st">"validacion"</span>], perdida),</span>
+<span id="cb23-20"><a href="#cb23-20" aria-hidden="true" tabindex="-1"></a>                          <span class="st">"F1 macro de validación"</span>: f1_val})</span>
+<span id="cb23-21"><a href="#cb23-21" aria-hidden="true" tabindex="-1"></a>        <span class="cf">if</span> f1_val <span class="op">&gt;</span> mejor_f1:</span>
+<span id="cb23-22"><a href="#cb23-22" aria-hidden="true" tabindex="-1"></a>            mejor_f1, mejor_epoca <span class="op">=</span> f1_val, epoca</span>
+<span id="cb23-23"><a href="#cb23-23" aria-hidden="true" tabindex="-1"></a>            mejor_estado <span class="op">=</span> {k: v.detach().clone() <span class="cf">for</span> k, v <span class="kw">in</span> red.state_dict().items()}</span>
+<span id="cb23-24"><a href="#cb23-24" aria-hidden="true" tabindex="-1"></a>    red.load_state_dict(mejor_estado)                    <span class="co"># restaurar los pesos de la época elegida</span></span>
+<span id="cb23-25"><a href="#cb23-25" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> red, pd.DataFrame(historial).set_index(<span class="st">"epoca"</span>), mejor_epoca</span>
+<span id="cb23-26"><a href="#cb23-26" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb23-27"><a href="#cb23-27" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb23-28"><a href="#cb23-28" aria-hidden="true" tabindex="-1"></a>redes, historiales, epocas_elegidas <span class="op">=</span> {}, {}, {}</span>
+<span id="cb23-29"><a href="#cb23-29" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> nombre, crear <span class="kw">in</span> ARQUITECTURAS.items():</span>
+<span id="cb23-30"><a href="#cb23-30" aria-hidden="true" tabindex="-1"></a>    inicio <span class="op">=</span> time.perf_counter()</span>
+<span id="cb23-31"><a href="#cb23-31" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> semilla <span class="kw">in</span> SEMILLAS_REDES:</span>
+<span id="cb23-32"><a href="#cb23-32" aria-hidden="true" tabindex="-1"></a>        redes[nombre, semilla], historiales[nombre, semilla], epocas_elegidas[nombre, semilla] <span class="op">=</span> entrenar_por_f1(crear, semilla)</span>
+<span id="cb23-33"><a href="#cb23-33" aria-hidden="true" tabindex="-1"></a>    <span class="bu">print</span>(<span class="ss">f"</span><span class="sc">{</span>nombre<span class="sc">}</span><span class="ss">: </span><span class="sc">{</span>parametros(redes[nombre, <span class="dv">0</span>])<span class="sc">}</span><span class="ss"> parámetros, 3 semillas en </span><span class="sc">{</span>time<span class="sc">.</span>perf_counter() <span class="op">-</span> inicio<span class="sc">:.0f}</span><span class="ss"> s; "</span></span>
+<span id="cb23-34"><a href="#cb23-34" aria-hidden="true" tabindex="-1"></a>          <span class="ss">f"épocas elegidas </span><span class="sc">{</span>[epocas_elegidas[nombre, s] <span class="cf">for</span> s <span class="kw">in</span> SEMILLAS_REDES]<span class="sc">}</span><span class="ss">"</span>)</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output cell-output-stdout">
+<pre><code>bolsa de embeddings: 1922 parámetros, 3 semillas en 9 s; épocas elegidas [30, 23, 29]
+GRU: 8258 parámetros, 3 semillas en 55 s; épocas elegidas [26, 6, 8]
+Transformer con posiciones: 10466 parámetros, 3 semillas en 77 s; épocas elegidas [19, 5, 30]
+Transformer sin posiciones: 10466 parámetros, 3 semillas en 63 s; épocas elegidas [2, 3, 3]</code></pre>
+</div>
+</div>
+<div id="244731aa" class="cell" data-execution_count="14">
+<details class="code-fold">
+<summary>Código</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb25"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb25-1"><a href="#cb25-1" aria-hidden="true" tabindex="-1"></a>fig, ejes <span class="op">=</span> plt.subplots(<span class="dv">2</span>, <span class="dv">2</span>, figsize<span class="op">=</span>(<span class="dv">9</span>, <span class="dv">6</span>), sharex<span class="op">=</span><span class="va">True</span>, sharey<span class="op">=</span><span class="va">True</span>)</span>
+<span id="cb25-2"><a href="#cb25-2" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> ax, nombre <span class="kw">in</span> <span class="bu">zip</span>(ejes.ravel(), ARQUITECTURAS):</span>
+<span id="cb25-3"><a href="#cb25-3" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> semilla, color <span class="kw">in</span> <span class="bu">zip</span>(SEMILLAS_REDES, [<span class="st">"tab:blue"</span>, <span class="st">"tab:orange"</span>, <span class="st">"tab:green"</span>]):</span>
+<span id="cb25-4"><a href="#cb25-4" aria-hidden="true" tabindex="-1"></a>        h <span class="op">=</span> historiales[nombre, semilla]</span>
+<span id="cb25-5"><a href="#cb25-5" aria-hidden="true" tabindex="-1"></a>        ax.plot(h.index, h[<span class="st">"F1 macro de validación"</span>], color<span class="op">=</span>color, label<span class="op">=</span><span class="ss">f"semilla </span><span class="sc">{</span>semilla<span class="sc">}</span><span class="ss">"</span>)</span>
+<span id="cb25-6"><a href="#cb25-6" aria-hidden="true" tabindex="-1"></a>        ax.plot(epocas_elegidas[nombre, semilla], h.loc[epocas_elegidas[nombre, semilla], <span class="st">"F1 macro de validación"</span>],</span>
+<span id="cb25-7"><a href="#cb25-7" aria-hidden="true" tabindex="-1"></a>                <span class="st">"o"</span>, color<span class="op">=</span>color, ms<span class="op">=</span><span class="dv">6</span>)</span>
+<span id="cb25-8"><a href="#cb25-8" aria-hidden="true" tabindex="-1"></a>    ax.axhline(<span class="fl">0.5</span>, color<span class="op">=</span><span class="st">"gray"</span>, lw<span class="op">=</span><span class="fl">0.8</span>, ls<span class="op">=</span><span class="st">":"</span>)</span>
+<span id="cb25-9"><a href="#cb25-9" aria-hidden="true" tabindex="-1"></a>    ax.set_title(nombre)</span>
+<span id="cb25-10"><a href="#cb25-10" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> ax <span class="kw">in</span> ejes[<span class="dv">1</span>]:</span>
+<span id="cb25-11"><a href="#cb25-11" aria-hidden="true" tabindex="-1"></a>    ax.set_xlabel(<span class="st">"Época"</span>)</span>
+<span id="cb25-12"><a href="#cb25-12" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> ax <span class="kw">in</span> ejes[:, <span class="dv">0</span>]:</span>
+<span id="cb25-13"><a href="#cb25-13" aria-hidden="true" tabindex="-1"></a>    ax.set_ylabel(<span class="st">"F1 macro de validación"</span>)</span>
+<span id="cb25-14"><a href="#cb25-14" aria-hidden="true" tabindex="-1"></a>ejes[<span class="dv">0</span>, <span class="dv">0</span>].legend(fontsize<span class="op">=</span><span class="dv">8</span>)</span>
+<span id="cb25-15"><a href="#cb25-15" aria-hidden="true" tabindex="-1"></a>fig.tight_layout()</span>
+<span id="cb25-16"><a href="#cb25-16" aria-hidden="true" tabindex="-1"></a>plt.show()</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="practica_files/figure-html/cell-15-output-1.png" class="img-fluid figure-img" alt="Cuatro gráficos de líneas, uno por red, con la F1 macro de validación frente a la época, de 1 a 30, para las semillas 0, 1 y 2; un punto marca la época elegida y una línea punteada marca 0,5. Bolsa de embeddings: las semillas 0 y 2 suben despacio de unos 0,48 a unos 0,70 y 0,74; la semilla 1 se queda entre 0,34 y 0,53. GRU: las semillas 0 y 2 saltan a unos 0,76 entre las épocas 8 y 10 y se mantienen; la semilla 1 alcanza 0,49 en la época 6 y cae a 0,34, donde predice una sola clase. Transformer con posiciones: las tres semillas oscilan entre 0,5 y 0,77, con las épocas elegidas en la 19, la 5 y la 30. Transformer sin posiciones: las tres alcanzan su máximo en las épocas 2 y 3, entre 0,65 y 0,77, y después bajan; la semilla 1 termina por debajo de 0,45."></p>
+</figure>
+</div>
+</div>
+</div>
+<p>Las curvas muestran lo difícil que es generalizar a plantillas nuevas:</p>
+<ul>
+<li><strong>La semilla importa mucho.</strong> La GRU llega a una F1 de 0,76 con las semillas 0 y 2, pero con la semilla 1 acaba prediciendo una sola clase (0,34). La bolsa de <em>embeddings</em> se queda por debajo de 0,53 con la semilla 1. Con una sola semilla habríamos sacado conclusiones muy distintas según cuál tocara.</li>
+<li><strong>El Transformer sin posiciones alcanza su máximo en las épocas 2 y 3</strong> y después empeora: al seguir ajustando el entrenamiento, aprende reglas que no sirven en las plantillas de validación.</li>
+<li><strong>El Transformer con posiciones oscila</strong> entre 0,5 y 0,77 a lo largo de las épocas, sin una tendencia clara.</li>
+</ul>
+<p>Elegir la época con la validación compensa una parte de esta inestabilidad, pero la época elegida también aprovecha el ruido de la validación: la F1 en la mejor época es algo optimista.</p>
+</section>
+<section id="comparación-en-validación" class="level3" data-number="11.4.3">
+<h3 data-number="11.4.3" class="anchored" data-anchor-id="comparación-en-validación"><span class="header-section-number">11.4.3</span> Comparación en validación</h3>
+<div id="c33546ca" class="cell" data-execution_count="15">
+<details class="code-fold">
+<summary>Código</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb26"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb26-1"><a href="#cb26-1" aria-hidden="true" tabindex="-1"></a>mayoritaria <span class="op">=</span> DummyClassifier(strategy<span class="op">=</span><span class="st">"most_frequent"</span>).fit(np.zeros((<span class="bu">len</span>(ent), <span class="dv">1</span>)), ent[<span class="st">"requiere_intervencion"</span>])</span>
+<span id="cb26-2"><a href="#cb26-2" aria-hidden="true" tabindex="-1"></a>logistica <span class="op">=</span> LogisticRegression(max_iter<span class="op">=</span><span class="dv">2000</span>).fit(tfidf.transform(ent[<span class="st">"texto"</span>]), ent[<span class="st">"requiere_intervencion"</span>])</span>
+<span id="cb26-3"><a href="#cb26-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb26-4"><a href="#cb26-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb26-5"><a href="#cb26-5" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> predicciones(nombre, particion, semilla<span class="op">=</span><span class="va">None</span>):</span>
+<span id="cb26-6"><a href="#cb26-6" aria-hidden="true" tabindex="-1"></a>    df <span class="op">=</span> {<span class="st">"entrenamiento"</span>: ent, <span class="st">"validacion"</span>: val, <span class="st">"prueba"</span>: prueba}[particion]</span>
+<span id="cb26-7"><a href="#cb26-7" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> nombre <span class="op">==</span> <span class="st">"clase mayoritaria"</span>:</span>
+<span id="cb26-8"><a href="#cb26-8" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span> mayoritaria.predict(np.zeros((<span class="bu">len</span>(df), <span class="dv">1</span>)))</span>
+<span id="cb26-9"><a href="#cb26-9" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> nombre <span class="op">==</span> <span class="st">"TF-IDF + regresión logística"</span>:</span>
+<span id="cb26-10"><a href="#cb26-10" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span> logistica.predict(tfidf.transform(df[<span class="st">"texto"</span>]))</span>
+<span id="cb26-11"><a href="#cb26-11" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> predecir(redes[nombre, semilla], X[particion]).argmax(dim<span class="op">=</span><span class="dv">1</span>).numpy()</span>
+<span id="cb26-12"><a href="#cb26-12" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb26-13"><a href="#cb26-13" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb26-14"><a href="#cb26-14" aria-hidden="true" tabindex="-1"></a>REFERENCIAS <span class="op">=</span> [<span class="st">"clase mayoritaria"</span>, <span class="st">"TF-IDF + regresión logística"</span>]</span>
+<span id="cb26-15"><a href="#cb26-15" aria-hidden="true" tabindex="-1"></a>yv <span class="op">=</span> y[<span class="st">"validacion"</span>].numpy()</span>
+<span id="cb26-16"><a href="#cb26-16" aria-hidden="true" tabindex="-1"></a>filas <span class="op">=</span> {}</span>
+<span id="cb26-17"><a href="#cb26-17" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> nombre <span class="kw">in</span> REFERENCIAS:</span>
+<span id="cb26-18"><a href="#cb26-18" aria-hidden="true" tabindex="-1"></a>    p <span class="op">=</span> predicciones(nombre, <span class="st">"validacion"</span>)</span>
+<span id="cb26-19"><a href="#cb26-19" aria-hidden="true" tabindex="-1"></a>    filas[nombre] <span class="op">=</span> {<span class="st">"F1 macro (media)"</span>: f1_score(yv, p, average<span class="op">=</span><span class="st">"macro"</span>), <span class="st">"F1 macro (desv. típica)"</span>: <span class="fl">0.0</span>,</span>
+<span id="cb26-20"><a href="#cb26-20" aria-hidden="true" tabindex="-1"></a>                     <span class="st">"exactitud (media)"</span>: accuracy_score(yv, p)}</span>
+<span id="cb26-21"><a href="#cb26-21" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> nombre <span class="kw">in</span> ARQUITECTURAS:</span>
+<span id="cb26-22"><a href="#cb26-22" aria-hidden="true" tabindex="-1"></a>    f1s <span class="op">=</span> [f1_score(yv, predicciones(nombre, <span class="st">"validacion"</span>, s), average<span class="op">=</span><span class="st">"macro"</span>) <span class="cf">for</span> s <span class="kw">in</span> SEMILLAS_REDES]</span>
+<span id="cb26-23"><a href="#cb26-23" aria-hidden="true" tabindex="-1"></a>    exs <span class="op">=</span> [accuracy_score(yv, predicciones(nombre, <span class="st">"validacion"</span>, s)) <span class="cf">for</span> s <span class="kw">in</span> SEMILLAS_REDES]</span>
+<span id="cb26-24"><a href="#cb26-24" aria-hidden="true" tabindex="-1"></a>    filas[nombre] <span class="op">=</span> {<span class="st">"F1 macro (media)"</span>: np.mean(f1s), <span class="st">"F1 macro (desv. típica)"</span>: np.std(f1s), <span class="st">"exactitud (media)"</span>: np.mean(exs),</span>
+<span id="cb26-25"><a href="#cb26-25" aria-hidden="true" tabindex="-1"></a>                     <span class="op">**</span>{<span class="ss">f"F1 semilla </span><span class="sc">{</span>s<span class="sc">}</span><span class="ss">"</span>: f <span class="cf">for</span> s, f <span class="kw">in</span> <span class="bu">zip</span>(SEMILLAS_REDES, f1s)}}</span>
+<span id="cb26-26"><a href="#cb26-26" aria-hidden="true" tabindex="-1"></a>tabla_val <span class="op">=</span> pd.DataFrame(filas).T</span>
+<span id="cb26-27"><a href="#cb26-27" aria-hidden="true" tabindex="-1"></a>ELEGIDO <span class="op">=</span> tabla_val[<span class="st">"F1 macro (media)"</span>].idxmax()</span>
+<span id="cb26-28"><a href="#cb26-28" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"Validación: </span><span class="sc">{</span><span class="bu">len</span>(val)<span class="sc">}</span><span class="ss"> partes de las plantillas </span><span class="sc">{</span><span class="st">', '</span><span class="sc">.</span>join(<span class="bu">sorted</span>(val[<span class="st">'plantilla_id'</span>].unique()))<span class="sc">}</span><span class="ss">"</span>)</span>
+<span id="cb26-29"><a href="#cb26-29" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">"Modelo elegido (mayor F1 macro media de validación):"</span>, ELEGIDO)</span>
+<span id="cb26-30"><a href="#cb26-30" aria-hidden="true" tabindex="-1"></a>tabla_val.<span class="bu">round</span>(<span class="dv">3</span>)</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output cell-output-stdout">
+<pre><code>Validación: 311 partes de las plantillas T03, T06
+Modelo elegido (mayor F1 macro media de validación): Transformer con posiciones</code></pre>
+</div>
+<div class="cell-output cell-output-display" data-execution_count="15">
+<div>
+
+
+<table class="dataframe caption-top table table-sm table-striped small" data-border="1">
+<thead>
+<tr class="header">
+<th data-quarto-table-cell-role="th"></th>
+<th data-quarto-table-cell-role="th">F1 macro (media)</th>
+<th data-quarto-table-cell-role="th">F1 macro (desv. típica)</th>
+<th data-quarto-table-cell-role="th">exactitud (media)</th>
+<th data-quarto-table-cell-role="th">F1 semilla 0</th>
+<th data-quarto-table-cell-role="th">F1 semilla 1</th>
+<th data-quarto-table-cell-role="th">F1 semilla 2</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">clase mayoritaria</th>
+<td>0.340</td>
+<td>0.000</td>
+<td>0.514</td>
+<td>NaN</td>
+<td>NaN</td>
+<td>NaN</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">TF-IDF + regresión logística</th>
+<td>0.675</td>
+<td>0.000</td>
+<td>0.685</td>
+<td>NaN</td>
+<td>NaN</td>
+<td>NaN</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">bolsa de embeddings</th>
+<td>0.656</td>
+<td>0.091</td>
+<td>0.682</td>
+<td>0.701</td>
+<td>0.530</td>
+<td>0.739</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">GRU</th>
+<td>0.668</td>
+<td>0.128</td>
+<td>0.703</td>
+<td>0.759</td>
+<td>0.486</td>
+<td>0.759</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">Transformer con posiciones</th>
+<td>0.737</td>
+<td>0.030</td>
+<td>0.741</td>
+<td>0.741</td>
+<td>0.698</td>
+<td>0.771</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">Transformer sin posiciones</th>
+<td>0.708</td>
+<td>0.050</td>
+<td>0.714</td>
+<td>0.651</td>
+<td>0.700</td>
+<td>0.773</td>
+</tr>
+</tbody>
+</table>
+
+</div>
+</div>
+</div>
+<p>Con el criterio fijado, el modelo elegido es el <strong>Transformer con posiciones</strong>, con una F1 macro media de 0,737 (desviación típica 0,030 entre semillas). Le siguen el Transformer sin posiciones (0,708 ± 0,050), TF-IDF con regresión logística (0,675), la GRU (0,668 ± 0,128) y la bolsa de <em>embeddings</em> (0,656 ± 0,091). La clase mayoritaria se queda en 0,340.</p>
+<p>Las diferencias deben leerse con cautela. Entre el primero y el tercero hay seis centésimas, menos que la variación entre semillas de varias redes, y todo descansa sobre dos plantillas. Además, como vimos en el bloque 2, ningún modelo puede separar las dos formas de <code>T06</code>: las F1 de validación tienen un techo muy por debajo de 1.</p>
+</section>
+<section id="con-y-sin-información-posicional" class="level3" data-number="11.4.4">
+<h3 data-number="11.4.4" class="anchored" data-anchor-id="con-y-sin-información-posicional"><span class="header-section-number">11.4.4</span> Con y sin información posicional</h3>
+<p>Las dos versiones del Transformer solo se diferencian en la codificación posicional. La validación no contiene plantillas de orden, así que su F1 no puede mostrar todo el efecto de las posiciones. Lo completamos con un dato de desarrollo: la exactitud <strong>en el propio entrenamiento</strong> sobre las plantillas de orden, <code>T02</code> y <code>T09</code>, cuyas dos formas tienen las mismas palabras.</p>
+<div id="7ea86cb6" class="cell" data-execution_count="16">
+<details class="code-fold">
+<summary>Código</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb28"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb28-1"><a href="#cb28-1" aria-hidden="true" tabindex="-1"></a>de_orden <span class="op">=</span> ent[<span class="st">"plantilla_id"</span>].isin([<span class="st">"T02"</span>, <span class="st">"T09"</span>]).to_numpy()</span>
+<span id="cb28-2"><a href="#cb28-2" aria-hidden="true" tabindex="-1"></a>ye <span class="op">=</span> y[<span class="st">"entrenamiento"</span>].numpy()</span>
+<span id="cb28-3"><a href="#cb28-3" aria-hidden="true" tabindex="-1"></a>filas <span class="op">=</span> {}</span>
+<span id="cb28-4"><a href="#cb28-4" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> nombre <span class="kw">in</span> [<span class="st">"Transformer con posiciones"</span>, <span class="st">"Transformer sin posiciones"</span>]:</span>
+<span id="cb28-5"><a href="#cb28-5" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> s <span class="kw">in</span> SEMILLAS_REDES:</span>
+<span id="cb28-6"><a href="#cb28-6" aria-hidden="true" tabindex="-1"></a>        pe_ <span class="op">=</span> predicciones(nombre, <span class="st">"entrenamiento"</span>, s)</span>
+<span id="cb28-7"><a href="#cb28-7" aria-hidden="true" tabindex="-1"></a>        filas[nombre, s] <span class="op">=</span> {<span class="st">"F1 macro de validación"</span>: f1_score(yv, predicciones(nombre, <span class="st">"validacion"</span>, s), average<span class="op">=</span><span class="st">"macro"</span>),</span>
+<span id="cb28-8"><a href="#cb28-8" aria-hidden="true" tabindex="-1"></a>                            <span class="st">"exactitud en T02 y T09 (entrenamiento)"</span>: accuracy_score(ye[de_orden], pe_[de_orden]),</span>
+<span id="cb28-9"><a href="#cb28-9" aria-hidden="true" tabindex="-1"></a>                            <span class="st">"exactitud en el resto del entrenamiento"</span>: accuracy_score(ye[<span class="op">~</span>de_orden], pe_[<span class="op">~</span>de_orden])}</span>
+<span id="cb28-10"><a href="#cb28-10" aria-hidden="true" tabindex="-1"></a>pd.DataFrame(filas).T.<span class="bu">round</span>(<span class="dv">3</span>)</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output cell-output-display" data-execution_count="16">
+<div>
+
+
+<table class="dataframe caption-top table table-sm table-striped small" data-border="1">
+<thead>
+<tr class="header">
+<th data-quarto-table-cell-role="th"></th>
+<th data-quarto-table-cell-role="th"></th>
+<th data-quarto-table-cell-role="th">F1 macro de validación</th>
+<th data-quarto-table-cell-role="th">exactitud en T02 y T09 (entrenamiento)</th>
+<th data-quarto-table-cell-role="th">exactitud en el resto del entrenamiento</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<th rowspan="3" data-quarto-table-cell-role="th" data-valign="top">Transformer con posiciones</th>
+<th data-quarto-table-cell-role="th">0</th>
+<td>0.741</td>
+<td>0.948</td>
+<td>1.000</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">1</th>
+<td>0.698</td>
+<td>0.683</td>
+<td>0.865</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">2</th>
+<td>0.771</td>
+<td>1.000</td>
+<td>1.000</td>
+</tr>
+<tr class="even">
+<th rowspan="3" data-quarto-table-cell-role="th" data-valign="top">Transformer sin posiciones</th>
+<th data-quarto-table-cell-role="th">0</th>
+<td>0.651</td>
+<td>0.566</td>
+<td>0.772</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">1</th>
+<td>0.700</td>
+<td>0.570</td>
+<td>0.781</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">2</th>
+<td>0.773</td>
+<td>0.599</td>
+<td>0.836</td>
+</tr>
+</tbody>
+</table>
+
+</div>
+</div>
+</div>
+<p>En validación, la diferencia entre las dos versiones es pequeña y no tiene la misma dirección en todas las semillas: con posiciones, 0,741, 0,698 y 0,771; sin posiciones, 0,651, 0,700 y 0,773. Como la validación no contiene plantillas de orden, esta diferencia <strong>no</strong> mide el efecto del orden.</p>
+<p>El entrenamiento sí lo muestra. En <code>T02</code> y <code>T09</code>, donde las dos formas tienen las mismas palabras, el Transformer <strong>sin posiciones</strong> se queda entre 0,566 y 0,599 de exactitud: no puede separar dos frases con los mismos tokens, porque su salida es la misma, como comprobamos antes de entrenar. <strong>Con posiciones</strong>, llega a 0,948, 0,683 y 1,000. Saber dónde está cada token es lo que le permite distinguir «se corrigió… pero volvió a aparecer» de «volvió a aparecer… pero se corrigió». Es un ajuste a frases de entrenamiento, no una prueba de que generalice a otras plantillas de orden.</p>
+</section>
+<section id="pares-de-desarrollo-donde-el-orden-o-la-negación-cambian-el-significado" class="level3" data-number="11.4.5">
+<h3 data-number="11.4.5" class="anchored" data-anchor-id="pares-de-desarrollo-donde-el-orden-o-la-negación-cambian-el-significado"><span class="header-section-number">11.4.5</span> Pares de desarrollo donde el orden o la negación cambian el significado</h3>
+<p>Un par de entrenamiento con las mismas palabras en distinto orden (el del bloque 2) y un par de validación de <code>T03</code>, donde cambia una negación. Mostramos la probabilidad de «requiere intervención» que da cada modelo (semilla 0 para las redes).</p>
+<div id="4d156ce3" class="cell" data-execution_count="17">
+<details class="code-fold">
+<summary>Código</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb29"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb29-1"><a href="#cb29-1" aria-hidden="true" tabindex="-1"></a>par_val <span class="op">=</span> (val[val[<span class="st">"plantilla_id"</span>] <span class="op">==</span> <span class="st">"T03"</span>].sort_values(<span class="st">"parte_id"</span>).groupby(<span class="st">"requiere_intervencion"</span>).first())</span>
+<span id="cb29-2"><a href="#cb29-2" aria-hidden="true" tabindex="-1"></a>casos <span class="op">=</span> pd.DataFrame([</span>
+<span id="cb29-3"><a href="#cb29-3" aria-hidden="true" tabindex="-1"></a>    {<span class="st">"partición"</span>: <span class="st">"entrenamiento"</span>, <span class="st">"texto"</span>: par[<span class="dv">0</span>][<span class="st">"texto"</span>], <span class="st">"etiqueta"</span>: <span class="dv">1</span>},</span>
+<span id="cb29-4"><a href="#cb29-4" aria-hidden="true" tabindex="-1"></a>    {<span class="st">"partición"</span>: <span class="st">"entrenamiento"</span>, <span class="st">"texto"</span>: par[<span class="dv">1</span>][<span class="st">"texto"</span>], <span class="st">"etiqueta"</span>: <span class="dv">0</span>},</span>
+<span id="cb29-5"><a href="#cb29-5" aria-hidden="true" tabindex="-1"></a>    {<span class="st">"partición"</span>: <span class="st">"validación"</span>, <span class="st">"texto"</span>: par_val.loc[<span class="dv">1</span>, <span class="st">"texto"</span>], <span class="st">"etiqueta"</span>: <span class="dv">1</span>},</span>
+<span id="cb29-6"><a href="#cb29-6" aria-hidden="true" tabindex="-1"></a>    {<span class="st">"partición"</span>: <span class="st">"validación"</span>, <span class="st">"texto"</span>: par_val.loc[<span class="dv">0</span>, <span class="st">"texto"</span>], <span class="st">"etiqueta"</span>: <span class="dv">0</span>},</span>
+<span id="cb29-7"><a href="#cb29-7" aria-hidden="true" tabindex="-1"></a>])</span>
+<span id="cb29-8"><a href="#cb29-8" aria-hidden="true" tabindex="-1"></a>casos[<span class="st">"tokens"</span>] <span class="op">=</span> casos[<span class="st">"texto"</span>].<span class="bu">map</span>(tokenizar)</span>
+<span id="cb29-9"><a href="#cb29-9" aria-hidden="true" tabindex="-1"></a>X_casos <span class="op">=</span> a_ids(casos)</span>
+<span id="cb29-10"><a href="#cb29-10" aria-hidden="true" tabindex="-1"></a>casos[<span class="st">"TF-IDF"</span>] <span class="op">=</span> logistica.predict_proba(tfidf.transform(casos[<span class="st">"texto"</span>]))[:, <span class="dv">1</span>]</span>
+<span id="cb29-11"><a href="#cb29-11" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> nombre <span class="kw">in</span> [<span class="st">"GRU"</span>, <span class="st">"Transformer con posiciones"</span>, <span class="st">"Transformer sin posiciones"</span>]:</span>
+<span id="cb29-12"><a href="#cb29-12" aria-hidden="true" tabindex="-1"></a>    casos[nombre] <span class="op">=</span> torch.softmax(predecir(redes[nombre, <span class="dv">0</span>], X_casos), dim<span class="op">=</span><span class="dv">1</span>)[:, <span class="dv">1</span>].numpy()</span>
+<span id="cb29-13"><a href="#cb29-13" aria-hidden="true" tabindex="-1"></a><span class="cf">with</span> pd.option_context(<span class="st">"display.max_colwidth"</span>, <span class="dv">70</span>):</span>
+<span id="cb29-14"><a href="#cb29-14" aria-hidden="true" tabindex="-1"></a>    display(casos.drop(columns<span class="op">=</span><span class="st">"tokens"</span>).<span class="bu">round</span>(<span class="dv">2</span>))</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output cell-output-display">
+<div>
+
+
+<table class="dataframe caption-top table table-sm table-striped small" data-border="1">
+<thead>
+<tr class="header">
+<th data-quarto-table-cell-role="th"></th>
+<th data-quarto-table-cell-role="th">partición</th>
+<th data-quarto-table-cell-role="th">texto</th>
+<th data-quarto-table-cell-role="th">etiqueta</th>
+<th data-quarto-table-cell-role="th">TF-IDF</th>
+<th data-quarto-table-cell-role="th">GRU</th>
+<th data-quarto-table-cell-role="th">Transformer con posiciones</th>
+<th data-quarto-table-cell-role="th">Transformer sin posiciones</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">0</th>
+<td>entrenamiento</td>
+<td>Ronda rutinaria. Se corrigió ruido metálico en el eje, pero volvió...</td>
+<td>1</td>
+<td>0.47</td>
+<td>1.00</td>
+<td>0.92</td>
+<td>0.48</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">1</th>
+<td>entrenamiento</td>
+<td>Ronda rutinaria. Volvió a aparecer ruido metálico en el eje, pero ...</td>
+<td>0</td>
+<td>0.47</td>
+<td>0.00</td>
+<td>0.06</td>
+<td>0.48</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">2</th>
+<td>validación</td>
+<td>Turno de mañana. Persiste sobrecalentamiento en la correa tras la ...</td>
+<td>1</td>
+<td>0.63</td>
+<td>1.00</td>
+<td>0.95</td>
+<td>0.53</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">3</th>
+<td>validación</td>
+<td>Turno de mañana. No persiste fuga de aceite en el filtro tras la r...</td>
+<td>0</td>
+<td>0.25</td>
+<td>0.01</td>
+<td>0.38</td>
+<td>0.48</td>
+</tr>
+</tbody>
+</table>
+
+</div>
+</div>
+</div>
+<ul>
+<li><strong>Par de <code>T09</code> (entrenamiento, mismas palabras).</strong> TF-IDF y el Transformer sin posiciones dan la <strong>misma</strong> probabilidad a las dos frases (0,47 y 0,48): no pueden hacer otra cosa. La GRU y el Transformer con posiciones, que sí ven el orden, las separan (1,00 frente a 0,00; 0,92 frente a 0,06). Son frases de entrenamiento: solo muestra que pueden <strong>representar</strong> la diferencia.</li>
+<li><strong>Par de <code>T03</code> (validación, negación).</strong> TF-IDF da 0,63 a «Persiste…» y 0,25 a «No persiste…»: la palabra «no» empuja hacia la clase 0. La GRU acierta los dos con mucha confianza. El Transformer con posiciones acierta los dos, el segundo con menos margen (0,95 y 0,38). El Transformer sin posiciones también queda del lado correcto del umbral de 0,5 en los dos, pero casi sin separarlos (0,53 y 0,48). En <code>T03</code>, «persiste» es un token desconocido: la única diferencia que pueden aprovechar los modelos es la palabra «no».</li>
+</ul>
+</section>
+<section id="qué-miran-las-cabezas-de-atención" class="level3" data-number="11.4.6">
+<h3 data-number="11.4.6" class="anchored" data-anchor-id="qué-miran-las-cabezas-de-atención"><span class="header-section-number">11.4.6</span> Qué miran las cabezas de atención</h3>
+<p>Para el par de entrenamiento con las mismas palabras, mostramos los pesos de atención del Transformer con posiciones (semilla 0), promediados sobre sus cuatro cabezas: cada fila es un token que <strong>consulta</strong> y cada columna, un token <strong>consultado</strong>.</p>
+<div id="f36b8579" class="cell" data-execution_count="18">
+<details class="code-fold">
+<summary>Código</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb30"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb30-1"><a href="#cb30-1" aria-hidden="true" tabindex="-1"></a>red <span class="op">=</span> redes[<span class="st">"Transformer con posiciones"</span>, <span class="dv">0</span>].<span class="bu">eval</span>()</span>
+<span id="cb30-2"><a href="#cb30-2" aria-hidden="true" tabindex="-1"></a>fig, ejes <span class="op">=</span> plt.subplots(<span class="dv">1</span>, <span class="dv">2</span>, figsize<span class="op">=</span>(<span class="dv">11</span>, <span class="fl">5.2</span>))</span>
+<span id="cb30-3"><a href="#cb30-3" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> ax, i <span class="kw">in</span> <span class="bu">zip</span>(ejes, [<span class="dv">0</span>, <span class="dv">1</span>]):</span>
+<span id="cb30-4"><a href="#cb30-4" aria-hidden="true" tabindex="-1"></a>    n <span class="op">=</span> <span class="bu">len</span>(casos.loc[i, <span class="st">"tokens"</span>])</span>
+<span id="cb30-5"><a href="#cb30-5" aria-hidden="true" tabindex="-1"></a>    xi <span class="op">=</span> X_casos[i:i <span class="op">+</span> <span class="dv">1</span>, :n]</span>
+<span id="cb30-6"><a href="#cb30-6" aria-hidden="true" tabindex="-1"></a>    <span class="cf">with</span> torch.no_grad():</span>
+<span id="cb30-7"><a href="#cb30-7" aria-hidden="true" tabindex="-1"></a>        h <span class="op">=</span> red.entrada(xi)</span>
+<span id="cb30-8"><a href="#cb30-8" aria-hidden="true" tabindex="-1"></a>        _, pesos <span class="op">=</span> red.bloque.self_attn(h, h, h, need_weights<span class="op">=</span><span class="va">True</span>, average_attn_weights<span class="op">=</span><span class="va">True</span>)</span>
+<span id="cb30-9"><a href="#cb30-9" aria-hidden="true" tabindex="-1"></a>    ax.imshow(pesos[<span class="dv">0</span>].numpy(), cmap<span class="op">=</span><span class="st">"Blues"</span>, vmin<span class="op">=</span><span class="dv">0</span>)</span>
+<span id="cb30-10"><a href="#cb30-10" aria-hidden="true" tabindex="-1"></a>    ax.set_xticks(<span class="bu">range</span>(n), casos.loc[i, <span class="st">"tokens"</span>], rotation<span class="op">=</span><span class="dv">90</span>, fontsize<span class="op">=</span><span class="dv">8</span>)</span>
+<span id="cb30-11"><a href="#cb30-11" aria-hidden="true" tabindex="-1"></a>    ax.set_yticks(<span class="bu">range</span>(n), casos.loc[i, <span class="st">"tokens"</span>], fontsize<span class="op">=</span><span class="dv">8</span>)</span>
+<span id="cb30-12"><a href="#cb30-12" aria-hidden="true" tabindex="-1"></a>    ax.set_title(<span class="ss">f"etiqueta </span><span class="sc">{</span>casos<span class="sc">.</span>loc[i, <span class="st">'etiqueta'</span>]<span class="sc">}</span><span class="ss">; P(requiere) = </span><span class="sc">{</span>casos<span class="sc">.</span>loc[i, <span class="st">'Transformer con posiciones'</span>]<span class="sc">:.2f}</span><span class="ss">"</span>, fontsize<span class="op">=</span><span class="dv">10</span>)</span>
+<span id="cb30-13"><a href="#cb30-13" aria-hidden="true" tabindex="-1"></a>fig.tight_layout()</span>
+<span id="cb30-14"><a href="#cb30-14" aria-hidden="true" tabindex="-1"></a>plt.show()</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="practica_files/figure-html/cell-19-output-1.png" class="img-fluid figure-img" alt="Dos mapas de calor de los pesos de atención, uno por frase del par de T09, con los tokens de la frase en filas (consultan) y en columnas (consultados); el tono azul es más oscuro cuanto mayor es el peso. A la izquierda, la frase con etiqueta 1, a la que el modelo da una probabilidad de 0,92 de requerir intervención; a la derecha, la de etiqueta 0, con 0,06. En los dos mapas casi todas las celdas son claras y el peso se reparte entre pocas columnas. La celda más oscura de ambos es la de la fila «pero» en la columna «rutinaria». En el mapa izquierdo destaca la fila «metálico» en la columna «corrigió»; en el derecho, las filas «aparecer» y «metálico» en la columna «corrigió»."></p>
+</figure>
+</div>
+</div>
+</div>
+<p>Qué se puede observar: cada token reparte su atención entre pocos tokens, y el patrón cambia entre las dos frases. En la de la derecha, «aparecer» y «metálico» miran sobre todo a «corrigió», que en esa frase va al final; en las dos, «pero» atiende con fuerza a «rutinaria», una relación sin un significado evidente.</p>
+<p>Qué <strong>no</strong> se puede concluir: que el modelo decida la clase «porque» atiende a «corrigió». Estos pesos son de una sola capa, promediados sobre cuatro cabezas, de una semilla concreta. Después de la atención, cada posición pasa por la red interna del bloque, por las conexiones residuales y por la media de todas las posiciones, y solo entonces por la capa lineal que decide. Un peso alto indica de dónde copia información una posición en ese paso, no cuánto influye esa información en la predicción final. Para saber qué tokens son decisivos habría que intervenir: quitar o cambiar un token y medir cómo cambia la salida.</p>
+</section>
+</section>
+<section id="bloque-5.-evaluación-final-en-la-prueba" class="level2" data-number="11.5">
+<h2 data-number="11.5" class="anchored" data-anchor-id="bloque-5.-evaluación-final-en-la-prueba"><span class="header-section-number">11.5</span> Bloque 5. Evaluación final en la prueba</h2>
+<p>La partición, el vocabulario, los modelos, sus épocas y el criterio de selección están fijados. Consultamos ahora la prueba, <strong>una sola vez</strong>: el modelo elegido (con sus tres semillas) y las dos referencias, sobre las dos plantillas de prueba.</p>
+<div id="5e4e0918" class="cell" data-execution_count="19">
+<details class="code-fold">
+<summary>Código</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb31"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb31-1"><a href="#cb31-1" aria-hidden="true" tabindex="-1"></a>yp <span class="op">=</span> y[<span class="st">"prueba"</span>].numpy()</span>
+<span id="cb31-2"><a href="#cb31-2" aria-hidden="true" tabindex="-1"></a>finales <span class="op">=</span> <span class="bu">list</span>(<span class="bu">dict</span>.fromkeys(REFERENCIAS <span class="op">+</span> [ELEGIDO]))</span>
+<span id="cb31-3"><a href="#cb31-3" aria-hidden="true" tabindex="-1"></a>filas, pred_prueba <span class="op">=</span> {}, {}</span>
+<span id="cb31-4"><a href="#cb31-4" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> nombre <span class="kw">in</span> finales:</span>
+<span id="cb31-5"><a href="#cb31-5" aria-hidden="true" tabindex="-1"></a>    semillas <span class="op">=</span> SEMILLAS_REDES <span class="cf">if</span> nombre <span class="kw">in</span> ARQUITECTURAS <span class="cf">else</span> [<span class="va">None</span>]</span>
+<span id="cb31-6"><a href="#cb31-6" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> s <span class="kw">in</span> semillas:</span>
+<span id="cb31-7"><a href="#cb31-7" aria-hidden="true" tabindex="-1"></a>        etiqueta <span class="op">=</span> nombre <span class="cf">if</span> s <span class="kw">is</span> <span class="va">None</span> <span class="cf">else</span> <span class="ss">f"</span><span class="sc">{</span>nombre<span class="sc">}</span><span class="ss"> (semilla </span><span class="sc">{</span>s<span class="sc">}</span><span class="ss">)"</span></span>
+<span id="cb31-8"><a href="#cb31-8" aria-hidden="true" tabindex="-1"></a>        pred_prueba[etiqueta] <span class="op">=</span> predicciones(nombre, <span class="st">"prueba"</span>, s)</span>
+<span id="cb31-9"><a href="#cb31-9" aria-hidden="true" tabindex="-1"></a>        filas[etiqueta] <span class="op">=</span> {<span class="st">"F1 macro"</span>: f1_score(yp, pred_prueba[etiqueta], average<span class="op">=</span><span class="st">"macro"</span>),</span>
+<span id="cb31-10"><a href="#cb31-10" aria-hidden="true" tabindex="-1"></a>                           <span class="st">"exactitud"</span>: accuracy_score(yp, pred_prueba[etiqueta])}</span>
+<span id="cb31-11"><a href="#cb31-11" aria-hidden="true" tabindex="-1"></a>tabla_prueba <span class="op">=</span> pd.DataFrame(filas).T</span>
+<span id="cb31-12"><a href="#cb31-12" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"Prueba: </span><span class="sc">{</span><span class="bu">len</span>(prueba)<span class="sc">}</span><span class="ss"> partes de las plantillas </span><span class="sc">{</span><span class="st">', '</span><span class="sc">.</span>join(<span class="bu">sorted</span>(prueba[<span class="st">'plantilla_id'</span>].unique()))<span class="sc">}</span><span class="ss">"</span>)</span>
+<span id="cb31-13"><a href="#cb31-13" aria-hidden="true" tabindex="-1"></a><span class="cf">if</span> ELEGIDO <span class="kw">in</span> ARQUITECTURAS:</span>
+<span id="cb31-14"><a href="#cb31-14" aria-hidden="true" tabindex="-1"></a>    de_elegido <span class="op">=</span> tabla_prueba.index.<span class="bu">str</span>.startswith(ELEGIDO)</span>
+<span id="cb31-15"><a href="#cb31-15" aria-hidden="true" tabindex="-1"></a>    <span class="bu">print</span>(<span class="ss">f"</span><span class="sc">{</span>ELEGIDO<span class="sc">}</span><span class="ss">, media de las tres semillas: F1 macro </span><span class="sc">{</span>tabla_prueba<span class="sc">.</span>loc[de_elegido, <span class="st">'F1 macro'</span>]<span class="sc">.</span>mean()<span class="sc">:.3f}</span><span class="ss"> "</span></span>
+<span id="cb31-16"><a href="#cb31-16" aria-hidden="true" tabindex="-1"></a>          <span class="ss">f"(desv. típica </span><span class="sc">{</span>tabla_prueba<span class="sc">.</span>loc[de_elegido, <span class="st">'F1 macro'</span>]<span class="sc">.</span>std(ddof<span class="op">=</span><span class="dv">0</span>)<span class="sc">:.3f}</span><span class="ss">)"</span>)</span>
+<span id="cb31-17"><a href="#cb31-17" aria-hidden="true" tabindex="-1"></a>tabla_prueba.<span class="bu">round</span>(<span class="dv">3</span>)</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output cell-output-stdout">
+<pre><code>Prueba: 327 partes de las plantillas T05, T08
+Transformer con posiciones, media de las tres semillas: F1 macro 0.876 (desv. típica 0.014)</code></pre>
+</div>
+<div class="cell-output cell-output-display" data-execution_count="19">
+<div>
+
+
+<table class="dataframe caption-top table table-sm table-striped small" data-border="1">
+<thead>
+<tr class="header">
+<th data-quarto-table-cell-role="th"></th>
+<th data-quarto-table-cell-role="th">F1 macro</th>
+<th data-quarto-table-cell-role="th">exactitud</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">clase mayoritaria</th>
+<td>0.312</td>
+<td>0.453</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">TF-IDF + regresión logística</th>
+<td>0.776</td>
+<td>0.780</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">Transformer con posiciones (semilla 0)</th>
+<td>0.868</td>
+<td>0.869</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">Transformer con posiciones (semilla 1)</th>
+<td>0.896</td>
+<td>0.896</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">Transformer con posiciones (semilla 2)</th>
+<td>0.865</td>
+<td>0.865</td>
+</tr>
+</tbody>
+</table>
+
+</div>
+</div>
+</div>
+<div id="7575b2d9" class="cell" data-execution_count="20">
+<details class="code-fold">
+<summary>Código</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb33"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb33-1"><a href="#cb33-1" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> etiqueta, p <span class="kw">in</span> pred_prueba.items():</span>
+<span id="cb33-2"><a href="#cb33-2" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> etiqueta <span class="op">==</span> <span class="st">"clase mayoritaria"</span>:</span>
+<span id="cb33-3"><a href="#cb33-3" aria-hidden="true" tabindex="-1"></a>        <span class="cf">continue</span></span>
+<span id="cb33-4"><a href="#cb33-4" aria-hidden="true" tabindex="-1"></a>    matriz <span class="op">=</span> confusion_matrix(yp, p, labels<span class="op">=</span>[<span class="dv">0</span>, <span class="dv">1</span>])</span>
+<span id="cb33-5"><a href="#cb33-5" aria-hidden="true" tabindex="-1"></a>    <span class="bu">print</span>(<span class="ss">f"</span><span class="ch">\n</span><span class="sc">{</span>etiqueta<span class="sc">}</span><span class="ss"> (filas: real; columnas: predicha)"</span>)</span>
+<span id="cb33-6"><a href="#cb33-6" aria-hidden="true" tabindex="-1"></a>    <span class="bu">print</span>(pd.DataFrame(matriz, index<span class="op">=</span>CLASES, columns<span class="op">=</span>CLASES).to_string())</span>
+<span id="cb33-7"><a href="#cb33-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb33-8"><a href="#cb33-8" aria-hidden="true" tabindex="-1"></a>por_plantilla <span class="op">=</span> pd.DataFrame({etiqueta: pd.Series(p <span class="op">==</span> yp, index<span class="op">=</span>prueba.index).groupby(prueba[<span class="st">"plantilla_id"</span>]).mean()</span>
+<span id="cb33-9"><a href="#cb33-9" aria-hidden="true" tabindex="-1"></a>                              <span class="cf">for</span> etiqueta, p <span class="kw">in</span> pred_prueba.items()}).T</span>
+<span id="cb33-10"><a href="#cb33-10" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">"</span><span class="ch">\n</span><span class="st">Exactitud por plantilla de prueba:"</span>)</span>
+<span id="cb33-11"><a href="#cb33-11" aria-hidden="true" tabindex="-1"></a>por_plantilla.<span class="bu">round</span>(<span class="dv">3</span>)</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output cell-output-stdout">
+<pre><code>
+TF-IDF + regresión logística (filas: real; columnas: predicha)
+                 no requiere (0)  requiere (1)
+no requiere (0)              148             0
+requiere (1)                  72           107
+
+Transformer con posiciones (semilla 0) (filas: real; columnas: predicha)
+                 no requiere (0)  requiere (1)
+no requiere (0)              131            17
+requiere (1)                  26           153
+
+Transformer con posiciones (semilla 1) (filas: real; columnas: predicha)
+                 no requiere (0)  requiere (1)
+no requiere (0)              137            11
+requiere (1)                  23           156
+
+Transformer con posiciones (semilla 2) (filas: real; columnas: predicha)
+                 no requiere (0)  requiere (1)
+no requiere (0)              144             4
+requiere (1)                  40           139
+
+Exactitud por plantilla de prueba:</code></pre>
+</div>
+<div class="cell-output cell-output-display" data-execution_count="20">
+<div>
+
+
+<table class="dataframe caption-top table table-sm table-striped small" data-border="1">
+<thead>
+<tr class="header">
+<th data-quarto-table-cell-role="th">plantilla_id</th>
+<th data-quarto-table-cell-role="th">T05</th>
+<th data-quarto-table-cell-role="th">T08</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">clase mayoritaria</th>
+<td>0.462</td>
+<td>0.443</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">TF-IDF + regresión logística</th>
+<td>0.731</td>
+<td>0.826</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">Transformer con posiciones (semilla 0)</th>
+<td>0.850</td>
+<td>0.886</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">Transformer con posiciones (semilla 1)</th>
+<td>0.881</td>
+<td>0.910</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">Transformer con posiciones (semilla 2)</th>
+<td>0.912</td>
+<td>0.820</td>
+</tr>
+</tbody>
+</table>
+
+</div>
+</div>
+</div>
+<p>En la prueba, el Transformer con posiciones obtiene una F1 macro de 0,868, 0,896 y 0,865 con sus tres semillas (media 0,876, desviación típica 0,014), frente a 0,776 de TF-IDF con regresión logística y 0,312 de la clase mayoritaria. Las cifras de prueba son <strong>más altas que las de validación</strong> para el modelo elegido y para TF-IDF: las dos plantillas de prueba resultaron más fáciles que las de validación.</p>
+<p>Las matrices de confusión muestran errores distintos. TF-IDF no da ningún falso positivo, pero clasifica como «no requiere» 72 de los 179 partes que sí requieren intervención. El Transformer reparte sus errores entre las dos clases, con más falsos negativos (entre 23 y 40) que falsos positivos (entre 4 y 17).</p>
+<p>Por plantilla, el Transformer acierta entre el 85 y el 91 % en <code>T05</code> («…sigue presente» frente a «…ya no está presente») y entre el 82 y el 91 % en <code>T08</code> («hay» frente a «no hay»). En las dos, la forma de la clase 0 contiene un «no», la misma pista que en el entrenamiento separaba muchas frases. Que estas dos plantillas se resuelvan bien no dice cómo funcionaría el modelo con partes que expresen la negación de otra forma, con el orden de los hechos o con palabras nuevas, como <code>T06</code> en validación. <strong>Dos plantillas de prueba dan muy poca evidencia</strong> sobre la generalización a otros tipos de partes.</p>
+</section>
+<section id="conclusiones" class="level2" data-number="11.6">
+<h2 data-number="11.6" class="anchored" data-anchor-id="conclusiones"><span class="header-section-number">11.6</span> Conclusiones</h2>
+<ul>
+<li><strong>TF-IDF y una bolsa de <em>embeddings</em> no ven el orden.</strong> Dos partes con las mismas palabras y significados opuestos reciben la misma representación y la misma predicción.</li>
+<li><strong>La atención y la máscara de relleno se pueden comprobar.</strong> Nuestra atención escalada coincide con <code>nn.MultiheadAttention</code>, el relleno recibe peso 0 y no cambia ninguna salida, y la GRU clasifica con su último token válido.</li>
+<li><strong>Sin posiciones, el Transformer es invariante al orden</strong> con la máscara y la media que usamos. Con posiciones, ajusta las plantillas de orden del entrenamiento; la validación, sin plantillas de orden, no permite medir si eso generaliza.</li>
+<li><strong>Generalizar a plantillas nuevas es difícil e inestable.</strong> Una cuarta parte de los tokens de validación es desconocida, una plantilla es imposible de separar y el resultado de cada red cambia mucho con la semilla. Con tres semillas, el Transformer con posiciones obtuvo la mejor F1 media de validación, por poco.</li>
+<li><strong>Los pesos de atención no son una explicación.</strong> Muestran de dónde copia información cada posición, no por qué el modelo decide una clase.</li>
+<li><strong>La prueba se consultó una vez</strong>, con el modelo, la época y el criterio fijados. Sus dos plantillas resultaron fáciles y dan poca evidencia sobre otros tipos de partes.</li>
+</ul>
+</section>
+<section id="ejercicios-propuestos" class="level2" data-number="11.7">
+<h2 data-number="11.7" class="anchored" data-anchor-id="ejercicios-propuestos"><span class="header-section-number">11.7</span> Ejercicios propuestos</h2>
+<ol type="1">
+<li><strong>Atención a mano.</strong> Repite el ejemplo de «no hay holgura» con la consulta <span class="math inline">\(q = (0, 2)\)</span>. ¿Qué token recibe más peso ahora? ¿Qué vale la salida? Compruébalo con el código.</li>
+<li><strong>TF-IDF con pares de palabras.</strong> Ajusta TF-IDF con unigramas y bigramas (<code>ngram_range=(1, 2)</code>) solo con el entrenamiento. ¿Separa ahora el par de entrenamiento con las mismas palabras? Mide la exactitud en <code>T02</code> y <code>T09</code> (entrenamiento) y la F1 macro de validación.</li>
+<li><strong>Máscara causal.</strong> Con la capa <code>nn.MultiheadAttention</code> del bloque 3 y una máscara causal de tamaño 5 (la crea el método <code>generate_square_subsequent_mask</code> de <code>nn.Transformer</code>), comprueba que la salida de la tercera posición no cambia si se modifican las posiciones cuarta y quinta, y que sin máscara sí cambia. ¿En qué tarea haría falta esta máscara?</li>
+</ol>
+</section>
+<section id="soluciones" class="level2" data-number="11.8">
+<h2 data-number="11.8" class="anchored" data-anchor-id="soluciones"><span class="header-section-number">11.8</span> Soluciones</h2>
+<p>Intenta resolver los ejercicios antes de desplegar cada solución. Ninguna solución consulta la prueba.</p>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-3-contents" aria-controls="callout-3" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Tip</span>Solución del ejercicio 1
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-3" class="callout-3-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p>Con <span class="math inline">\(q = (0, 2)\)</span>, las puntuaciones son <span class="math inline">\((0, 2, 0)/\sqrt{2} \approx (0, 1{,}414, 0)\)</span> y los pesos, <span class="math inline">\((0{,}164;\ 0{,}673;\ 0{,}164)\)</span>: ahora «hay» recibe la mayor parte. La salida es <span class="math inline">\(0{,}164 \cdot (1, 0) + 0{,}673 \cdot (0, 1) + 0{,}164 \cdot (0, 1) = (0{,}164;\ 0{,}836)\)</span>. La misma frase con otra consulta mira a otro sitio: lo que una posición consulta depende de lo que necesita.</p>
+<div id="9a4c2ec4" class="cell" data-execution_count="21">
+<details class="code-fold">
+<summary>Código</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb35"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb35-1"><a href="#cb35-1" aria-hidden="true" tabindex="-1"></a>pesos <span class="op">=</span> torch.softmax(torch.tensor([[<span class="fl">0.0</span>, <span class="fl">2.0</span>]]) <span class="op">@</span> K.T <span class="op">/</span> math.sqrt(<span class="dv">2</span>), dim<span class="op">=-</span><span class="dv">1</span>)</span>
+<span id="cb35-2"><a href="#cb35-2" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">"pesos:"</span>, pesos.numpy().<span class="bu">round</span>(<span class="dv">3</span>), <span class="st">"| salida:"</span>, (pesos <span class="op">@</span> V).numpy().<span class="bu">round</span>(<span class="dv">3</span>))</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output cell-output-stdout">
+<pre><code>pesos: [[0.164 0.673 0.164]] | salida: [[0.164 0.836]]</code></pre>
+</div>
+</div>
+</div>
+</div>
+</div>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-4-contents" aria-controls="callout-4" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Tip</span>Solución del ejercicio 2
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-4" class="callout-4-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<div id="d71585d3" class="cell" data-execution_count="22">
+<details class="code-fold">
+<summary>Código</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb37"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb37-1"><a href="#cb37-1" aria-hidden="true" tabindex="-1"></a>tfidf2 <span class="op">=</span> TfidfVectorizer(analyzer<span class="op">=</span><span class="kw">lambda</span> t: (<span class="kw">lambda</span> ts: ts <span class="op">+</span> [a <span class="op">+</span> <span class="st">" "</span> <span class="op">+</span> b <span class="cf">for</span> a, b <span class="kw">in</span> <span class="bu">zip</span>(ts, ts[<span class="dv">1</span>:])])(tokenizar(t)))</span>
+<span id="cb37-2"><a href="#cb37-2" aria-hidden="true" tabindex="-1"></a>tfidf2.fit(ent[<span class="st">"texto"</span>])</span>
+<span id="cb37-3"><a href="#cb37-3" aria-hidden="true" tabindex="-1"></a>log2 <span class="op">=</span> LogisticRegression(max_iter<span class="op">=</span><span class="dv">2000</span>).fit(tfidf2.transform(ent[<span class="st">"texto"</span>]), ent[<span class="st">"requiere_intervencion"</span>])</span>
+<span id="cb37-4"><a href="#cb37-4" aria-hidden="true" tabindex="-1"></a>v1, v0 <span class="op">=</span> tfidf2.transform([par[<span class="dv">0</span>][<span class="st">"texto"</span>], par[<span class="dv">1</span>][<span class="st">"texto"</span>]]).toarray()</span>
+<span id="cb37-5"><a href="#cb37-5" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">"¿Vectores idénticos para el par de entrenamiento?"</span>, np.allclose(v1, v0))</span>
+<span id="cb37-6"><a href="#cb37-6" aria-hidden="true" tabindex="-1"></a>p_ent <span class="op">=</span> log2.predict(tfidf2.transform(ent[<span class="st">"texto"</span>]))</span>
+<span id="cb37-7"><a href="#cb37-7" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">"Exactitud en T02 y T09 (entrenamiento):"</span>, <span class="bu">round</span>(accuracy_score(ye[de_orden], p_ent[de_orden]), <span class="dv">3</span>))</span>
+<span id="cb37-8"><a href="#cb37-8" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">"F1 macro de validación:"</span>, <span class="bu">round</span>(f1_score(yv, log2.predict(tfidf2.transform(val[<span class="st">"texto"</span>])), average<span class="op">=</span><span class="st">"macro"</span>), <span class="dv">3</span>))</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output cell-output-stdout">
+<pre><code>¿Vectores idénticos para el par de entrenamiento? False
+Exactitud en T02 y T09 (entrenamiento): 1.0
+F1 macro de validación: 0.704</code></pre>
+</div>
+</div>
+<p>Con bigramas, los vectores del par de <code>T09</code> ya no son idénticos: «se corrigió» y «volvió a» aparecen en los dos, pero bigramas como «pero volvió» o «pero se» solo en uno. La regresión logística ajusta entonces <code>T02</code> y <code>T09</code> en el entrenamiento con exactitud 1,0, y la F1 macro de validación pasa de 0,675 a 0,704. Los pares de palabras recuperan parte del orden <strong>local</strong>, el de palabras contiguas, pero no relaciones entre palabras alejadas. Es una alternativa barata que conviene probar antes de recurrir a una red.</p>
+</div>
+</div>
+</div>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-5-contents" aria-controls="callout-5" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Tip</span>Solución del ejercicio 3
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-5" class="callout-5-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<div id="3c45927d" class="cell" data-execution_count="23">
+<details class="code-fold">
+<summary>Código</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb39"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb39-1"><a href="#cb39-1" aria-hidden="true" tabindex="-1"></a>causal <span class="op">=</span> nn.Transformer.generate_square_subsequent_mask(<span class="dv">5</span>)          <span class="co"># -inf por encima de la diagonal</span></span>
+<span id="cb39-2"><a href="#cb39-2" aria-hidden="true" tabindex="-1"></a>x2 <span class="op">=</span> x[:<span class="dv">1</span>].clone()</span>
+<span id="cb39-3"><a href="#cb39-3" aria-hidden="true" tabindex="-1"></a>x2[<span class="dv">0</span>, <span class="dv">3</span>:] <span class="op">=</span> torch.randn(<span class="dv">2</span>, <span class="dv">8</span>)                                       <span class="co"># cambiar las posiciones 4 y 5</span></span>
+<span id="cb39-4"><a href="#cb39-4" aria-hidden="true" tabindex="-1"></a><span class="cf">with</span> torch.no_grad():</span>
+<span id="cb39-5"><a href="#cb39-5" aria-hidden="true" tabindex="-1"></a>    con_a <span class="op">=</span> capa(x[:<span class="dv">1</span>], x[:<span class="dv">1</span>], x[:<span class="dv">1</span>], attn_mask<span class="op">=</span>causal)[<span class="dv">0</span>]</span>
+<span id="cb39-6"><a href="#cb39-6" aria-hidden="true" tabindex="-1"></a>    con_b <span class="op">=</span> capa(x2, x2, x2, attn_mask<span class="op">=</span>causal)[<span class="dv">0</span>]</span>
+<span id="cb39-7"><a href="#cb39-7" aria-hidden="true" tabindex="-1"></a>    sin_a <span class="op">=</span> capa(x[:<span class="dv">1</span>], x[:<span class="dv">1</span>], x[:<span class="dv">1</span>])[<span class="dv">0</span>]</span>
+<span id="cb39-8"><a href="#cb39-8" aria-hidden="true" tabindex="-1"></a>    sin_b <span class="op">=</span> capa(x2, x2, x2)[<span class="dv">0</span>]</span>
+<span id="cb39-9"><a href="#cb39-9" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">"Con máscara causal, tercera posición igual:"</span>, torch.allclose(con_a[<span class="dv">0</span>, <span class="dv">2</span>], con_b[<span class="dv">0</span>, <span class="dv">2</span>], atol<span class="op">=</span><span class="fl">1e-6</span>))</span>
+<span id="cb39-10"><a href="#cb39-10" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">"Sin máscara, tercera posición igual:       "</span>, torch.allclose(sin_a[<span class="dv">0</span>, <span class="dv">2</span>], sin_b[<span class="dv">0</span>, <span class="dv">2</span>], atol<span class="op">=</span><span class="fl">1e-6</span>))</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output cell-output-stdout">
+<pre><code>Con máscara causal, tercera posición igual: True
+Sin máscara, tercera posición igual:        False</code></pre>
+</div>
+</div>
+<p>Con la máscara causal, la salida de la tercera posición es la misma aunque cambien la cuarta y la quinta: cada posición solo puede consultar las anteriores y a sí misma. Sin máscara, la tercera posición también mira a las siguientes y su salida cambia. Esta máscara hace falta cuando el modelo <strong>predice el siguiente token</strong>, como en un modelo de lenguaje que genera texto: al entrenar con frases completas, cada posición no debe ver la palabra que tiene que predecir. Para clasificar un parte completo, como en esta práctica, todas las palabras están disponibles a la vez y basta la máscara de relleno.</p>
+</div>
+</div>
+</div>
+</section>
+<section id="tiempo-de-ejecución" class="level2" data-number="11.9">
+<h2 data-number="11.9" class="anchored" data-anchor-id="tiempo-de-ejecución"><span class="header-section-number">11.9</span> Tiempo de ejecución</h2>
+<p>El cuaderno entrena doce redes pequeñas (cuatro arquitecturas con tres semillas, 30 épocas cada una); la GRU y los dos Transformer ocupan casi todo el tiempo. En el portátil de cuatro núcleos en el que se preparó, con dos hilos de PyTorch, la ejecución completa tardó entre tres y cuatro minutos. La celda siguiente imprime el tiempo total de esta ejecución.</p>
+<div id="8929aef0" class="cell" data-execution_count="24">
+<details class="code-fold">
+<summary>Código</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb41"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb41-1"><a href="#cb41-1" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"Tiempo total del cuaderno: </span><span class="sc">{</span>time<span class="sc">.</span>perf_counter() <span class="op">-</span> inicio_cuaderno<span class="sc">:.0f}</span><span class="ss"> s"</span>)</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output cell-output-stdout">
+<pre><code>Tiempo total del cuaderno: 214 s</code></pre>
+</div>
+</div>
+
+
+</section>
+
+</main> <!-- /main -->
+<script>
+/* Navegación del libro (F5.2). Se carga al final de cada página desde
+   _quarto.yml (format.html.include-after-body). Solo complementa el menú
+   lateral nativo de Quarto; no cambia su estructura ni su plegado.
+
+   1. Teclado: Quarto genera las cabeceras de grupo («4 Inferencia») como
+      enlaces sin href, que no reciben el foco. Se convierten en botones
+      accesibles (tabindex, role, aria-controls) que se activan con Intro o
+      Espacio; el plegado lo sigue haciendo Bootstrap (data-bs-toggle). La
+      flecha duplicada queda fuera del orden de tabulación.
+   2. Pie de página «anterior / siguiente»: como el menú usa etiquetas cortas
+      («Práctica»), se les antepone el grupo: «4 Inferencia · Práctica». */
+function mejorarNavegacion() {
+  "use strict";
+  var sidebar = document.getElementById("quarto-sidebar");
+  if (!sidebar) return;
+
+  sidebar.querySelectorAll(".sidebar-item-section > .sidebar-item-container").forEach(function (box) {
+    var label = box.querySelector("a.sidebar-item-text[data-bs-toggle='collapse']");
+    var toggle = box.querySelector("a.sidebar-item-toggle");
+    if (!label) return;
+    var target = (label.getAttribute("data-bs-target") || "").replace("#", "");
+    label.setAttribute("role", "button");
+    label.setAttribute("tabindex", "0");
+    if (target) label.setAttribute("aria-controls", target);
+    label.addEventListener("keydown", function (event) {
+      if (event.key === "Enter" || event.key === " ") {
+        event.preventDefault();
+        label.click();
+      }
+    });
+    if (toggle) {
+      toggle.setAttribute("tabindex", "-1");
+      toggle.setAttribute("aria-hidden", "true");
+      toggle.removeAttribute("role");
+    }
+  });
+
+  document.querySelectorAll(".nav-page a.pagination-link").forEach(function (link) {
+    var match = Array.prototype.find.call(sidebar.querySelectorAll("a.sidebar-link[href]"), function (a) {
+      return a.href === link.href;
+    });
+    var section = match && match.closest(".sidebar-item-section");
+    var group = section && section.querySelector(":scope > .sidebar-item-container .menu-text");
+    var title = link.querySelector(".chapter-title");
+    if (!group || !title) return;
+    var nombre = group.cloneNode(true);
+    nombre.querySelectorAll(".eb-menu-count").forEach(function (n) { n.remove(); }); // contador de F5.3
+    var full = nombre.textContent.trim() + " · " + title.textContent.trim();
+    title.textContent = full;
+    link.setAttribute("aria-label", full);
+  });
+}
+
+// El pie «anterior / siguiente» se escribe después de este script: esperar al DOM completo.
+if (document.readyState === "loading") {
+  document.addEventListener("DOMContentLoaded", mejorarNavegacion);
+} else {
+  mejorarNavegacion();
+}
+
+/* F5.3: cuestionarios y progreso. Un único archivo compartido
+   (assets/curso.js, copiado como recurso en _quarto.yml) que se carga desde
+   la raíz del libro con la ruta relativa que Quarto publica en
+   <meta name="quarto:offset">. */
+(function () {
+  var meta = document.querySelector('meta[name="quarto:offset"]');
+  var script = document.createElement("script");
+  script.src = (meta ? meta.getAttribute("content") : "./") + "assets/curso.js";
+  document.body.appendChild(script);
+})();
+</script>
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "Copiado");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "Copiado");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp('/' + window.location.host + '/');
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+     var links = window.document.querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+        }
+      }
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          let top = null;
+          let height = null;
+          let parent = null;
+          if (lineIds.length > 0) {
+              //compute the position of the single el (top and bottom and make a div)
+              const el = window.document.getElementById(lineIds[0]);
+              top = el.offsetTop;
+              height = el.offsetHeight;
+              parent = el.parentElement.parentElement;
+            if (lineIds.length > 1) {
+              const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+              const bottom = lastEl.offsetTop + lastEl.offsetHeight;
+              height = bottom - top;
+            }
+            if (top !== null && height !== null && parent !== null) {
+              // cook up a div (if necessary) and position it 
+              let div = window.document.getElementById("code-annotation-line-highlight");
+              if (div === null) {
+                div = window.document.createElement("div");
+                div.setAttribute("id", "code-annotation-line-highlight");
+                div.style.position = 'absolute';
+                parent.appendChild(div);
+              }
+              div.style.top = top - 2 + "px";
+              div.style.height = height + 4 + "px";
+              div.style.left = 0;
+              let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+              if (gutterDiv === null) {
+                gutterDiv = window.document.createElement("div");
+                gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+                gutterDiv.style.position = 'absolute';
+                const codeCell = window.document.getElementById(targetCell);
+                const gutter = codeCell.querySelector('.code-annotation-gutter');
+                gutter.appendChild(gutterDiv);
+              }
+              gutterDiv.style.top = top - 2 + "px";
+              gutterDiv.style.height = height + 4 + "px";
+            }
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+<nav class="page-navigation">
+  <div class="nav-page nav-page-previous">
+      <a href="../../notebooks/05_transformadores/teoria.html" class="pagination-link" aria-label="Teoría">
+        <i class="bi bi-arrow-left-short"></i> <span class="nav-page-text"><span class="chapter-number">10</span>&nbsp; <span class="chapter-title">Teoría</span></span>
+      </a>          
+  </div>
+  <div class="nav-page nav-page-next">
+      <a href="../../notebooks/06_modelos_generativos/teoria.html" class="pagination-link" aria-label="Teoría">
+        <span class="nav-page-text"><span class="chapter-number">12</span>&nbsp; <span class="chapter-title">Teoría</span></span> <i class="bi bi-arrow-right-short"></i>
+      </a>
+  </div>
+</nav>
+</div> <!-- /content -->
+
+
+
+
+<footer class="footer"><div class="nav-footer"><div class="nav-footer-center"><div class="toc-actions d-sm-block d-md-none"><ul><li><a href="https://github.com/JulioUQ/curso-deep-learning/issues/new" class="toc-action"><i class="bi bi-github"></i>Informar sobre problema</a></li></ul></div></div></div></footer></body></html>

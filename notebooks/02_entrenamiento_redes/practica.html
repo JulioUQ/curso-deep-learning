@@ -1,0 +1,2583 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="es" xml:lang="es"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.10.18">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+
+<title>5&nbsp; Práctica: Entrenamiento y regularización – Deep Learning con Python</title>
+<style>
+/* Default styles provided by pandoc.
+** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+*/
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: 1.5em;}
+div.column{flex: auto;}
+@media screen {
+div.columns{gap: min(4vw, 1.5em);}
+div.column{overflow-x: auto;}
+}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+/* CSS for syntax highlighting */
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+  }
+pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+</style>
+
+
+<script src="https://cdn.jsdelivr.net/npm/jquery@3.5.1/dist/jquery.min.js" integrity="sha384-ZvpUoO/+PpLXR1lu4jmpXWu80pZlYUAfxl5NsBMWOEPSjUn/6Z/hRTt8+pR6L4N2" crossorigin="anonymous"></script><script src="../../site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="../../site_libs/quarto-nav/headroom.min.js"></script>
+<script src="../../site_libs/clipboard/clipboard.min.js"></script>
+<script src="../../site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="../../site_libs/quarto-search/fuse.min.js"></script>
+<script src="../../site_libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="../../">
+<link href="../../notebooks/03_redes_convolucionales/teoria.html" rel="next">
+<link href="../../notebooks/02_entrenamiento_redes/teoria.html" rel="prev">
+<script src="../../site_libs/quarto-html/quarto.js" type="module"></script>
+<script src="../../site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="../../site_libs/quarto-html/popper.min.js"></script>
+<script src="../../site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="../../site_libs/quarto-html/anchor.min.js"></script>
+<link href="../../site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="../../site_libs/quarto-html/quarto-syntax-highlighting-64a204ab8560d761af7679ceaba22944.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<script src="../../site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="../../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="../../site_libs/bootstrap/bootstrap-816dd27da671f9fba5c49f66be31298f.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<script id="quarto-search-options" type="application/json">{
+  "location": "sidebar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "start",
+  "type": "textbox",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "show-item-context": false,
+  "language": {
+    "search-no-results-text": "No se han encontrado resultados",
+    "search-matching-documents-text": "documentos encontrados",
+    "search-copy-link-title": "Copiar el enlace en la búsqueda",
+    "search-hide-matches-text": "Ocultar resultados adicionales",
+    "search-more-match-text": "resultado adicional en este documento",
+    "search-more-matches-text": "resultados adicionales en este documento",
+    "search-clear-button-title": "Borrar",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "Cancelar",
+    "search-submit-button-title": "Enviar",
+    "search-label": "Buscar"
+  }
+}</script>
+<script src="https://cdn.jsdelivr.net/npm/requirejs@2.3.6/require.min.js" integrity="sha384-c9c+LnTbwQ3aujuU7ULEPVvgLs+Fn6fJUvIGTsuu1ZcCf11fiEubah0ttpca4ntM sha384-6V1/AdqZRWk1KAlWbKBlGhN7VG4iE/yAZcO6NZPMF8od0vukrvr0tg4qY6NSrItx" crossorigin="anonymous"></script>
+
+<script type="application/javascript">define('jquery', [],function() {return window.jQuery;})</script>
+
+  <script src="https://cdnjs.cloudflare.com/polyfill/v3/polyfill.min.js?features=es6"></script>
+  <script defer="" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-chtml.js" type="text/javascript"></script>
+
+<script type="text/javascript">
+const typesetMath = (el) => {
+  if (window.MathJax) {
+    // MathJax Typeset
+    window.MathJax.typeset([el]);
+  } else if (window.katex) {
+    // KaTeX Render
+    var mathElements = el.getElementsByClassName("math");
+    var macros = [];
+    for (var i = 0; i < mathElements.length; i++) {
+      var texText = mathElements[i].firstChild;
+      if (mathElements[i].tagName == "SPAN" && texText && texText.data) {
+        window.katex.render(texText.data, mathElements[i], {
+          displayMode: mathElements[i].classList.contains('display'),
+          throwOnError: false,
+          macros: macros,
+          fleqn: false
+        });
+      }
+    }
+  }
+}
+window.Quarto = {
+  typesetMath
+};
+</script>
+
+<link rel="stylesheet" href="../../styles.css">
+</head>
+
+<body class="nav-sidebar floating quarto-light">
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top">
+  <nav class="quarto-secondary-nav">
+    <div class="container-fluid d-flex">
+      <button type="button" class="quarto-btn-toggle btn" data-bs-toggle="collapse" role="button" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Alternar barra lateral" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+        <i class="bi bi-layout-text-sidebar-reverse"></i>
+      </button>
+        <nav class="quarto-page-breadcrumbs" aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="../../notebooks/02_entrenamiento_redes/teoria.html">2&nbsp;Entrenamiento y regularización</a></li><li class="breadcrumb-item"><a href="../../notebooks/02_entrenamiento_redes/practica.html"><span class="chapter-number">5</span>&nbsp; <span class="chapter-title">Práctica</span></a></li></ol></nav>
+        <a class="flex-grow-1" role="navigation" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Alternar barra lateral" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">      
+        </a>
+      <button type="button" class="btn quarto-search-button" aria-label="Buscar" onclick="window.quartoOpenSearch();">
+        <i class="bi bi-search"></i>
+      </button>
+    </div>
+  </nav>
+</header>
+<!-- content -->
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article">
+<!-- sidebar -->
+  <nav id="quarto-sidebar" class="sidebar collapse collapse-horizontal quarto-sidebar-collapse-item sidebar-navigation floating overflow-auto">
+    <div class="pt-lg-2 mt-2 text-left sidebar-header sidebar-header-stacked">
+      <a href="../../index.html" class="sidebar-logo-link">
+      <img src="../../assets/logo.svg" alt="Logotipo del curso: una red neuronal de tres capas con un camino resaltado de la entrada a la salida" class="sidebar-logo light-content py-0 d-lg-inline d-none">
+      <img src="../../assets/logo.svg" alt="Logotipo del curso: una red neuronal de tres capas con un camino resaltado de la entrada a la salida" class="sidebar-logo dark-content py-0 d-lg-inline d-none">
+      </a>
+    <div class="sidebar-title mb-0 py-0">
+      <a href="../../">Deep Learning con Python</a> 
+        <div class="sidebar-tools-main">
+    <a href="https://github.com/JulioUQ/curso-deep-learning" title="Ejecutar el código" class="quarto-navigation-tool px-1" aria-label="Ejecutar el código"><i class="bi bi-github"></i></a>
+</div>
+    </div>
+      </div>
+        <div class="mt-2 flex-shrink-0 align-items-center">
+        <div class="sidebar-search">
+        <div id="quarto-search" class="" title="Buscar"></div>
+        </div>
+        </div>
+    <div class="sidebar-menu-container"> 
+    <ul class="list-unstyled mt-1">
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../index.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">1</span>&nbsp; <span class="chapter-title">Inicio</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-1" role="navigation" aria-expanded="false">
+ <span class="menu-text">1&nbsp;Fundamentos de las redes neuronales</span></a>
+          <a class="sidebar-item-toggle text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-1" role="navigation" aria-expanded="false" aria-label="Alternar sección">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-1" class="collapse list-unstyled sidebar-section depth1 ">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../notebooks/01_fundamentos_redes/teoria.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">2</span>&nbsp; <span class="chapter-title">Teoría</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../notebooks/01_fundamentos_redes/practica.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">3</span>&nbsp; <span class="chapter-title">Práctica</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-2" role="navigation" aria-expanded="true">
+ <span class="menu-text">2&nbsp;Entrenamiento y regularización</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-2" role="navigation" aria-expanded="true" aria-label="Alternar sección">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-2" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../notebooks/02_entrenamiento_redes/teoria.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">4</span>&nbsp; <span class="chapter-title">Teoría</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../notebooks/02_entrenamiento_redes/practica.html" class="sidebar-item-text sidebar-link active">
+ <span class="menu-text"><span class="chapter-number">5</span>&nbsp; <span class="chapter-title">Práctica</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-3" role="navigation" aria-expanded="false">
+ <span class="menu-text">3&nbsp;Redes convolucionales</span></a>
+          <a class="sidebar-item-toggle text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-3" role="navigation" aria-expanded="false" aria-label="Alternar sección">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-3" class="collapse list-unstyled sidebar-section depth1 ">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../notebooks/03_redes_convolucionales/teoria.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">6</span>&nbsp; <span class="chapter-title">Teoría</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../notebooks/03_redes_convolucionales/practica.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">7</span>&nbsp; <span class="chapter-title">Práctica</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-4" role="navigation" aria-expanded="false">
+ <span class="menu-text">4&nbsp;Secuencias y redes recurrentes</span></a>
+          <a class="sidebar-item-toggle text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-4" role="navigation" aria-expanded="false" aria-label="Alternar sección">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-4" class="collapse list-unstyled sidebar-section depth1 ">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../notebooks/04_redes_recurrentes/teoria.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">8</span>&nbsp; <span class="chapter-title">Teoría</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../notebooks/04_redes_recurrentes/practica.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">9</span>&nbsp; <span class="chapter-title">Práctica</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-5" role="navigation" aria-expanded="false">
+ <span class="menu-text">5&nbsp;Atención y transformadores</span></a>
+          <a class="sidebar-item-toggle text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-5" role="navigation" aria-expanded="false" aria-label="Alternar sección">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-5" class="collapse list-unstyled sidebar-section depth1 ">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../notebooks/05_transformadores/teoria.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">10</span>&nbsp; <span class="chapter-title">Teoría</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../notebooks/05_transformadores/practica.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">11</span>&nbsp; <span class="chapter-title">Práctica</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-6" role="navigation" aria-expanded="false">
+ <span class="menu-text">6&nbsp;Modelos generativos</span></a>
+          <a class="sidebar-item-toggle text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-6" role="navigation" aria-expanded="false" aria-label="Alternar sección">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-6" class="collapse list-unstyled sidebar-section depth1 ">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../notebooks/06_modelos_generativos/teoria.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">12</span>&nbsp; <span class="chapter-title">Teoría</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../notebooks/06_modelos_generativos/practica.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">13</span>&nbsp; <span class="chapter-title">Práctica</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-7" role="navigation" aria-expanded="false">
+ <span class="menu-text">Proyecto integrador</span></a>
+          <a class="sidebar-item-toggle text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-7" role="navigation" aria-expanded="false" aria-label="Alternar sección">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-7" class="collapse list-unstyled sidebar-section depth1 ">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../notebooks/07_proyecto_integrador/practica.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">14</span>&nbsp; <span class="chapter-title">Mantenimiento correctivo en 24 horas</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-8" role="navigation" aria-expanded="false">
+ <span class="menu-text">Apéndices</span></a>
+          <a class="sidebar-item-toggle text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-8" role="navigation" aria-expanded="false" aria-label="Alternar sección">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-8" class="collapse list-unstyled sidebar-section depth1 ">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../apendices/que_arquitectura_usar.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">A</span>&nbsp; <span class="chapter-title">¿Qué arquitectura usar?</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../apendices/lectura_critica.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">B</span>&nbsp; <span class="chapter-title">Lectura crítica</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../apendices/datos_planta.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">C</span>&nbsp; <span class="chapter-title">Datos de la planta</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../apendices/ampliaciones.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">D</span>&nbsp; <span class="chapter-title">Ampliaciones</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../apendices/notacion.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">E</span>&nbsp; <span class="chapter-title">Notación</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../apendices/glosario.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">F</span>&nbsp; <span class="chapter-title">Glosario</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+    </ul>
+    </div>
+</nav>
+<div id="quarto-sidebar-glass" class="quarto-sidebar-collapse-item" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item"></div>
+<!-- margin-sidebar -->
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <nav id="TOC" role="doc-toc" class="toc-active">
+    <h2 id="toc-title">Tabla de contenidos</h2>
+   
+  <ul>
+  <li><a href="#bloque-1.-datos-particiones-y-referencias" id="toc-bloque-1.-datos-particiones-y-referencias" class="nav-link active" data-scroll-target="#bloque-1.-datos-particiones-y-referencias"><span class="header-section-number">5.1</span> Bloque 1. Datos, particiones y referencias</a>
+  <ul class="collapse">
+  <li><a href="#particiones-y-un-entrenamiento-reducido" id="toc-particiones-y-un-entrenamiento-reducido" class="nav-link" data-scroll-target="#particiones-y-un-entrenamiento-reducido"><span class="header-section-number">5.1.1</span> Particiones y un entrenamiento reducido</a></li>
+  <li><a href="#dos-escenarios-dos-escalados" id="toc-dos-escenarios-dos-escalados" class="nav-link" data-scroll-target="#dos-escenarios-dos-escalados"><span class="header-section-number">5.1.2</span> Dos escenarios, dos escalados</a></li>
+  <li><a href="#referencias-en-validación" id="toc-referencias-en-validación" class="nav-link" data-scroll-target="#referencias-en-validación"><span class="header-section-number">5.1.3</span> Referencias en validación</a></li>
+  </ul></li>
+  <li><a href="#bloque-2.-un-ciclo-de-entrenamiento-reutilizable" id="toc-bloque-2.-un-ciclo-de-entrenamiento-reutilizable" class="nav-link" data-scroll-target="#bloque-2.-un-ciclo-de-entrenamiento-reutilizable"><span class="header-section-number">5.2</span> Bloque 2. Un ciclo de entrenamiento reutilizable</a></li>
+  <li><a href="#bloque-3.-tasa-de-aprendizaje-tamaño-de-lote-e-inicialización" id="toc-bloque-3.-tasa-de-aprendizaje-tamaño-de-lote-e-inicialización" class="nav-link" data-scroll-target="#bloque-3.-tasa-de-aprendizaje-tamaño-de-lote-e-inicialización"><span class="header-section-number">5.3</span> Bloque 3. Tasa de aprendizaje, tamaño de lote e inicialización</a>
+  <ul class="collapse">
+  <li><a href="#tasa-de-aprendizaje-y-tamaño-de-lote" id="toc-tasa-de-aprendizaje-y-tamaño-de-lote" class="nav-link" data-scroll-target="#tasa-de-aprendizaje-y-tamaño-de-lote"><span class="header-section-number">5.3.1</span> Tasa de aprendizaje y tamaño de lote</a></li>
+  <li><a href="#inicialización" id="toc-inicialización" class="nav-link" data-scroll-target="#inicialización"><span class="header-section-number">5.3.2</span> Inicialización</a></li>
+  </ul></li>
+  <li><a href="#bloque-4.-optimizadores-y-batchnorm" id="toc-bloque-4.-optimizadores-y-batchnorm" class="nav-link" data-scroll-target="#bloque-4.-optimizadores-y-batchnorm"><span class="header-section-number">5.4</span> Bloque 4. Optimizadores y BatchNorm</a>
+  <ul class="collapse">
+  <li><a href="#tres-optimizadores-cada-uno-con-su-tasa" id="toc-tres-optimizadores-cada-uno-con-su-tasa" class="nav-link" data-scroll-target="#tres-optimizadores-cada-uno-con-su-tasa"><span class="header-section-number">5.4.1</span> Tres optimizadores, cada uno con su tasa</a></li>
+  <li><a href="#batchnorm-con-una-tasa-alta" id="toc-batchnorm-con-una-tasa-alta" class="nav-link" data-scroll-target="#batchnorm-con-una-tasa-alta"><span class="header-section-number">5.4.2</span> BatchNorm con una tasa alta</a></li>
+  </ul></li>
+  <li><a href="#bloque-5.-pocos-datos-y-regularización" id="toc-bloque-5.-pocos-datos-y-regularización" class="nav-link" data-scroll-target="#bloque-5.-pocos-datos-y-regularización"><span class="header-section-number">5.5</span> Bloque 5. Pocos datos y regularización</a>
+  <ul class="collapse">
+  <li><a href="#comparación-principal" id="toc-comparación-principal" class="nav-link" data-scroll-target="#comparación-principal"><span class="header-section-number">5.5.1</span> Comparación principal</a></li>
+  <li><a href="#más-datos-y-parada-temprana" id="toc-más-datos-y-parada-temprana" class="nav-link" data-scroll-target="#más-datos-y-parada-temprana"><span class="header-section-number">5.5.2</span> Más datos y parada temprana</a></li>
+  <li><a href="#evaluación-final-en-la-prueba" id="toc-evaluación-final-en-la-prueba" class="nav-link" data-scroll-target="#evaluación-final-en-la-prueba"><span class="header-section-number">5.5.3</span> Evaluación final en la prueba</a></li>
+  </ul></li>
+  <li><a href="#conclusiones" id="toc-conclusiones" class="nav-link" data-scroll-target="#conclusiones"><span class="header-section-number">5.6</span> Conclusiones</a></li>
+  <li><a href="#ejercicios-propuestos" id="toc-ejercicios-propuestos" class="nav-link" data-scroll-target="#ejercicios-propuestos"><span class="header-section-number">5.7</span> Ejercicios propuestos</a></li>
+  <li><a href="#soluciones" id="toc-soluciones" class="nav-link" data-scroll-target="#soluciones"><span class="header-section-number">5.8</span> Soluciones</a></li>
+  <li><a href="#tiempo-de-ejecución" id="toc-tiempo-de-ejecución" class="nav-link" data-scroll-target="#tiempo-de-ejecución"><span class="header-section-number">5.9</span> Tiempo de ejecución</a></li>
+  </ul>
+<div class="toc-actions"><ul><li><a href="https://github.com/JulioUQ/curso-deep-learning/issues/new" class="toc-action"><i class="bi bi-github"></i>Informar sobre problema</a></li></ul></div></nav>
+    </div>
+<!-- main -->
+<main class="content" id="quarto-document-content">
+
+<header id="title-block-header" class="quarto-title-block default"><nav class="quarto-page-breadcrumbs quarto-title-breadcrumbs d-none d-lg-block" aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="../../notebooks/02_entrenamiento_redes/teoria.html">2&nbsp;Entrenamiento y regularización</a></li><li class="breadcrumb-item"><a href="../../notebooks/02_entrenamiento_redes/practica.html"><span class="chapter-number">5</span>&nbsp; <span class="chapter-title">Práctica</span></a></li></ol></nav>
+<div class="quarto-title">
+<h1 class="title"><span class="chapter-number">5</span>&nbsp; <span class="chapter-title">Práctica: Entrenamiento y regularización</span></h1>
+</div>
+
+
+
+<div class="quarto-title-meta">
+
+    
+  
+    
+  </div>
+  
+
+
+</header>
+
+
+<p>Aplicamos los conceptos de la <a href="../../notebooks/02_entrenamiento_redes/teoria.html">teoría del módulo</a> con la misma tarea que en el Módulo 1, detectar máquinas en riesgo, en cinco bloques:</p>
+<ol type="1">
+<li><strong>Datos, particiones y referencias.</strong> Una nueva instantánea de la planta, un subconjunto pequeño de entrenamiento para simular que hay pocos datos, y dos referencias.</li>
+<li><strong>Un ciclo de entrenamiento reutilizable.</strong> El ciclo explícito del Módulo 1, ahora en <code>dl_toolkit.training</code>.</li>
+<li><strong>Tasa de aprendizaje, tamaño de lote e inicialización.</strong> Cómo se leen en las curvas los problemas de optimización.</li>
+<li><strong>Optimizadores y BatchNorm.</strong> SGD, SGD con momento y Adam con tasas elegidas en validación, y el efecto de normalizar por lotes.</li>
+<li><strong>Pocos datos y regularización.</strong> <em>Dropout</em> y penalización de los pesos frente a la parada temprana, con cinco semillas, y la evaluación final en la prueba.</li>
+</ol>
+<div class="callout callout-style-simple callout-warning callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Advertencia</span>Datos sintéticos
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>Todos los datos de esta práctica son <strong>sintéticos</strong>: los genera en memoria el simulador de la planta del curso (<code>dl_toolkit.synthetic_plant</code>), con la semilla 2027, sin descargas ni archivos. Las relaciones entre las variables se eligieron para que haya algo que aprender; los resultados ilustran cómo se entrena y se regulariza una red, <strong>no</strong> cómo se comportan las máquinas de una planta real. El apéndice <a href="../../apendices/datos_planta.html">Datos de la planta sintética</a> describe el esquema, las unidades y las limitaciones.</p>
+</div>
+</div>
+<div class="callout callout-style-simple callout-note callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Nota</span>Ejecutar este cuaderno
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>El cuaderno funciona sin conexión y solo con CPU. Entrena unas cuarenta redes pequeñas, así que tarda unos minutos: en el portátil de cuatro núcleos en el que se preparó, unos cinco. Necesita PyTorch, scikit-learn y el paquete del curso, <code>dl_toolkit</code>, que está en la carpeta <code>src/</code> de la raíz del repositorio y que el cuaderno importa con una ruta relativa.</p>
+<ul>
+<li><strong>En tu ordenador:</strong> con una copia local del repositorio, crea el entorno virtual e instala las dependencias desde la raíz siguiendo el orden de <code>CLAUDE.md</code>: primero PyTorch para CPU (<code>python -m pip install -r requirements-cpu.txt</code>) y después el resto (<code>python -m pip install -r requirements.txt</code>). Abre este cuaderno con Jupyter <strong>desde su carpeta</strong>, <code>notebooks/02_entrenamiento_redes/</code>. Si lo copias a otro sitio, conserva la estructura: dos niveles por encima del cuaderno debe estar la carpeta <code>src/</code> con <code>dl_toolkit/</code> dentro.</li>
+<li><strong>En Google Colab (copia manual):</strong> Colab trae PyTorch y scikit-learn instalados, pero no el paquete del curso. Sube este cuaderno con <em>Archivo › Subir cuaderno</em> y, en el panel <em>Archivos</em>, crea en la carpeta de trabajo (<code>/content</code>) una carpeta <code>src/dl_toolkit/</code> con los archivos <code>__init__.py</code>, <code>synthetic_plant.py</code> y <code>training.py</code> del repositorio. La celda siguiente busca el paquete primero en <code>../../src</code> y después en <code>src/</code>, junto al cuaderno. Esta vía no se ha probado en Colab y las cifras pueden variar ligeramente con otras versiones de las librerías.</li>
+</ul>
+<p>Si la celda no encuentra el paquete, se detiene con un mensaje que explica dónde lo busca.</p>
+</div>
+</div>
+<div id="1e91530e" class="cell" data-execution_count="1">
+<details class="code-fold">
+<summary>Código</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb1"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> sys</span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> pathlib <span class="im">import</span> Path</span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a><span class="co"># dl_toolkit está en la carpeta src/ de la raíz del repositorio: desde la carpeta de</span></span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a><span class="co"># este cuaderno, ../../src. En una copia manual en Colab, src/ junto al cuaderno.</span></span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> candidata <span class="kw">in</span> (Path(<span class="st">"../../src"</span>), Path(<span class="st">"src"</span>)):</span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> (candidata <span class="op">/</span> <span class="st">"dl_toolkit"</span> <span class="op">/</span> <span class="st">"training.py"</span>).is_file():</span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a>        <span class="cf">if</span> <span class="bu">str</span>(candidata) <span class="kw">not</span> <span class="kw">in</span> sys.path:</span>
+<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a>            sys.path.append(<span class="bu">str</span>(candidata))</span>
+<span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a>        <span class="cf">break</span></span>
+<span id="cb1-11"><a href="#cb1-11" aria-hidden="true" tabindex="-1"></a><span class="cf">else</span>:</span>
+<span id="cb1-12"><a href="#cb1-12" aria-hidden="true" tabindex="-1"></a>    <span class="cf">raise</span> <span class="pp">FileNotFoundError</span>(</span>
+<span id="cb1-13"><a href="#cb1-13" aria-hidden="true" tabindex="-1"></a>        <span class="st">"No se encuentra el paquete dl_toolkit. Ejecuta el cuaderno desde su carpeta del "</span></span>
+<span id="cb1-14"><a href="#cb1-14" aria-hidden="true" tabindex="-1"></a>        <span class="st">"repositorio o copia src/dl_toolkit/ junto al cuaderno (ver «Ejecutar este cuaderno»)."</span></span>
+<span id="cb1-15"><a href="#cb1-15" aria-hidden="true" tabindex="-1"></a>    )</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+</div>
+<div id="a189ab18" class="cell" data-execution_count="2">
+<details class="code-fold">
+<summary>Código</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb2"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> inspect</span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> time</span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> numpy <span class="im">as</span> np</span>
+<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> pandas <span class="im">as</span> pd</span>
+<span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> matplotlib.pyplot <span class="im">as</span> plt</span>
+<span id="cb2-7"><a href="#cb2-7" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> torch</span>
+<span id="cb2-8"><a href="#cb2-8" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> torch <span class="im">import</span> nn</span>
+<span id="cb2-9"><a href="#cb2-9" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-10"><a href="#cb2-10" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> sklearn.linear_model <span class="im">import</span> LogisticRegression</span>
+<span id="cb2-11"><a href="#cb2-11" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> sklearn.metrics <span class="im">import</span> average_precision_score, log_loss</span>
+<span id="cb2-12"><a href="#cb2-12" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> sklearn.model_selection <span class="im">import</span> train_test_split</span>
+<span id="cb2-13"><a href="#cb2-13" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> sklearn.preprocessing <span class="im">import</span> StandardScaler</span>
+<span id="cb2-14"><a href="#cb2-14" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-15"><a href="#cb2-15" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> dl_toolkit.synthetic_plant <span class="im">import</span> PREDICTORES_INSTANTANEA, generar_instantanea</span>
+<span id="cb2-16"><a href="#cb2-16" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> dl_toolkit <span class="im">import</span> training</span>
+<span id="cb2-17"><a href="#cb2-17" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> dl_toolkit.training <span class="im">import</span> entrenar, predecir</span>
+<span id="cb2-18"><a href="#cb2-18" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-19"><a href="#cb2-19" aria-hidden="true" tabindex="-1"></a>SEMILLA_DATOS <span class="op">=</span> <span class="dv">2027</span>  <span class="co"># instantánea y particiones; fijada antes de comparar nada</span></span>
+<span id="cb2-20"><a href="#cb2-20" aria-hidden="true" tabindex="-1"></a>inicio_cuaderno <span class="op">=</span> time.perf_counter()</span>
+<span id="cb2-21"><a href="#cb2-21" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"PyTorch </span><span class="sc">{</span>torch<span class="sc">.</span>__version__<span class="sc">}</span><span class="ss">; dispositivo: CPU"</span>)</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output cell-output-stdout">
+<pre><code>PyTorch 2.15.0+cpu; dispositivo: CPU</code></pre>
+</div>
+</div>
+<section id="bloque-1.-datos-particiones-y-referencias" class="level2" data-number="5.1">
+<h2 data-number="5.1" class="anchored" data-anchor-id="bloque-1.-datos-particiones-y-referencias"><span class="header-section-number">5.1</span> Bloque 1. Datos, particiones y referencias</h2>
+<p>Generamos una instantánea <strong>nueva</strong>, distinta de la del Módulo 1: 3000 máquinas con la semilla 2027. Los seis predictores y la clase <code>en_riesgo</code> son los mismos; <code>maquina_id</code> solo nombra la fila y no se usa como predictor.</p>
+<div id="4cc2f9e9" class="cell" data-execution_count="3">
+<details class="code-fold">
+<summary>Código</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb4"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a>datos <span class="op">=</span> generar_instantanea(n<span class="op">=</span><span class="dv">3000</span>, semilla<span class="op">=</span>SEMILLA_DATOS)</span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a>PREDICTORES <span class="op">=</span> [columna <span class="cf">for</span> columna, <span class="op">*</span>_ <span class="kw">in</span> PREDICTORES_INSTANTANEA]</span>
+<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a>X_todo <span class="op">=</span> datos[PREDICTORES].to_numpy(dtype<span class="op">=</span>np.float64)</span>
+<span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a>y_todo <span class="op">=</span> datos[<span class="st">"en_riesgo"</span>].to_numpy()</span>
+<span id="cb4-5"><a href="#cb4-5" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"</span><span class="sc">{</span><span class="bu">len</span>(datos)<span class="sc">}</span><span class="ss"> máquinas; en riesgo: </span><span class="sc">{</span><span class="bu">int</span>(y_todo.<span class="bu">sum</span>())<span class="sc">}</span><span class="ss"> (</span><span class="sc">{</span>y_todo<span class="sc">.</span>mean()<span class="sc">:.1%}</span><span class="ss">)"</span>)</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output cell-output-stdout">
+<pre><code>3000 máquinas; en riesgo: 1156 (38.5%)</code></pre>
+</div>
+</div>
+<section id="particiones-y-un-entrenamiento-reducido" class="level3" data-number="5.1.1">
+<h3 data-number="5.1.1" class="anchored" data-anchor-id="particiones-y-un-entrenamiento-reducido"><span class="header-section-number">5.1.1</span> Particiones y un entrenamiento reducido</h3>
+<p>Como en el Módulo 1, separamos primero la <strong>prueba</strong> (20 %) y después la <strong>validación</strong> (otro 20 % del total), de forma estratificada. Del entrenamiento completo extraemos además un <strong>entrenamiento reducido</strong> de 300 máquinas, también estratificado, para ver qué ocurre cuando hay pocos datos etiquetados.</p>
+<p>Validación y prueba son <strong>las mismas filas</strong> para todas las configuraciones del cuaderno. La prueba no se usa hasta el final del bloque 5.</p>
+<div id="20d7d38b" class="cell" data-execution_count="4">
+<details class="code-fold">
+<summary>Código</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb6"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a>X_resto, X_prueba, y_resto, y_prueba <span class="op">=</span> train_test_split(</span>
+<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a>    X_todo, y_todo, test_size<span class="op">=</span><span class="fl">0.2</span>, stratify<span class="op">=</span>y_todo, random_state<span class="op">=</span>SEMILLA_DATOS)</span>
+<span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a>X_ent, X_val, y_ent, y_val <span class="op">=</span> train_test_split(</span>
+<span id="cb6-4"><a href="#cb6-4" aria-hidden="true" tabindex="-1"></a>    X_resto, y_resto, test_size<span class="op">=</span><span class="fl">0.25</span>, stratify<span class="op">=</span>y_resto, random_state<span class="op">=</span>SEMILLA_DATOS)</span>
+<span id="cb6-5"><a href="#cb6-5" aria-hidden="true" tabindex="-1"></a>X_red, _, y_red, _ <span class="op">=</span> train_test_split(</span>
+<span id="cb6-6"><a href="#cb6-6" aria-hidden="true" tabindex="-1"></a>    X_ent, y_ent, train_size<span class="op">=</span><span class="dv">300</span>, stratify<span class="op">=</span>y_ent, random_state<span class="op">=</span>SEMILLA_DATOS)</span>
+<span id="cb6-7"><a href="#cb6-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb6-8"><a href="#cb6-8" aria-hidden="true" tabindex="-1"></a>pd.DataFrame(</span>
+<span id="cb6-9"><a href="#cb6-9" aria-hidden="true" tabindex="-1"></a>    [{<span class="st">"partición"</span>: nombre, <span class="st">"máquinas"</span>: <span class="bu">len</span>(y), <span class="st">"en riesgo (1)"</span>: <span class="bu">int</span>(y.<span class="bu">sum</span>()), <span class="st">"sin riesgo (0)"</span>: <span class="bu">int</span>((<span class="dv">1</span> <span class="op">-</span> y).<span class="bu">sum</span>()),</span>
+<span id="cb6-10"><a href="#cb6-10" aria-hidden="true" tabindex="-1"></a>      <span class="st">"prevalencia"</span>: <span class="bu">round</span>(y.mean(), <span class="dv">3</span>)}</span>
+<span id="cb6-11"><a href="#cb6-11" aria-hidden="true" tabindex="-1"></a>     <span class="cf">for</span> nombre, y <span class="kw">in</span> [(<span class="st">"entrenamiento completo"</span>, y_ent), (<span class="st">"entrenamiento reducido"</span>, y_red),</span>
+<span id="cb6-12"><a href="#cb6-12" aria-hidden="true" tabindex="-1"></a>                       (<span class="st">"validación"</span>, y_val), (<span class="st">"prueba"</span>, y_prueba)]]</span>
+<span id="cb6-13"><a href="#cb6-13" aria-hidden="true" tabindex="-1"></a>).set_index(<span class="st">"partición"</span>)</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output cell-output-display" data-execution_count="4">
+<div>
+
+
+<table class="dataframe caption-top table table-sm table-striped small" data-border="1">
+<thead>
+<tr class="header">
+<th data-quarto-table-cell-role="th"></th>
+<th data-quarto-table-cell-role="th">máquinas</th>
+<th data-quarto-table-cell-role="th">en riesgo (1)</th>
+<th data-quarto-table-cell-role="th">sin riesgo (0)</th>
+<th data-quarto-table-cell-role="th">prevalencia</th>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">partición</th>
+<th data-quarto-table-cell-role="th"></th>
+<th data-quarto-table-cell-role="th"></th>
+<th data-quarto-table-cell-role="th"></th>
+<th data-quarto-table-cell-role="th"></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">entrenamiento completo</th>
+<td>1800</td>
+<td>694</td>
+<td>1106</td>
+<td>0.386</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">entrenamiento reducido</th>
+<td>300</td>
+<td>116</td>
+<td>184</td>
+<td>0.387</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">validación</th>
+<td>600</td>
+<td>231</td>
+<td>369</td>
+<td>0.385</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">prueba</th>
+<td>600</td>
+<td>231</td>
+<td>369</td>
+<td>0.385</td>
+</tr>
+</tbody>
+</table>
+
+</div>
+</div>
+</div>
+</section>
+<section id="dos-escenarios-dos-escalados" class="level3" data-number="5.1.2">
+<h3 data-number="5.1.2" class="anchored" data-anchor-id="dos-escenarios-dos-escalados"><span class="header-section-number">5.1.2</span> Dos escenarios, dos escalados</h3>
+<p>Cada escenario de entrenamiento tiene su propio <code>StandardScaler</code>, <strong>ajustado solo con las filas que se usan para entrenar</strong>: el del escenario reducido solo ve sus 300 máquinas. Validación y prueba se transforman con el escalador del escenario que se evalúa.</p>
+<div id="416b8b40" class="cell" data-execution_count="5">
+<details class="code-fold">
+<summary>Código</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb7"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> a_tensor(array):</span>
+<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> torch.tensor(array, dtype<span class="op">=</span>torch.float32)</span>
+<span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-4"><a href="#cb7-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-5"><a href="#cb7-5" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> preparar(X_entrenamiento, y_entrenamiento):</span>
+<span id="cb7-6"><a href="#cb7-6" aria-hidden="true" tabindex="-1"></a>    escalador <span class="op">=</span> StandardScaler().fit(X_entrenamiento)</span>
+<span id="cb7-7"><a href="#cb7-7" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> {</span>
+<span id="cb7-8"><a href="#cb7-8" aria-hidden="true" tabindex="-1"></a>        <span class="st">"X"</span>: a_tensor(escalador.transform(X_entrenamiento)), <span class="st">"y"</span>: a_tensor(y_entrenamiento),</span>
+<span id="cb7-9"><a href="#cb7-9" aria-hidden="true" tabindex="-1"></a>        <span class="st">"X_np"</span>: X_entrenamiento, <span class="st">"y_np"</span>: y_entrenamiento, <span class="st">"escalador"</span>: escalador,</span>
+<span id="cb7-10"><a href="#cb7-10" aria-hidden="true" tabindex="-1"></a>        <span class="st">"X_val"</span>: a_tensor(escalador.transform(X_val)),</span>
+<span id="cb7-11"><a href="#cb7-11" aria-hidden="true" tabindex="-1"></a>        <span class="st">"X_prueba"</span>: a_tensor(escalador.transform(X_prueba)),  <span class="co"># no se usa hasta el final</span></span>
+<span id="cb7-12"><a href="#cb7-12" aria-hidden="true" tabindex="-1"></a>    }</span>
+<span id="cb7-13"><a href="#cb7-13" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-14"><a href="#cb7-14" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-15"><a href="#cb7-15" aria-hidden="true" tabindex="-1"></a>completo <span class="op">=</span> preparar(X_ent, y_ent)</span>
+<span id="cb7-16"><a href="#cb7-16" aria-hidden="true" tabindex="-1"></a>reducido <span class="op">=</span> preparar(X_red, y_red)</span>
+<span id="cb7-17"><a href="#cb7-17" aria-hidden="true" tabindex="-1"></a>y_val_t <span class="op">=</span> a_tensor(y_val)</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+</div>
+</section>
+<section id="referencias-en-validación" class="level3" data-number="5.1.3">
+<h3 data-number="5.1.3" class="anchored" data-anchor-id="referencias-en-validación"><span class="header-section-number">5.1.3</span> Referencias en validación</h3>
+<p>Las mismas dos referencias que en el Módulo 1, ajustadas en cada escenario: la <strong>prevalencia</strong> del entrenamiento como probabilidad para todas las máquinas y una <strong>regresión logística</strong> con las opciones por defecto de scikit-learn.</p>
+<div id="45b43dac" class="cell" data-execution_count="6">
+<details class="code-fold">
+<summary>Código</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb8"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> metricas(y, p):</span>
+<span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> {<span class="st">"AP"</span>: average_precision_score(y, p), <span class="st">"pérdida logarítmica"</span>: log_loss(y, p, labels<span class="op">=</span>[<span class="dv">0</span>, <span class="dv">1</span>])}</span>
+<span id="cb8-3"><a href="#cb8-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-4"><a href="#cb8-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-5"><a href="#cb8-5" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> escenario <span class="kw">in</span> (completo, reducido):</span>
+<span id="cb8-6"><a href="#cb8-6" aria-hidden="true" tabindex="-1"></a>    escenario[<span class="st">"logistica"</span>] <span class="op">=</span> LogisticRegression().fit(</span>
+<span id="cb8-7"><a href="#cb8-7" aria-hidden="true" tabindex="-1"></a>        escenario[<span class="st">"escalador"</span>].transform(escenario[<span class="st">"X_np"</span>]), escenario[<span class="st">"y_np"</span>])</span>
+<span id="cb8-8"><a href="#cb8-8" aria-hidden="true" tabindex="-1"></a>    escenario[<span class="st">"prevalencia"</span>] <span class="op">=</span> escenario[<span class="st">"y_np"</span>].mean()</span>
+<span id="cb8-9"><a href="#cb8-9" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-10"><a href="#cb8-10" aria-hidden="true" tabindex="-1"></a>filas <span class="op">=</span> {}</span>
+<span id="cb8-11"><a href="#cb8-11" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> nombre, esc <span class="kw">in</span> [(<span class="st">"completo"</span>, completo), (<span class="st">"reducido"</span>, reducido)]:</span>
+<span id="cb8-12"><a href="#cb8-12" aria-hidden="true" tabindex="-1"></a>    filas[<span class="ss">f"prevalencia (</span><span class="sc">{</span>nombre<span class="sc">}</span><span class="ss">)"</span>] <span class="op">=</span> metricas(y_val, np.full(<span class="bu">len</span>(y_val), esc[<span class="st">"prevalencia"</span>]))</span>
+<span id="cb8-13"><a href="#cb8-13" aria-hidden="true" tabindex="-1"></a>    filas[<span class="ss">f"regresión logística (</span><span class="sc">{</span>nombre<span class="sc">}</span><span class="ss">)"</span>] <span class="op">=</span> metricas(</span>
+<span id="cb8-14"><a href="#cb8-14" aria-hidden="true" tabindex="-1"></a>        y_val, esc[<span class="st">"logistica"</span>].predict_proba(esc[<span class="st">"escalador"</span>].transform(X_val))[:, <span class="dv">1</span>])</span>
+<span id="cb8-15"><a href="#cb8-15" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"Validación: </span><span class="sc">{</span><span class="bu">len</span>(y_val)<span class="sc">}</span><span class="ss"> máquinas, prevalencia </span><span class="sc">{</span>y_val<span class="sc">.</span>mean()<span class="sc">:.3f}</span><span class="ss">"</span>)</span>
+<span id="cb8-16"><a href="#cb8-16" aria-hidden="true" tabindex="-1"></a>pd.DataFrame(filas).T.<span class="bu">round</span>(<span class="dv">3</span>)</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output cell-output-stdout">
+<pre><code>Validación: 600 máquinas, prevalencia 0.385</code></pre>
+</div>
+<div class="cell-output cell-output-display" data-execution_count="6">
+<div>
+
+
+<table class="dataframe caption-top table table-sm table-striped small" data-border="1">
+<thead>
+<tr class="header">
+<th data-quarto-table-cell-role="th"></th>
+<th data-quarto-table-cell-role="th">AP</th>
+<th data-quarto-table-cell-role="th">pérdida logarítmica</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">prevalencia (completo)</th>
+<td>0.385</td>
+<td>0.666</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">regresión logística (completo)</th>
+<td>0.717</td>
+<td>0.540</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">prevalencia (reducido)</th>
+<td>0.385</td>
+<td>0.666</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">regresión logística (reducido)</th>
+<td>0.721</td>
+<td>0.548</td>
+</tr>
+</tbody>
+</table>
+
+</div>
+</div>
+</div>
+<p>Las dos regresiones logísticas obtienen casi lo mismo en validación: AP de 0,717 y pérdida de 0,540 con 1800 máquinas, y AP de 0,721 y pérdida de 0,548 con 300. Con solo siete parámetros, a la logística le bastan 300 máquinas; es la red, con miles de parámetros, la que acusará tener pocos datos. La referencia de prevalencia tiene una AP de 0,385 y una pérdida de 0,666 en los dos escenarios.</p>
+</section>
+</section>
+<section id="bloque-2.-un-ciclo-de-entrenamiento-reutilizable" class="level2" data-number="5.2">
+<h2 data-number="5.2" class="anchored" data-anchor-id="bloque-2.-un-ciclo-de-entrenamiento-reutilizable"><span class="header-section-number">5.2</span> Bloque 2. Un ciclo de entrenamiento reutilizable</h2>
+<p>En el Módulo 1 escribimos el ciclo completo dentro del cuaderno (<code>entrenar_red</code>). Como lo vamos a ejecutar decenas de veces, y lo usarán también los módulos siguientes, ahora está en el paquete del curso, <code>dl_toolkit.training</code>. No hace nada distinto: cada pieza del ciclo del Módulo 1 tiene su lugar.</p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 50%">
+<col style="width: 50%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Ciclo del Módulo 1 (<code>entrenar_red</code>)</th>
+<th><code>dl_toolkit.training</code></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>red.train()</code> y el bucle por lotes barajados: hacia delante, pérdida, <code>zero_grad</code>, <code>backward</code>, <code>step</code></td>
+<td><code>entrenar_epoca</code>, que devuelve la pérdida media por ejemplo de la época</td>
+</tr>
+<tr class="even">
+<td><code>red.eval()</code> y la pérdida de validación con <code>torch.no_grad()</code></td>
+<td><code>perdida_media</code> (y <code>predecir</code> para obtener los <em>logits</em>)</td>
+</tr>
+<tr class="odd">
+<td>Guardar una copia de los pesos si la validación mejora y restaurarla al final</td>
+<td><code>entrenar</code>, que además puede <strong>detenerse</strong> si la validación no mejora durante <code>paciencia</code> épocas</td>
+</tr>
+<tr class="even">
+<td>Devolver el historial y la época elegida</td>
+<td><code>entrenar</code> devuelve un <code>ResultadoEntrenamiento</code> con <code>historial</code>, <code>mejor_epoca</code>, <code>mejor_perdida</code> y <code>mejor_estado</code></td>
+</tr>
+</tbody>
+</table>
+<p>Así es una época de entrenamiento en el paquete; compárala con el bucle interior de <code>entrenar_red</code>:</p>
+<div id="0e9eb01d" class="cell" data-execution_count="7">
+<details class="code-fold">
+<summary>Código</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb10"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(inspect.getsource(training.entrenar_epoca))</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output cell-output-stdout">
+<pre><code>def entrenar_epoca(
+    modelo: nn.Module,
+    X: torch.Tensor,
+    y: torch.Tensor,
+    optimizador: torch.optim.Optimizer,
+    funcion_perdida: nn.Module,
+    tam_lote: int = 64,
+    generador: torch.Generator | None = None,
+) -&gt; float:
+    """Una época de entrenamiento en lotes barajados. Devuelve la pérdida media.
+
+    La media pondera cada lote por su número de filas: es la media por
+    ejemplo de las pérdidas que ha visto el optimizador, calculadas en modo
+    ``train`` (con *dropout* activo, por ejemplo) y con los pesos de cada
+    momento de la época.
+    """
+    _comprobar(X, y, tam_lote)
+    _comprobar_reduccion(funcion_perdida)
+    modelo.train()                                        # dropout y BatchNorm en modo entrenamiento
+    orden = torch.randperm(len(X), generator=generador)
+    suma = 0.0
+    for inicio in range(0, len(orden), tam_lote):
+        indices = orden[inicio:inicio + tam_lote]
+        salida = _ajustar_forma(modelo(X[indices]), y[indices])  # 1. hacia delante
+        perdida = funcion_perdida(salida, y[indices])            # 2. pérdida
+        optimizador.zero_grad()                                  #    borrar gradientes anteriores
+        perdida.backward()                                       # 3. hacia atrás: gradientes
+        optimizador.step()                                       # 4. actualización
+        suma += perdida.item() * len(indices)
+    return suma / len(orden)
+</code></pre>
+</div>
+</div>
+<p>Dos detalles nuevos respecto al Módulo 1:</p>
+<ul>
+<li><strong>El último lote puede ser más pequeño.</strong> Con 300 máquinas y lotes de 64 hay cuatro lotes de 64 y uno de 44. La pérdida de la época pondera cada lote por su número de filas, de modo que es la media por ejemplo y el lote pequeño no pesa más que los otros.</li>
+<li><strong>La copia de los pesos es independiente.</strong> <code>entrenar</code> guarda un clon de cada tensor del <code>state_dict</code>, incluidas las estadísticas de BatchNorm, y lo carga al terminar. Seguir entrenando el modelo después no altera la copia.</li>
+</ul>
+<p>El paquete tiene pruebas automáticas (<code>tests/test_training.py</code>) que comprueban, entre otras cosas, que evaluar no cambia ningún parámetro ni estadística, que la media con un último lote más pequeño es correcta y que la parada temprana restaura el mejor estado.</p>
+<p>Para este cuaderno añadimos dos funciones: <code>crear_red</code>, que construye un perceptrón multicapa con una semilla de inicialización, y <code>correr</code>, que crea la red, su optimizador y la entrena en un escenario con <code>entrenar</code>. El <strong>criterio de selección de la época</strong> es siempre el mismo: la de menor pérdida logarítmica de validación, cuyos pesos se restauran antes de evaluar.</p>
+<div id="2a0e3f45" class="cell" data-execution_count="8">
+<details class="code-fold">
+<summary>Código</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb12"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> crear_red(ocultas<span class="op">=</span>(<span class="dv">32</span>, <span class="dv">16</span>), dropout<span class="op">=</span><span class="fl">0.0</span>, batchnorm<span class="op">=</span><span class="va">False</span>, semilla<span class="op">=</span><span class="dv">0</span>):</span>
+<span id="cb12-2"><a href="#cb12-2" aria-hidden="true" tabindex="-1"></a>    torch.manual_seed(semilla)  <span class="co"># inicialización reproducible</span></span>
+<span id="cb12-3"><a href="#cb12-3" aria-hidden="true" tabindex="-1"></a>    capas, entrada <span class="op">=</span> [], <span class="bu">len</span>(PREDICTORES)</span>
+<span id="cb12-4"><a href="#cb12-4" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> neuronas <span class="kw">in</span> ocultas:</span>
+<span id="cb12-5"><a href="#cb12-5" aria-hidden="true" tabindex="-1"></a>        capas.append(nn.Linear(entrada, neuronas))</span>
+<span id="cb12-6"><a href="#cb12-6" aria-hidden="true" tabindex="-1"></a>        <span class="cf">if</span> batchnorm:</span>
+<span id="cb12-7"><a href="#cb12-7" aria-hidden="true" tabindex="-1"></a>            capas.append(nn.BatchNorm1d(neuronas))</span>
+<span id="cb12-8"><a href="#cb12-8" aria-hidden="true" tabindex="-1"></a>        capas.append(nn.ReLU())</span>
+<span id="cb12-9"><a href="#cb12-9" aria-hidden="true" tabindex="-1"></a>        <span class="cf">if</span> dropout <span class="op">&gt;</span> <span class="dv">0</span>:</span>
+<span id="cb12-10"><a href="#cb12-10" aria-hidden="true" tabindex="-1"></a>            capas.append(nn.Dropout(dropout))</span>
+<span id="cb12-11"><a href="#cb12-11" aria-hidden="true" tabindex="-1"></a>        entrada <span class="op">=</span> neuronas</span>
+<span id="cb12-12"><a href="#cb12-12" aria-hidden="true" tabindex="-1"></a>    capas.append(nn.Linear(entrada, <span class="dv">1</span>))  <span class="co"># salida: logit</span></span>
+<span id="cb12-13"><a href="#cb12-13" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> nn.Sequential(<span class="op">*</span>capas)</span>
+<span id="cb12-14"><a href="#cb12-14" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb12-15"><a href="#cb12-15" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb12-16"><a href="#cb12-16" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> correr(escenario, optimizador, epocas, lote, semilla<span class="op">=</span><span class="dv">0</span>, paciencia<span class="op">=</span><span class="va">None</span>, red<span class="op">=</span><span class="va">None</span>, <span class="op">**</span>opciones_red):</span>
+<span id="cb12-17"><a href="#cb12-17" aria-hidden="true" tabindex="-1"></a>    <span class="co"># optimizador: función que recibe los parámetros y devuelve el optimizador.</span></span>
+<span id="cb12-18"><a href="#cb12-18" aria-hidden="true" tabindex="-1"></a>    red <span class="op">=</span> red <span class="cf">if</span> red <span class="kw">is</span> <span class="kw">not</span> <span class="va">None</span> <span class="cf">else</span> crear_red(semilla<span class="op">=</span>semilla, <span class="op">**</span>opciones_red)</span>
+<span id="cb12-19"><a href="#cb12-19" aria-hidden="true" tabindex="-1"></a>    resultado <span class="op">=</span> entrenar(red, escenario[<span class="st">"X"</span>], escenario[<span class="st">"y"</span>], escenario[<span class="st">"X_val"</span>], y_val_t,</span>
+<span id="cb12-20"><a href="#cb12-20" aria-hidden="true" tabindex="-1"></a>                         optimizador(red.parameters()), epocas<span class="op">=</span>epocas, tam_lote<span class="op">=</span>lote,</span>
+<span id="cb12-21"><a href="#cb12-21" aria-hidden="true" tabindex="-1"></a>                         paciencia<span class="op">=</span>paciencia, semilla<span class="op">=</span>semilla)</span>
+<span id="cb12-22"><a href="#cb12-22" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> red, resultado</span>
+<span id="cb12-23"><a href="#cb12-23" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb12-24"><a href="#cb12-24" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb12-25"><a href="#cb12-25" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> probabilidades(red, X_t):</span>
+<span id="cb12-26"><a href="#cb12-26" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> torch.sigmoid(predecir(red, X_t)).numpy()</span>
+<span id="cb12-27"><a href="#cb12-27" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb12-28"><a href="#cb12-28" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb12-29"><a href="#cb12-29" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> resumen(resultado, ultimas<span class="op">=</span><span class="dv">10</span>):</span>
+<span id="cb12-30"><a href="#cb12-30" aria-hidden="true" tabindex="-1"></a>    h <span class="op">=</span> resultado.historial</span>
+<span id="cb12-31"><a href="#cb12-31" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> {</span>
+<span id="cb12-32"><a href="#cb12-32" aria-hidden="true" tabindex="-1"></a>        <span class="st">"mejor época"</span>: resultado.mejor_epoca,</span>
+<span id="cb12-33"><a href="#cb12-33" aria-hidden="true" tabindex="-1"></a>        <span class="st">"validación (mejor época)"</span>: resultado.mejor_perdida,</span>
+<span id="cb12-34"><a href="#cb12-34" aria-hidden="true" tabindex="-1"></a>        <span class="st">"validación (última época)"</span>: h[<span class="st">"validacion"</span>].iloc[<span class="op">-</span><span class="dv">1</span>],</span>
+<span id="cb12-35"><a href="#cb12-35" aria-hidden="true" tabindex="-1"></a>        <span class="st">"entrenamiento (última época)"</span>: h[<span class="st">"entrenamiento"</span>].iloc[<span class="op">-</span><span class="dv">1</span>],</span>
+<span id="cb12-36"><a href="#cb12-36" aria-hidden="true" tabindex="-1"></a>        <span class="co"># Cambio medio de la pérdida de entrenamiento entre épocas consecutivas al final:</span></span>
+<span id="cb12-37"><a href="#cb12-37" aria-hidden="true" tabindex="-1"></a>        <span class="co"># es alto si la pérdida aún baja deprisa o si oscila.</span></span>
+<span id="cb12-38"><a href="#cb12-38" aria-hidden="true" tabindex="-1"></a>        <span class="st">"variación del entrenamiento (últimas 10)"</span>: h[<span class="st">"entrenamiento"</span>].diff().<span class="bu">abs</span>().iloc[<span class="op">-</span>ultimas:].mean(),</span>
+<span id="cb12-39"><a href="#cb12-39" aria-hidden="true" tabindex="-1"></a>    }</span>
+<span id="cb12-40"><a href="#cb12-40" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb12-41"><a href="#cb12-41" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb12-42"><a href="#cb12-42" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> coma(numero):</span>
+<span id="cb12-43"><a href="#cb12-43" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> <span class="ss">f"</span><span class="sc">{</span>numero<span class="sc">:g}</span><span class="ss">"</span>.replace(<span class="st">"."</span>, <span class="st">","</span>)  <span class="co"># 0.1 -&gt; "0,1" en los títulos</span></span>
+<span id="cb12-44"><a href="#cb12-44" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb12-45"><a href="#cb12-45" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb12-46"><a href="#cb12-46" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> dibujar(ax, resultado, titulo, ylim<span class="op">=</span><span class="va">None</span>):</span>
+<span id="cb12-47"><a href="#cb12-47" aria-hidden="true" tabindex="-1"></a>    h <span class="op">=</span> resultado.historial</span>
+<span id="cb12-48"><a href="#cb12-48" aria-hidden="true" tabindex="-1"></a>    ax.plot(h.index, h[<span class="st">"entrenamiento"</span>], color<span class="op">=</span><span class="st">"tab:blue"</span>, label<span class="op">=</span><span class="st">"entrenamiento"</span>)</span>
+<span id="cb12-49"><a href="#cb12-49" aria-hidden="true" tabindex="-1"></a>    ax.plot(h.index, h[<span class="st">"validacion"</span>], color<span class="op">=</span><span class="st">"tab:orange"</span>, label<span class="op">=</span><span class="st">"validación"</span>)</span>
+<span id="cb12-50"><a href="#cb12-50" aria-hidden="true" tabindex="-1"></a>    ax.axvline(resultado.mejor_epoca, color<span class="op">=</span><span class="st">"black"</span>, ls<span class="op">=</span><span class="st">"--"</span>, lw<span class="op">=</span><span class="dv">1</span>, label<span class="op">=</span><span class="st">"mejor época"</span>)</span>
+<span id="cb12-51"><a href="#cb12-51" aria-hidden="true" tabindex="-1"></a>    ax.<span class="bu">set</span>(title<span class="op">=</span>titulo, xlabel<span class="op">=</span><span class="st">"Época"</span>, ylim<span class="op">=</span>ylim)</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+</div>
+</section>
+<section id="bloque-3.-tasa-de-aprendizaje-tamaño-de-lote-e-inicialización" class="level2" data-number="5.3">
+<h2 data-number="5.3" class="anchored" data-anchor-id="bloque-3.-tasa-de-aprendizaje-tamaño-de-lote-e-inicialización"><span class="header-section-number">5.3</span> Bloque 3. Tasa de aprendizaje, tamaño de lote e inicialización</h2>
+<p>En este bloque y en el siguiente usamos el <strong>entrenamiento completo</strong> (1800 máquinas) y la red del Módulo 1 (dos capas ocultas de 32 y 16 neuronas). Queremos ver problemas de <strong>optimización</strong>, no de falta de datos.</p>
+<section id="tasa-de-aprendizaje-y-tamaño-de-lote" class="level3" data-number="5.3.1">
+<h3 data-number="5.3.1" class="anchored" data-anchor-id="tasa-de-aprendizaje-y-tamaño-de-lote"><span class="header-section-number">5.3.1</span> Tasa de aprendizaje y tamaño de lote</h3>
+<p><strong>Qué cambia:</strong> la tasa de aprendizaje (0,01; 0,1 y 1) y el tamaño de lote (64 y 512). <strong>Qué queda fijo:</strong> los datos y su escalado, la arquitectura, la inicialización (semilla 0), el orden de los lotes (semilla 0), SGD sin momento y 60 épocas, sin parada temprana.</p>
+<p>Con 1800 máquinas, un lote de 64 da 29 actualizaciones por época y uno de 512, solo 4.</p>
+<div id="329d2360" class="cell" data-execution_count="9">
+<details class="code-fold">
+<summary>Código</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb13"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a>TASAS, LOTES, EPOCAS_OPT <span class="op">=</span> [<span class="fl">0.01</span>, <span class="fl">0.1</span>, <span class="fl">1.0</span>], [<span class="dv">64</span>, <span class="dv">512</span>], <span class="dv">60</span></span>
+<span id="cb13-2"><a href="#cb13-2" aria-hidden="true" tabindex="-1"></a>curvas_tl, filas <span class="op">=</span> {}, []</span>
+<span id="cb13-3"><a href="#cb13-3" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> lote <span class="kw">in</span> LOTES:</span>
+<span id="cb13-4"><a href="#cb13-4" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> tasa <span class="kw">in</span> TASAS:</span>
+<span id="cb13-5"><a href="#cb13-5" aria-hidden="true" tabindex="-1"></a>        _, r <span class="op">=</span> correr(completo, <span class="kw">lambda</span> p, t<span class="op">=</span>tasa: torch.optim.SGD(p, lr<span class="op">=</span>t), EPOCAS_OPT, lote)</span>
+<span id="cb13-6"><a href="#cb13-6" aria-hidden="true" tabindex="-1"></a>        curvas_tl[(tasa, lote)] <span class="op">=</span> r</span>
+<span id="cb13-7"><a href="#cb13-7" aria-hidden="true" tabindex="-1"></a>        filas.append({<span class="st">"tasa"</span>: tasa, <span class="st">"lote"</span>: lote, <span class="st">"pasos por época"</span>: <span class="bu">int</span>(np.ceil(<span class="bu">len</span>(y_ent) <span class="op">/</span> lote)), <span class="op">**</span>resumen(r)})</span>
+<span id="cb13-8"><a href="#cb13-8" aria-hidden="true" tabindex="-1"></a>tabla_tl <span class="op">=</span> pd.DataFrame(filas).set_index([<span class="st">"tasa"</span>, <span class="st">"lote"</span>])</span>
+<span id="cb13-9"><a href="#cb13-9" aria-hidden="true" tabindex="-1"></a>tabla_tl.<span class="bu">round</span>(<span class="dv">4</span>)</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output cell-output-display" data-execution_count="9">
+<div>
+
+
+<table class="dataframe caption-top table table-sm table-striped small" data-border="1">
+<thead>
+<tr class="header">
+<th data-quarto-table-cell-role="th"></th>
+<th data-quarto-table-cell-role="th"></th>
+<th data-quarto-table-cell-role="th">pasos por época</th>
+<th data-quarto-table-cell-role="th">mejor época</th>
+<th data-quarto-table-cell-role="th">validación (mejor época)</th>
+<th data-quarto-table-cell-role="th">validación (última época)</th>
+<th data-quarto-table-cell-role="th">entrenamiento (última época)</th>
+<th data-quarto-table-cell-role="th">variación del entrenamiento (últimas 10)</th>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">tasa</th>
+<th data-quarto-table-cell-role="th">lote</th>
+<th data-quarto-table-cell-role="th"></th>
+<th data-quarto-table-cell-role="th"></th>
+<th data-quarto-table-cell-role="th"></th>
+<th data-quarto-table-cell-role="th"></th>
+<th data-quarto-table-cell-role="th"></th>
+<th data-quarto-table-cell-role="th"></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">0.01</th>
+<th data-quarto-table-cell-role="th">64</th>
+<td>29</td>
+<td>60</td>
+<td>0.4688</td>
+<td>0.4688</td>
+<td>0.4761</td>
+<td>0.0033</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">0.10</th>
+<th data-quarto-table-cell-role="th">64</th>
+<td>29</td>
+<td>35</td>
+<td>0.3437</td>
+<td>0.3765</td>
+<td>0.3109</td>
+<td>0.0019</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">1.00</th>
+<th data-quarto-table-cell-role="th">64</th>
+<td>29</td>
+<td>8</td>
+<td>0.3635</td>
+<td>0.4530</td>
+<td>0.2743</td>
+<td>0.0080</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">0.01</th>
+<th data-quarto-table-cell-role="th">512</th>
+<td>4</td>
+<td>60</td>
+<td>0.6482</td>
+<td>0.6482</td>
+<td>0.6487</td>
+<td>0.0003</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">0.10</th>
+<th data-quarto-table-cell-role="th">512</th>
+<td>4</td>
+<td>60</td>
+<td>0.4060</td>
+<td>0.4060</td>
+<td>0.4113</td>
+<td>0.0038</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">1.00</th>
+<th data-quarto-table-cell-role="th">512</th>
+<td>4</td>
+<td>32</td>
+<td>0.3444</td>
+<td>0.3634</td>
+<td>0.3148</td>
+<td>0.0174</td>
+</tr>
+</tbody>
+</table>
+
+</div>
+</div>
+</div>
+<div id="a11976c6" class="cell" data-execution_count="10">
+<details class="code-fold">
+<summary>Código</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb14"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb14-1"><a href="#cb14-1" aria-hidden="true" tabindex="-1"></a>fig, ejes <span class="op">=</span> plt.subplots(<span class="bu">len</span>(LOTES), <span class="bu">len</span>(TASAS), figsize<span class="op">=</span>(<span class="dv">12</span>, <span class="fl">6.5</span>), sharex<span class="op">=</span><span class="va">True</span>, sharey<span class="op">=</span><span class="va">True</span>)</span>
+<span id="cb14-2"><a href="#cb14-2" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> i, lote <span class="kw">in</span> <span class="bu">enumerate</span>(LOTES):</span>
+<span id="cb14-3"><a href="#cb14-3" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> j, tasa <span class="kw">in</span> <span class="bu">enumerate</span>(TASAS):</span>
+<span id="cb14-4"><a href="#cb14-4" aria-hidden="true" tabindex="-1"></a>        dibujar(ejes[i, j], curvas_tl[(tasa, lote)], <span class="ss">f"tasa </span><span class="sc">{</span>coma(tasa)<span class="sc">}</span><span class="ss">, lote </span><span class="sc">{</span>lote<span class="sc">}</span><span class="ss">"</span>, ylim<span class="op">=</span>(<span class="fl">0.25</span>, <span class="fl">0.85</span>))</span>
+<span id="cb14-5"><a href="#cb14-5" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> ax <span class="kw">in</span> ejes[:, <span class="dv">0</span>]:</span>
+<span id="cb14-6"><a href="#cb14-6" aria-hidden="true" tabindex="-1"></a>    ax.set_ylabel(<span class="st">"Pérdida logarítmica"</span>)</span>
+<span id="cb14-7"><a href="#cb14-7" aria-hidden="true" tabindex="-1"></a>ejes[<span class="dv">0</span>, <span class="dv">0</span>].legend(fontsize<span class="op">=</span><span class="dv">8</span>)</span>
+<span id="cb14-8"><a href="#cb14-8" aria-hidden="true" tabindex="-1"></a>fig.tight_layout()</span>
+<span id="cb14-9"><a href="#cb14-9" aria-hidden="true" tabindex="-1"></a>plt.show()</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="practica_files/figure-html/cell-11-output-1.png" class="img-fluid figure-img" alt="Seis gráficos de curvas de pérdida logarítmica en 60 épocas, en dos filas (lotes de 64 y de 512) y tres columnas (tasas 0,01; 0,1 y 1). Con tasa 0,01 las dos curvas bajan muy despacio y juntas: con lote 64 llegan a unos 0,47 y con lote 512 apenas pasan de 0,67 a 0,65. Con tasa 0,1 y lote 64 bajan juntas hasta unos 0,35 hacia la época 20; después la de entrenamiento sigue bajando despacio hasta 0,31 y la de validación se mantiene entre 0,34 y 0,40 con algún pico; la mejor época es la 35. Con tasa 0,1 y lote 512 bajan juntas y despacio hasta unos 0,41. Con tasa 1 y lote 64 la de entrenamiento baja rápido pero a saltos, y la de validación tiene picos muy grandes, algunos fuera del gráfico, y oscila entre 0,37 y 0,70; la mejor época es la 8. Con tasa 1 y lote 512 hay picos en las primeras 15 épocas y después las dos curvas se estabilizan entre 0,31 y 0,44; la mejor época es la 32."></p>
+</figure>
+</div>
+</div>
+</div>
+<p><strong>Cómo leer estas curvas:</strong></p>
+<ul>
+<li><strong>Tasa 0,01:</strong> las dos curvas bajan juntas y muy despacio. Tras 60 épocas la pérdida de validación es 0,469 con lotes de 64 y 0,648 con lotes de 512, casi la de la referencia. No hay sobreajuste: la red <strong>aún no ha aprendido</strong>. Es un problema de optimización, que se resuelve con más épocas o con una tasa mayor.</li>
+<li><strong>Tasa 0,1 y lotes de 64:</strong> la pérdida baja deprisa y las dos curvas van juntas hasta la época 20, aproximadamente. Después la de entrenamiento sigue bajando poco a poco y la de validación se queda casi plana, con algún pico. La mejor época es la 35 (0,344).</li>
+<li><strong>Tasa 1 y lotes de 64:</strong> la pérdida de entrenamiento baja enseguida, pero a saltos, y la de validación tiene <strong>picos</strong> muy grandes desde las primeras épocas. Es la firma de una tasa <strong>demasiado alta</strong>: cada paso salta por encima del mínimo. La mejor época es la 8 (0,364) y la última da 0,453. Aunque al final la validación es peor que el entrenamiento, esto no es el sobreajuste de la teoría: la inestabilidad aparece desde el principio y afecta a las dos curvas.</li>
+</ul>
+<p><strong>El tamaño de lote</strong> cambia el número de pasos por época: con lotes de 512 hay 4 en lugar de 29. Por eso, con la misma tasa, la red avanza mucho menos por época (con tasa 0,1 llega solo a 0,406). A cambio, cada gradiente promedia más máquinas y es menos ruidoso, de modo que un lote grande <strong>tolera una tasa mayor</strong>: con tasa 1 y lotes de 512, tras unos picos iniciales, se llega a 0,344 en la época 32, casi lo mismo que con tasa 0,1 y lotes de 64. Tasa y lote no se eligen por separado.</p>
+</section>
+<section id="inicialización" class="level3" data-number="5.3.2">
+<h3 data-number="5.3.2" class="anchored" data-anchor-id="inicialización"><span class="header-section-number">5.3.2</span> Inicialización</h3>
+<p><strong>Qué cambia:</strong> cómo se inicializan los pesos. Comparamos la inicialización por defecto de PyTorch con dos malas elecciones: todos los parámetros a <strong>cero</strong> y pesos de una normal con desviación típica 3, <strong>demasiado grandes</strong> para capas de 6 a 32 entradas. <strong>Qué queda fijo:</strong> todo lo demás, con SGD, tasa 0,1, lotes de 64 y 60 épocas.</p>
+<div id="170713a3" class="cell" data-execution_count="11">
+<details class="code-fold">
+<summary>Código</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb15"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb15-1"><a href="#cb15-1" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> inicializar(red, modo):</span>
+<span id="cb15-2"><a href="#cb15-2" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> capa <span class="kw">in</span> red:</span>
+<span id="cb15-3"><a href="#cb15-3" aria-hidden="true" tabindex="-1"></a>        <span class="cf">if</span> <span class="bu">isinstance</span>(capa, nn.Linear):</span>
+<span id="cb15-4"><a href="#cb15-4" aria-hidden="true" tabindex="-1"></a>            <span class="cf">if</span> modo <span class="op">==</span> <span class="st">"ceros"</span>:</span>
+<span id="cb15-5"><a href="#cb15-5" aria-hidden="true" tabindex="-1"></a>                nn.init.zeros_(capa.weight)</span>
+<span id="cb15-6"><a href="#cb15-6" aria-hidden="true" tabindex="-1"></a>                nn.init.zeros_(capa.bias)</span>
+<span id="cb15-7"><a href="#cb15-7" aria-hidden="true" tabindex="-1"></a>            <span class="cf">elif</span> modo <span class="op">==</span> <span class="st">"grande"</span>:</span>
+<span id="cb15-8"><a href="#cb15-8" aria-hidden="true" tabindex="-1"></a>                nn.init.normal_(capa.weight, mean<span class="op">=</span><span class="fl">0.0</span>, std<span class="op">=</span><span class="fl">3.0</span>)</span>
+<span id="cb15-9"><a href="#cb15-9" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> red</span>
+<span id="cb15-10"><a href="#cb15-10" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb15-11"><a href="#cb15-11" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb15-12"><a href="#cb15-12" aria-hidden="true" tabindex="-1"></a>INICIALIZACIONES <span class="op">=</span> {<span class="st">"por defecto"</span>: <span class="va">None</span>, <span class="st">"ceros"</span>: <span class="st">"ceros"</span>, <span class="st">"normal con σ = 3"</span>: <span class="st">"grande"</span>}</span>
+<span id="cb15-13"><a href="#cb15-13" aria-hidden="true" tabindex="-1"></a>curvas_init, filas <span class="op">=</span> {}, {}</span>
+<span id="cb15-14"><a href="#cb15-14" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> nombre, modo <span class="kw">in</span> INICIALIZACIONES.items():</span>
+<span id="cb15-15"><a href="#cb15-15" aria-hidden="true" tabindex="-1"></a>    red <span class="op">=</span> inicializar(crear_red(semilla<span class="op">=</span><span class="dv">0</span>), modo)</span>
+<span id="cb15-16"><a href="#cb15-16" aria-hidden="true" tabindex="-1"></a>    _, r <span class="op">=</span> correr(completo, <span class="kw">lambda</span> p: torch.optim.SGD(p, lr<span class="op">=</span><span class="fl">0.1</span>), EPOCAS_OPT, <span class="dv">64</span>, red<span class="op">=</span>red)</span>
+<span id="cb15-17"><a href="#cb15-17" aria-hidden="true" tabindex="-1"></a>    curvas_init[nombre], filas[nombre] <span class="op">=</span> r, resumen(r)</span>
+<span id="cb15-18"><a href="#cb15-18" aria-hidden="true" tabindex="-1"></a>pd.DataFrame(filas).T.<span class="bu">round</span>(<span class="dv">4</span>)</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output cell-output-display" data-execution_count="11">
+<div>
+
+
+<table class="dataframe caption-top table table-sm table-striped small" data-border="1">
+<thead>
+<tr class="header">
+<th data-quarto-table-cell-role="th"></th>
+<th data-quarto-table-cell-role="th">mejor época</th>
+<th data-quarto-table-cell-role="th">validación (mejor época)</th>
+<th data-quarto-table-cell-role="th">validación (última época)</th>
+<th data-quarto-table-cell-role="th">entrenamiento (última época)</th>
+<th data-quarto-table-cell-role="th">variación del entrenamiento (últimas 10)</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">por defecto</th>
+<td>35.0</td>
+<td>0.3437</td>
+<td>0.3765</td>
+<td>0.3109</td>
+<td>0.0019</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">ceros</th>
+<td>41.0</td>
+<td>0.6665</td>
+<td>0.6665</td>
+<td>0.6669</td>
+<td>0.0001</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">normal con σ = 3</th>
+<td>52.0</td>
+<td>0.4590</td>
+<td>0.4809</td>
+<td>0.4178</td>
+<td>0.0048</td>
+</tr>
+</tbody>
+</table>
+
+</div>
+</div>
+</div>
+<div id="d9fb0c96" class="cell" data-execution_count="12">
+<details class="code-fold">
+<summary>Código</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb16"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb16-1"><a href="#cb16-1" aria-hidden="true" tabindex="-1"></a>fig, ejes <span class="op">=</span> plt.subplots(<span class="dv">1</span>, <span class="dv">3</span>, figsize<span class="op">=</span>(<span class="dv">12</span>, <span class="fl">3.8</span>), sharey<span class="op">=</span><span class="va">True</span>)</span>
+<span id="cb16-2"><a href="#cb16-2" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> ax, (nombre, r) <span class="kw">in</span> <span class="bu">zip</span>(ejes, curvas_init.items()):</span>
+<span id="cb16-3"><a href="#cb16-3" aria-hidden="true" tabindex="-1"></a>    dibujar(ax, r, <span class="ss">f"inicialización: </span><span class="sc">{</span>nombre<span class="sc">}</span><span class="ss">"</span>, ylim<span class="op">=</span>(<span class="fl">0.25</span>, <span class="fl">1.2</span>))</span>
+<span id="cb16-4"><a href="#cb16-4" aria-hidden="true" tabindex="-1"></a>ejes[<span class="dv">0</span>].set_ylabel(<span class="st">"Pérdida logarítmica"</span>)</span>
+<span id="cb16-5"><a href="#cb16-5" aria-hidden="true" tabindex="-1"></a>ejes[<span class="dv">0</span>].legend(fontsize<span class="op">=</span><span class="dv">8</span>)</span>
+<span id="cb16-6"><a href="#cb16-6" aria-hidden="true" tabindex="-1"></a>fig.tight_layout()</span>
+<span id="cb16-7"><a href="#cb16-7" aria-hidden="true" tabindex="-1"></a>plt.show()</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="practica_files/figure-html/cell-13-output-1.png" class="img-fluid figure-img" alt="Tres gráficos de curvas de pérdida logarítmica en 60 épocas con tres inicializaciones. Por defecto: las dos curvas bajan juntas de 0,65 a unos 0,35 hacia la época 20; después la de validación se mantiene entre 0,34 y 0,40 y la de entrenamiento baja hasta 0,31; la mejor época es la 35. Ceros: las dos curvas quedan planas desde el principio en 0,67, el nivel de la referencia de prevalencia. Normal con desviación típica 3: las pérdidas empiezan muy por encima del gráfico; la de entrenamiento baja a saltos hasta unos 0,42 y la de validación tiene picos enormes durante unas 40 épocas y termina en torno a 0,48; la mejor época es la 52."></p>
+</figure>
+</div>
+</div>
+</div>
+<ul>
+<li><strong>Por defecto</strong>, PyTorch inicializa los pesos de cada capa lineal con valores al azar cuya escala disminuye con el número de entradas de la capa (del orden de <span class="math inline">\(1/\sqrt{\text{entradas}}\)</span>). Es la curva del apartado anterior: 0,344 en la época 35.</li>
+<li><strong>Con todo a cero</strong>, las dos curvas se quedan planas en 0,6665, la pérdida de la referencia de prevalencia. Con pesos nulos, cada neurona oculta da 0 tras la ReLU y recibe un gradiente nulo, así que solo aprende el sesgo de la salida: la red predice la prevalencia. Aunque los pesos fueran una misma constante distinta de cero, todas las neuronas de una capa recibirían el mismo gradiente y seguirían siendo iguales: la inicialización al azar sirve para <strong>romper esa simetría</strong>.</li>
+<li><strong>Con pesos demasiado grandes</strong> (desviación típica 3, entre 10 y 30 veces la escala por defecto), los <em>logits</em> iniciales son enormes y las pérdidas empiezan muy por encima del gráfico. La validación da saltos durante unas 40 épocas y, tras 60, la mejor pérdida es 0,459, mucho peor que con la inicialización por defecto.</li>
+</ul>
+<p>Ninguno de estos dos fallos es sobreajuste. En las curvas se reconocen porque el problema está <strong>desde la primera época</strong> y afecta también a la pérdida de entrenamiento.</p>
+</section>
+</section>
+<section id="bloque-4.-optimizadores-y-batchnorm" class="level2" data-number="5.4">
+<h2 data-number="5.4" class="anchored" data-anchor-id="bloque-4.-optimizadores-y-batchnorm"><span class="header-section-number">5.4</span> Bloque 4. Optimizadores y BatchNorm</h2>
+<section id="tres-optimizadores-cada-uno-con-su-tasa" class="level3" data-number="5.4.1">
+<h3 data-number="5.4.1" class="anchored" data-anchor-id="tres-optimizadores-cada-uno-con-su-tasa"><span class="header-section-number">5.4.1</span> Tres optimizadores, cada uno con su tasa</h3>
+<p>Comparar optimizadores con la misma tasa de aprendizaje no es justo: cada uno tiene su escala. SGD con momento 0,9 da pasos unas 10 veces mayores que SGD con la misma tasa, y Adam normaliza cada paso, así que suele usar tasas de 0,001 a 0,01. Por eso, para cada optimizador probamos <strong>tres tasas</strong> alrededor de su valor habitual y nos quedamos con la de <strong>menor pérdida de validación</strong> en la mejor época.</p>
+<p><strong>Qué cambia:</strong> el optimizador y su tasa. <strong>Qué queda fijo:</strong> los datos, la arquitectura del Módulo 1, la inicialización y el orden de los lotes (semilla 0), lotes de 128 y 60 épocas.</p>
+<div id="067ab5d8" class="cell" data-execution_count="13">
+<details class="code-fold">
+<summary>Código</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb17"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb17-1"><a href="#cb17-1" aria-hidden="true" tabindex="-1"></a>OPTIMIZADORES <span class="op">=</span> {</span>
+<span id="cb17-2"><a href="#cb17-2" aria-hidden="true" tabindex="-1"></a>    <span class="st">"SGD"</span>: (<span class="kw">lambda</span> p, t: torch.optim.SGD(p, lr<span class="op">=</span>t), [<span class="fl">0.03</span>, <span class="fl">0.1</span>, <span class="fl">0.3</span>]),</span>
+<span id="cb17-3"><a href="#cb17-3" aria-hidden="true" tabindex="-1"></a>    <span class="st">"SGD con momento 0,9"</span>: (<span class="kw">lambda</span> p, t: torch.optim.SGD(p, lr<span class="op">=</span>t, momentum<span class="op">=</span><span class="fl">0.9</span>), [<span class="fl">0.003</span>, <span class="fl">0.01</span>, <span class="fl">0.03</span>]),</span>
+<span id="cb17-4"><a href="#cb17-4" aria-hidden="true" tabindex="-1"></a>    <span class="st">"Adam"</span>: (<span class="kw">lambda</span> p, t: torch.optim.Adam(p, lr<span class="op">=</span>t), [<span class="fl">0.0003</span>, <span class="fl">0.001</span>, <span class="fl">0.003</span>]),</span>
+<span id="cb17-5"><a href="#cb17-5" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb17-6"><a href="#cb17-6" aria-hidden="true" tabindex="-1"></a>curvas_opt, filas <span class="op">=</span> {}, []</span>
+<span id="cb17-7"><a href="#cb17-7" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> nombre, (fabrica, tasas) <span class="kw">in</span> OPTIMIZADORES.items():</span>
+<span id="cb17-8"><a href="#cb17-8" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> tasa <span class="kw">in</span> tasas:</span>
+<span id="cb17-9"><a href="#cb17-9" aria-hidden="true" tabindex="-1"></a>        _, r <span class="op">=</span> correr(completo, <span class="kw">lambda</span> p, f<span class="op">=</span>fabrica, t<span class="op">=</span>tasa: f(p, t), EPOCAS_OPT, <span class="dv">128</span>)</span>
+<span id="cb17-10"><a href="#cb17-10" aria-hidden="true" tabindex="-1"></a>        curvas_opt[(nombre, tasa)] <span class="op">=</span> r</span>
+<span id="cb17-11"><a href="#cb17-11" aria-hidden="true" tabindex="-1"></a>        filas.append({<span class="st">"optimizador"</span>: nombre, <span class="st">"tasa"</span>: tasa, <span class="op">**</span>resumen(r)})</span>
+<span id="cb17-12"><a href="#cb17-12" aria-hidden="true" tabindex="-1"></a>tabla_opt <span class="op">=</span> pd.DataFrame(filas).set_index([<span class="st">"optimizador"</span>, <span class="st">"tasa"</span>])</span>
+<span id="cb17-13"><a href="#cb17-13" aria-hidden="true" tabindex="-1"></a>elegidas <span class="op">=</span> tabla_opt[<span class="st">"validación (mejor época)"</span>].groupby(level<span class="op">=</span><span class="dv">0</span>, sort<span class="op">=</span><span class="va">False</span>).idxmin()</span>
+<span id="cb17-14"><a href="#cb17-14" aria-hidden="true" tabindex="-1"></a>tabla_opt.<span class="bu">round</span>(<span class="dv">4</span>)</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output cell-output-display" data-execution_count="13">
+<div>
+
+
+<table class="dataframe caption-top table table-sm table-striped small" data-border="1">
+<thead>
+<tr class="header">
+<th data-quarto-table-cell-role="th"></th>
+<th data-quarto-table-cell-role="th"></th>
+<th data-quarto-table-cell-role="th">mejor época</th>
+<th data-quarto-table-cell-role="th">validación (mejor época)</th>
+<th data-quarto-table-cell-role="th">validación (última época)</th>
+<th data-quarto-table-cell-role="th">entrenamiento (última época)</th>
+<th data-quarto-table-cell-role="th">variación del entrenamiento (últimas 10)</th>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">optimizador</th>
+<th data-quarto-table-cell-role="th">tasa</th>
+<th data-quarto-table-cell-role="th"></th>
+<th data-quarto-table-cell-role="th"></th>
+<th data-quarto-table-cell-role="th"></th>
+<th data-quarto-table-cell-role="th"></th>
+<th data-quarto-table-cell-role="th"></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<th rowspan="3" data-quarto-table-cell-role="th" data-valign="top">SGD</th>
+<th data-quarto-table-cell-role="th">0.0300</th>
+<td>60</td>
+<td>0.3867</td>
+<td>0.3867</td>
+<td>0.3910</td>
+<td>0.0035</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">0.1000</th>
+<td>45</td>
+<td>0.3412</td>
+<td>0.3598</td>
+<td>0.3222</td>
+<td>0.0017</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">0.3000</th>
+<td>45</td>
+<td>0.3479</td>
+<td>0.4472</td>
+<td>0.3095</td>
+<td>0.0058</td>
+</tr>
+<tr class="even">
+<th rowspan="3" data-quarto-table-cell-role="th" data-valign="top">SGD con momento 0,9</th>
+<th data-quarto-table-cell-role="th">0.0030</th>
+<td>60</td>
+<td>0.3906</td>
+<td>0.3906</td>
+<td>0.3941</td>
+<td>0.0038</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">0.0100</th>
+<td>58</td>
+<td>0.3414</td>
+<td>0.3448</td>
+<td>0.3213</td>
+<td>0.0011</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">0.0300</th>
+<td>27</td>
+<td>0.3463</td>
+<td>0.3562</td>
+<td>0.3082</td>
+<td>0.0047</td>
+</tr>
+<tr class="odd">
+<th rowspan="3" data-quarto-table-cell-role="th" data-valign="top">Adam</th>
+<th data-quarto-table-cell-role="th">0.0003</th>
+<td>60</td>
+<td>0.3890</td>
+<td>0.3890</td>
+<td>0.3897</td>
+<td>0.0026</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">0.0010</th>
+<td>52</td>
+<td>0.3423</td>
+<td>0.3452</td>
+<td>0.3236</td>
+<td>0.0006</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">0.0030</th>
+<td>36</td>
+<td>0.3449</td>
+<td>0.3535</td>
+<td>0.3107</td>
+<td>0.0023</td>
+</tr>
+</tbody>
+</table>
+
+</div>
+</div>
+</div>
+<div id="d055a5cf" class="cell" data-execution_count="14">
+<details class="code-fold">
+<summary>Código</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb18"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb18-1"><a href="#cb18-1" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">"Tasa elegida en validación para cada optimizador:"</span>)</span>
+<span id="cb18-2"><a href="#cb18-2" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> nombre, (_, tasa) <span class="kw">in</span> elegidas.items():</span>
+<span id="cb18-3"><a href="#cb18-3" aria-hidden="true" tabindex="-1"></a>    fila <span class="op">=</span> tabla_opt.loc[(nombre, tasa)]</span>
+<span id="cb18-4"><a href="#cb18-4" aria-hidden="true" tabindex="-1"></a>    <span class="bu">print</span>(<span class="ss">f"  </span><span class="sc">{</span>nombre<span class="sc">}</span><span class="ss">: </span><span class="sc">{</span>tasa<span class="sc">}</span><span class="ss"> -&gt; mejor época </span><span class="sc">{</span><span class="bu">int</span>(fila[<span class="st">'mejor época'</span>])<span class="sc">}</span><span class="ss">, "</span></span>
+<span id="cb18-5"><a href="#cb18-5" aria-hidden="true" tabindex="-1"></a>          <span class="ss">f"pérdida de validación </span><span class="sc">{</span>fila[<span class="st">'validación (mejor época)'</span>]<span class="sc">:.4f}</span><span class="ss">"</span>)</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output cell-output-stdout">
+<pre><code>Tasa elegida en validación para cada optimizador:
+  SGD: 0.1 -&gt; mejor época 45, pérdida de validación 0.3412
+  SGD con momento 0,9: 0.01 -&gt; mejor época 58, pérdida de validación 0.3414
+  Adam: 0.001 -&gt; mejor época 52, pérdida de validación 0.3423</code></pre>
+</div>
+</div>
+<div id="aa479508" class="cell" data-execution_count="15">
+<details class="code-fold">
+<summary>Código</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb20"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb20-1"><a href="#cb20-1" aria-hidden="true" tabindex="-1"></a>fig, ejes <span class="op">=</span> plt.subplots(<span class="dv">1</span>, <span class="dv">3</span>, figsize<span class="op">=</span>(<span class="dv">12</span>, <span class="fl">3.8</span>), sharey<span class="op">=</span><span class="va">True</span>)</span>
+<span id="cb20-2"><a href="#cb20-2" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> ax, (nombre, tasa) <span class="kw">in</span> <span class="bu">zip</span>(ejes, elegidas.values):</span>
+<span id="cb20-3"><a href="#cb20-3" aria-hidden="true" tabindex="-1"></a>    dibujar(ax, curvas_opt[(nombre, tasa)], <span class="ss">f"</span><span class="sc">{</span>nombre<span class="sc">}</span><span class="ss"> (tasa </span><span class="sc">{</span>coma(tasa)<span class="sc">}</span><span class="ss">)"</span>, ylim<span class="op">=</span>(<span class="fl">0.25</span>, <span class="fl">0.7</span>))</span>
+<span id="cb20-4"><a href="#cb20-4" aria-hidden="true" tabindex="-1"></a>ejes[<span class="dv">0</span>].set_ylabel(<span class="st">"Pérdida logarítmica"</span>)</span>
+<span id="cb20-5"><a href="#cb20-5" aria-hidden="true" tabindex="-1"></a>ejes[<span class="dv">0</span>].legend(fontsize<span class="op">=</span><span class="dv">8</span>)</span>
+<span id="cb20-6"><a href="#cb20-6" aria-hidden="true" tabindex="-1"></a>fig.tight_layout()</span>
+<span id="cb20-7"><a href="#cb20-7" aria-hidden="true" tabindex="-1"></a>plt.show()</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="practica_files/figure-html/cell-16-output-1.png" class="img-fluid figure-img" alt="Tres gráficos de curvas de pérdida logarítmica en 60 épocas, uno por optimizador con su tasa elegida: SGD con tasa 0,1, SGD con momento 0,9 y tasa 0,01, y Adam con tasa 0,001. En los tres, las dos curvas bajan juntas de unos 0,66 a unos 0,37 hacia la época 22 y después se separan poco: la de entrenamiento termina en 0,32 y la de validación entre 0,34 y 0,36. Con SGD la validación tiene algunos picos, el mayor de unos 0,45 en la época 40; con momento y con Adam es más suave. Las mejores épocas son la 45, la 58 y la 52."></p>
+</figure>
+</div>
+</div>
+</div>
+<p>Con su mejor tasa, los tres optimizadores llegan prácticamente al mismo sitio: 0,3412 con SGD (tasa 0,1), 0,3414 con SGD con momento (tasa 0,01) y 0,3423 con Adam (tasa 0,001). Las diferencias, de una milésima, son menores que la variabilidad entre semillas que mediremos en el bloque 5 (en torno a 0,003). <strong>En este problema no hay un optimizador ganador.</strong></p>
+<p>Hay otros detalles:</p>
+<ul>
+<li>La tasa elegida para SGD con momento, 0,01, da un paso efectivo de <span class="math inline">\(0{,}01/(1-0{,}9) = 0{,}1\)</span>, el mismo que la de SGD: por eso sus curvas se parecen. La del momento es algo más suave, porque promedia gradientes de varios lotes.</li>
+<li>En los tres casos, la tasa más baja de la rejilla no termina de aprender en 60 épocas (pérdidas de 0,387 a 0,391). La más alta llega a un mínimo algo peor, y su pérdida de entrenamiento varía más de una época a otra que con la tasa elegida.</li>
+<li>La comparación tiene límites: una sola semilla, tres tasas por optimizador y 60 épocas. Además, la tasa de cada uno se eligió con la misma validación con la que comparamos, lo que favorece por igual a los tres.</li>
+</ul>
+<p>La ventaja práctica de Adam suele ser que funciona razonablemente con su tasa por defecto, 0,001, en muchos problemas distintos. Este experimento no basta para confirmarlo ni para descartarlo.</p>
+</section>
+<section id="batchnorm-con-una-tasa-alta" class="level3" data-number="5.4.2">
+<h3 data-number="5.4.2" class="anchored" data-anchor-id="batchnorm-con-una-tasa-alta"><span class="header-section-number">5.4.2</span> BatchNorm con una tasa alta</h3>
+<p>BatchNorm normaliza la salida de cada capa con la media y la varianza <strong>del lote</strong> durante el entrenamiento y con medias móviles acumuladas durante la evaluación. No pretende regularizar: su papel es hacer el entrenamiento más estable frente a la escala de las activaciones y a la tasa de aprendizaje.</p>
+<p><strong>Qué cambia:</strong> una capa <code>BatchNorm1d</code> después de cada capa lineal oculta. <strong>Qué queda fijo:</strong> todo lo demás, con SGD, una tasa alta (1), lotes de 128 y 60 épocas.</p>
+<div id="c29962c9" class="cell" data-execution_count="16">
+<details class="code-fold">
+<summary>Código</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb21"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb21-1"><a href="#cb21-1" aria-hidden="true" tabindex="-1"></a>curvas_bn, filas <span class="op">=</span> {}, {}</span>
+<span id="cb21-2"><a href="#cb21-2" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> nombre, bn <span class="kw">in</span> [(<span class="st">"sin BatchNorm"</span>, <span class="va">False</span>), (<span class="st">"con BatchNorm"</span>, <span class="va">True</span>)]:</span>
+<span id="cb21-3"><a href="#cb21-3" aria-hidden="true" tabindex="-1"></a>    _, r <span class="op">=</span> correr(completo, <span class="kw">lambda</span> p: torch.optim.SGD(p, lr<span class="op">=</span><span class="fl">1.0</span>), EPOCAS_OPT, <span class="dv">128</span>, batchnorm<span class="op">=</span>bn)</span>
+<span id="cb21-4"><a href="#cb21-4" aria-hidden="true" tabindex="-1"></a>    curvas_bn[nombre], filas[nombre] <span class="op">=</span> r, resumen(r)</span>
+<span id="cb21-5"><a href="#cb21-5" aria-hidden="true" tabindex="-1"></a>pd.DataFrame(filas).T.<span class="bu">round</span>(<span class="dv">4</span>)</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output cell-output-display" data-execution_count="16">
+<div>
+
+
+<table class="dataframe caption-top table table-sm table-striped small" data-border="1">
+<thead>
+<tr class="header">
+<th data-quarto-table-cell-role="th"></th>
+<th data-quarto-table-cell-role="th">mejor época</th>
+<th data-quarto-table-cell-role="th">validación (mejor época)</th>
+<th data-quarto-table-cell-role="th">validación (última época)</th>
+<th data-quarto-table-cell-role="th">entrenamiento (última época)</th>
+<th data-quarto-table-cell-role="th">variación del entrenamiento (últimas 10)</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">sin BatchNorm</th>
+<td>8.0</td>
+<td>0.3626</td>
+<td>0.4675</td>
+<td>0.2923</td>
+<td>0.0103</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">con BatchNorm</th>
+<td>42.0</td>
+<td>0.3526</td>
+<td>0.3905</td>
+<td>0.3358</td>
+<td>0.0171</td>
+</tr>
+</tbody>
+</table>
+
+</div>
+</div>
+</div>
+<div id="e881d9eb" class="cell" data-execution_count="17">
+<details class="code-fold">
+<summary>Código</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb22"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb22-1"><a href="#cb22-1" aria-hidden="true" tabindex="-1"></a>fig, ejes <span class="op">=</span> plt.subplots(<span class="dv">1</span>, <span class="dv">2</span>, figsize<span class="op">=</span>(<span class="dv">10</span>, <span class="fl">3.8</span>), sharey<span class="op">=</span><span class="va">True</span>)</span>
+<span id="cb22-2"><a href="#cb22-2" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> ax, (nombre, r) <span class="kw">in</span> <span class="bu">zip</span>(ejes, curvas_bn.items()):</span>
+<span id="cb22-3"><a href="#cb22-3" aria-hidden="true" tabindex="-1"></a>    dibujar(ax, r, <span class="ss">f"SGD, tasa 1, </span><span class="sc">{</span>nombre<span class="sc">}</span><span class="ss">"</span>, ylim<span class="op">=</span>(<span class="fl">0.25</span>, <span class="fl">1.0</span>))</span>
+<span id="cb22-4"><a href="#cb22-4" aria-hidden="true" tabindex="-1"></a>ejes[<span class="dv">0</span>].set_ylabel(<span class="st">"Pérdida logarítmica"</span>)</span>
+<span id="cb22-5"><a href="#cb22-5" aria-hidden="true" tabindex="-1"></a>ejes[<span class="dv">0</span>].legend(fontsize<span class="op">=</span><span class="dv">8</span>)</span>
+<span id="cb22-6"><a href="#cb22-6" aria-hidden="true" tabindex="-1"></a>fig.tight_layout()</span>
+<span id="cb22-7"><a href="#cb22-7" aria-hidden="true" tabindex="-1"></a>plt.show()</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="practica_files/figure-html/cell-18-output-1.png" class="img-fluid figure-img" alt="Dos gráficos de curvas de pérdida logarítmica en 60 épocas con SGD y tasa 1, sin y con BatchNorm. En los dos, la pérdida de entrenamiento baja enseguida a valores entre 0,30 y 0,40 con pequeñas oscilaciones, y la de validación tiene picos frecuentes y grandes, algunos por encima de 1, fuera del gráfico, sobre todo en las primeras épocas. Sin BatchNorm la mejor época es la 8 y la validación termina en 0,47; con BatchNorm la mejor época es la 42 y la validación termina en 0,39."></p>
+</figure>
+</div>
+</div>
+</div>
+<p>Con BatchNorm, la mejor pérdida de validación es algo menor (0,353 en la época 42, frente a 0,363 en la 8) y la de la última época también (0,391 frente a 0,468). Pero la inestabilidad <strong>no desaparece</strong>: la validación sigue teniendo picos grandes con la tasa 1, y la pérdida de entrenamiento no varía menos de una época a otra (0,017 con BatchNorm, frente a 0,010 sin él).</p>
+<p>Además, en modo de evaluación la red con BatchNorm usa medias móviles de las estadísticas de los lotes. Con una tasa tan alta, los pesos cambian deprisa y esas medias van por detrás, lo que también puede producir picos en la validación.</p>
+<p>Es una sola semilla con una sola tasa, así que no conviene generalizar. Lo que sí muestra el experimento es el papel que la teoría atribuye a BatchNorm: actúa sobre la <strong>optimización</strong> (la escala de las activaciones y la tolerancia a la tasa), no es una técnica de regularización como las del bloque siguiente.</p>
+</section>
+</section>
+<section id="bloque-5.-pocos-datos-y-regularización" class="level2" data-number="5.5">
+<h2 data-number="5.5" class="anchored" data-anchor-id="bloque-5.-pocos-datos-y-regularización"><span class="header-section-number">5.5</span> Bloque 5. Pocos datos y regularización</h2>
+<p>Pasamos al <strong>entrenamiento reducido</strong> (300 máquinas) con una red más grande, dos capas ocultas de 64 neuronas (4673 parámetros, unos 15 por máquina de entrenamiento). Es la situación en la que una red sobreajusta con facilidad.</p>
+<section id="comparación-principal" class="level3" data-number="5.5.1">
+<h3 data-number="5.5.1" class="anchored" data-anchor-id="comparación-principal"><span class="header-section-number">5.5.1</span> Comparación principal</h3>
+<p><strong>Qué cambia:</strong> la regularización, en tres procedimientos:</p>
+<ul>
+<li><strong>sin regularización explícita:</strong> solo la elección de la época por validación;</li>
+<li><strong>dropout:</strong> <code>Dropout(0.5)</code> después de cada capa oculta;</li>
+<li><strong>penalización de los pesos:</strong> <code>weight_decay = 1</code> en AdamW.</li>
+</ul>
+<p><strong>Qué queda fijo:</strong> los datos, el escalado, la arquitectura, el optimizador AdamW con tasa 0,001 (con <code>weight_decay = 0</code> salvo en el tercer procedimiento), lotes de 64, 300 épocas sin parada temprana y el criterio de la época. Los valores 0,5 y 1 se eligieron en una exploración previa, solo con validación, entre 0,3 y 0,5 para el <em>dropout</em> y entre 0,1 y 1 para la penalización.</p>
+<p>Cada procedimiento se repite con <strong>cinco semillas</strong> (0 a 4). La semilla cambia la inicialización de los pesos, el orden de los lotes y las máscaras de <em>dropout</em>; las particiones no cambian. Medimos, por tanto, la variabilidad <strong>debida al entrenamiento</strong>, no la debida a qué máquinas caen en cada partición.</p>
+<p><strong>Criterio de selección:</strong> el procedimiento con <strong>menor media de la pérdida logarítmica de validación</strong> en su mejor época, sobre las cinco semillas.</p>
+<div id="e8e997b4" class="cell" data-execution_count="18">
+<details class="code-fold">
+<summary>Código</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb23"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb23-1"><a href="#cb23-1" aria-hidden="true" tabindex="-1"></a>SEMILLAS <span class="op">=</span> [<span class="dv">0</span>, <span class="dv">1</span>, <span class="dv">2</span>, <span class="dv">3</span>, <span class="dv">4</span>]</span>
+<span id="cb23-2"><a href="#cb23-2" aria-hidden="true" tabindex="-1"></a>EPOCAS_REG, LOTE_REG, OCULTAS_REG <span class="op">=</span> <span class="dv">300</span>, <span class="dv">64</span>, (<span class="dv">64</span>, <span class="dv">64</span>)</span>
+<span id="cb23-3"><a href="#cb23-3" aria-hidden="true" tabindex="-1"></a>PROCEDIMIENTOS <span class="op">=</span> {</span>
+<span id="cb23-4"><a href="#cb23-4" aria-hidden="true" tabindex="-1"></a>    <span class="st">"sin regularización"</span>: {<span class="st">"weight_decay"</span>: <span class="fl">0.0</span>, <span class="st">"dropout"</span>: <span class="fl">0.0</span>},</span>
+<span id="cb23-5"><a href="#cb23-5" aria-hidden="true" tabindex="-1"></a>    <span class="st">"dropout 0,5"</span>: {<span class="st">"weight_decay"</span>: <span class="fl">0.0</span>, <span class="st">"dropout"</span>: <span class="fl">0.5</span>},</span>
+<span id="cb23-6"><a href="#cb23-6" aria-hidden="true" tabindex="-1"></a>    <span class="st">"weight decay 1"</span>: {<span class="st">"weight_decay"</span>: <span class="fl">1.0</span>, <span class="st">"dropout"</span>: <span class="fl">0.0</span>},</span>
+<span id="cb23-7"><a href="#cb23-7" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb23-8"><a href="#cb23-8" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">"Parámetros de la red:"</span>, <span class="bu">sum</span>(p.numel() <span class="cf">for</span> p <span class="kw">in</span> crear_red(ocultas<span class="op">=</span>OCULTAS_REG).parameters()))</span>
+<span id="cb23-9"><a href="#cb23-9" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb23-10"><a href="#cb23-10" aria-hidden="true" tabindex="-1"></a>redes_reg, curvas_reg, filas <span class="op">=</span> {}, {}, []</span>
+<span id="cb23-11"><a href="#cb23-11" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> semilla <span class="kw">in</span> SEMILLAS:</span>
+<span id="cb23-12"><a href="#cb23-12" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> nombre, cfg <span class="kw">in</span> PROCEDIMIENTOS.items():</span>
+<span id="cb23-13"><a href="#cb23-13" aria-hidden="true" tabindex="-1"></a>        red, r <span class="op">=</span> correr(reducido, <span class="kw">lambda</span> p, wd<span class="op">=</span>cfg[<span class="st">"weight_decay"</span>]: torch.optim.AdamW(p, lr<span class="op">=</span><span class="fl">1e-3</span>, weight_decay<span class="op">=</span>wd),</span>
+<span id="cb23-14"><a href="#cb23-14" aria-hidden="true" tabindex="-1"></a>                        EPOCAS_REG, LOTE_REG, semilla<span class="op">=</span>semilla, ocultas<span class="op">=</span>OCULTAS_REG, dropout<span class="op">=</span>cfg[<span class="st">"dropout"</span>])</span>
+<span id="cb23-15"><a href="#cb23-15" aria-hidden="true" tabindex="-1"></a>        redes_reg[(nombre, semilla)], curvas_reg[(nombre, semilla)] <span class="op">=</span> red, r</span>
+<span id="cb23-16"><a href="#cb23-16" aria-hidden="true" tabindex="-1"></a>        filas.append({<span class="st">"procedimiento"</span>: nombre, <span class="st">"semilla"</span>: semilla, <span class="op">**</span>resumen(r),</span>
+<span id="cb23-17"><a href="#cb23-17" aria-hidden="true" tabindex="-1"></a>                      <span class="st">"AP de validación"</span>: average_precision_score(y_val, probabilidades(red, reducido[<span class="st">"X_val"</span>]))})</span>
+<span id="cb23-18"><a href="#cb23-18" aria-hidden="true" tabindex="-1"></a>tabla_reg <span class="op">=</span> pd.DataFrame(filas)</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output cell-output-stdout">
+<pre><code>Parámetros de la red: 4673</code></pre>
+</div>
+</div>
+<p>Resultados individuales: la pérdida de validación en la época elegida y la época elegida, por semilla.</p>
+<div id="986cf3d0" class="cell" data-execution_count="19">
+<details class="code-fold">
+<summary>Código</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb25"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb25-1"><a href="#cb25-1" aria-hidden="true" tabindex="-1"></a>individuales <span class="op">=</span> tabla_reg.pivot(index<span class="op">=</span><span class="st">"semilla"</span>, columns<span class="op">=</span><span class="st">"procedimiento"</span>,</span>
+<span id="cb25-2"><a href="#cb25-2" aria-hidden="true" tabindex="-1"></a>                               values<span class="op">=</span>[<span class="st">"validación (mejor época)"</span>, <span class="st">"mejor época"</span>])</span>
+<span id="cb25-3"><a href="#cb25-3" aria-hidden="true" tabindex="-1"></a>individuales <span class="op">=</span> individuales.reindex(columns<span class="op">=</span><span class="bu">list</span>(PROCEDIMIENTOS), level<span class="op">=</span><span class="dv">1</span>)</span>
+<span id="cb25-4"><a href="#cb25-4" aria-hidden="true" tabindex="-1"></a>individuales.<span class="bu">round</span>(<span class="dv">4</span>)</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output cell-output-display" data-execution_count="19">
+<div>
+
+
+<table class="dataframe caption-top table table-sm table-striped small" data-border="1">
+<thead>
+<tr class="header">
+<th data-quarto-table-cell-role="th"></th>
+<th colspan="3" data-quarto-table-cell-role="th" data-halign="left">validación (mejor época)</th>
+<th colspan="3" data-quarto-table-cell-role="th" data-halign="left">mejor época</th>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">procedimiento</th>
+<th data-quarto-table-cell-role="th">sin regularización</th>
+<th data-quarto-table-cell-role="th">dropout 0,5</th>
+<th data-quarto-table-cell-role="th">weight decay 1</th>
+<th data-quarto-table-cell-role="th">sin regularización</th>
+<th data-quarto-table-cell-role="th">dropout 0,5</th>
+<th data-quarto-table-cell-role="th">weight decay 1</th>
+</tr>
+<tr class="header">
+<th data-quarto-table-cell-role="th">semilla</th>
+<th data-quarto-table-cell-role="th"></th>
+<th data-quarto-table-cell-role="th"></th>
+<th data-quarto-table-cell-role="th"></th>
+<th data-quarto-table-cell-role="th"></th>
+<th data-quarto-table-cell-role="th"></th>
+<th data-quarto-table-cell-role="th"></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">0</th>
+<td>0.3773</td>
+<td>0.3706</td>
+<td>0.3752</td>
+<td>41.0</td>
+<td>128.0</td>
+<td>64.0</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">1</th>
+<td>0.3794</td>
+<td>0.3727</td>
+<td>0.3758</td>
+<td>48.0</td>
+<td>270.0</td>
+<td>60.0</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">2</th>
+<td>0.3817</td>
+<td>0.3686</td>
+<td>0.3765</td>
+<td>44.0</td>
+<td>203.0</td>
+<td>66.0</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">3</th>
+<td>0.3820</td>
+<td>0.3721</td>
+<td>0.3761</td>
+<td>48.0</td>
+<td>187.0</td>
+<td>63.0</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">4</th>
+<td>0.3847</td>
+<td>0.3648</td>
+<td>0.3813</td>
+<td>44.0</td>
+<td>249.0</td>
+<td>61.0</td>
+</tr>
+</tbody>
+</table>
+
+</div>
+</div>
+</div>
+<div id="85d55f0c" class="cell" data-execution_count="20">
+<details class="code-fold">
+<summary>Código</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb26"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb26-1"><a href="#cb26-1" aria-hidden="true" tabindex="-1"></a>resumen_reg <span class="op">=</span> tabla_reg.groupby(<span class="st">"procedimiento"</span>, sort<span class="op">=</span><span class="va">False</span>).agg(</span>
+<span id="cb26-2"><a href="#cb26-2" aria-hidden="true" tabindex="-1"></a>    validacion_media<span class="op">=</span>(<span class="st">"validación (mejor época)"</span>, <span class="st">"mean"</span>),</span>
+<span id="cb26-3"><a href="#cb26-3" aria-hidden="true" tabindex="-1"></a>    validacion_dt<span class="op">=</span>(<span class="st">"validación (mejor época)"</span>, <span class="st">"std"</span>),</span>
+<span id="cb26-4"><a href="#cb26-4" aria-hidden="true" tabindex="-1"></a>    validacion_min<span class="op">=</span>(<span class="st">"validación (mejor época)"</span>, <span class="st">"min"</span>),</span>
+<span id="cb26-5"><a href="#cb26-5" aria-hidden="true" tabindex="-1"></a>    validacion_max<span class="op">=</span>(<span class="st">"validación (mejor época)"</span>, <span class="st">"max"</span>),</span>
+<span id="cb26-6"><a href="#cb26-6" aria-hidden="true" tabindex="-1"></a>    AP_media<span class="op">=</span>(<span class="st">"AP de validación"</span>, <span class="st">"mean"</span>),</span>
+<span id="cb26-7"><a href="#cb26-7" aria-hidden="true" tabindex="-1"></a>    mejor_epoca_media<span class="op">=</span>(<span class="st">"mejor época"</span>, <span class="st">"mean"</span>),</span>
+<span id="cb26-8"><a href="#cb26-8" aria-hidden="true" tabindex="-1"></a>    validacion_ultima_media<span class="op">=</span>(<span class="st">"validación (última época)"</span>, <span class="st">"mean"</span>),</span>
+<span id="cb26-9"><a href="#cb26-9" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb26-10"><a href="#cb26-10" aria-hidden="true" tabindex="-1"></a>seleccionado <span class="op">=</span> resumen_reg[<span class="st">"validacion_media"</span>].idxmin()</span>
+<span id="cb26-11"><a href="#cb26-11" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"Procedimiento seleccionado (menor pérdida media de validación): </span><span class="sc">{</span>seleccionado<span class="sc">}</span><span class="ss">"</span>)</span>
+<span id="cb26-12"><a href="#cb26-12" aria-hidden="true" tabindex="-1"></a>resumen_reg.<span class="bu">round</span>(<span class="dv">4</span>)</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output cell-output-stdout">
+<pre><code>Procedimiento seleccionado (menor pérdida media de validación): dropout 0,5</code></pre>
+</div>
+<div class="cell-output cell-output-display" data-execution_count="20">
+<div>
+
+
+<table class="dataframe caption-top table table-sm table-striped small" data-border="1">
+<thead>
+<tr class="header">
+<th data-quarto-table-cell-role="th"></th>
+<th data-quarto-table-cell-role="th">validacion_media</th>
+<th data-quarto-table-cell-role="th">validacion_dt</th>
+<th data-quarto-table-cell-role="th">validacion_min</th>
+<th data-quarto-table-cell-role="th">validacion_max</th>
+<th data-quarto-table-cell-role="th">AP_media</th>
+<th data-quarto-table-cell-role="th">mejor_epoca_media</th>
+<th data-quarto-table-cell-role="th">validacion_ultima_media</th>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">procedimiento</th>
+<th data-quarto-table-cell-role="th"></th>
+<th data-quarto-table-cell-role="th"></th>
+<th data-quarto-table-cell-role="th"></th>
+<th data-quarto-table-cell-role="th"></th>
+<th data-quarto-table-cell-role="th"></th>
+<th data-quarto-table-cell-role="th"></th>
+<th data-quarto-table-cell-role="th"></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">sin regularización</th>
+<td>0.3810</td>
+<td>0.0028</td>
+<td>0.3773</td>
+<td>0.3847</td>
+<td>0.8643</td>
+<td>45.0</td>
+<td>0.7891</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">dropout 0,5</th>
+<td>0.3698</td>
+<td>0.0032</td>
+<td>0.3648</td>
+<td>0.3727</td>
+<td>0.8739</td>
+<td>207.4</td>
+<td>0.3788</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">weight decay 1</th>
+<td>0.3770</td>
+<td>0.0025</td>
+<td>0.3752</td>
+<td>0.3813</td>
+<td>0.8668</td>
+<td>62.8</td>
+<td>0.4148</td>
+</tr>
+</tbody>
+</table>
+
+</div>
+</div>
+</div>
+<div id="6caf39d9" class="cell" data-execution_count="21">
+<details class="code-fold">
+<summary>Código</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb28"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb28-1"><a href="#cb28-1" aria-hidden="true" tabindex="-1"></a>fig, ejes <span class="op">=</span> plt.subplots(<span class="dv">1</span>, <span class="dv">3</span>, figsize<span class="op">=</span>(<span class="dv">12</span>, <span class="fl">3.8</span>), sharey<span class="op">=</span><span class="va">True</span>)</span>
+<span id="cb28-2"><a href="#cb28-2" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> ax, nombre <span class="kw">in</span> <span class="bu">zip</span>(ejes, PROCEDIMIENTOS):</span>
+<span id="cb28-3"><a href="#cb28-3" aria-hidden="true" tabindex="-1"></a>    dibujar(ax, curvas_reg[(nombre, <span class="dv">0</span>)], <span class="ss">f"</span><span class="sc">{</span>nombre<span class="sc">}</span><span class="ss"> (semilla 0)"</span>, ylim<span class="op">=</span>(<span class="fl">0.0</span>, <span class="fl">1.0</span>))</span>
+<span id="cb28-4"><a href="#cb28-4" aria-hidden="true" tabindex="-1"></a>ejes[<span class="dv">0</span>].set_ylabel(<span class="st">"Pérdida logarítmica"</span>)</span>
+<span id="cb28-5"><a href="#cb28-5" aria-hidden="true" tabindex="-1"></a>ejes[<span class="dv">0</span>].legend(fontsize<span class="op">=</span><span class="dv">8</span>)</span>
+<span id="cb28-6"><a href="#cb28-6" aria-hidden="true" tabindex="-1"></a>fig.tight_layout()</span>
+<span id="cb28-7"><a href="#cb28-7" aria-hidden="true" tabindex="-1"></a>plt.show()</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="practica_files/figure-html/cell-22-output-1.png" class="img-fluid figure-img" alt="Tres gráficos de curvas de pérdida logarítmica en 300 épocas para la semilla 0, con 300 máquinas de entrenamiento. Sin regularización: las dos curvas bajan juntas hasta unos 0,38 hacia la época 40; después la de entrenamiento sigue bajando hasta casi 0,03 y la de validación sube de forma continua hasta unos 0,74; la mejor época es la 41. Con dropout 0,5: la curva de entrenamiento es ruidosa y queda por encima de la de validación durante buena parte del entrenamiento, hasta terminar hacia 0,31; la de validación baja hasta unos 0,37 y se mantiene casi plana hasta el final, cerca de 0,38; la mejor época es la 128. Con weight decay 1: la validación baja hasta unos 0,38 hacia la época 60 y luego sube muy despacio hasta 0,41, mientras el entrenamiento baja hasta 0,16; la mejor época es la 64."></p>
+</figure>
+</div>
+</div>
+</div>
+<p><strong>Las curvas de la semilla 0</strong> muestran tres formas de evolucionar:</p>
+<ul>
+<li><strong>Sin regularización</strong>, el sobreajuste es claro: a partir de la época 41 la pérdida de entrenamiento sigue bajando hasta casi 0,03 (la red memoriza las 300 máquinas) mientras la de validación sube sin parar.</li>
+<li><strong>Con <em>dropout</em></strong>, la curva de entrenamiento es ruidosa y queda <strong>por encima</strong> de la de validación durante buena parte del entrenamiento. No es un error: la pérdida de entrenamiento se mide en modo <code>train</code>, con la mitad de las neuronas apagadas en cada lote, y la de validación en modo <code>eval</code>, con la red completa. La validación se queda casi plana hasta la época 300.</li>
+<li><strong>Con penalización de los pesos</strong>, el entrenamiento baja más despacio y la validación sube muy poco a poco.</li>
+</ul>
+<p><strong>Con las cinco semillas:</strong></p>
+<ul>
+<li>El <em>dropout</em> da la menor pérdida de validación en las cinco, entre 0,3648 y 0,3727 (media 0,370), frente a 0,3773–0,3847 sin regularización (media 0,381). La penalización queda en medio (media 0,377) y también mejora al procedimiento sin regularización en cada semilla.</li>
+<li>La desviación típica entre semillas es de unas 0,003. La ventaja del <em>dropout</em>, 0,011, es varias veces mayor y aparece en todas las semillas, así que no se explica por la variabilidad del entrenamiento. La AP media pasa de 0,864 a 0,874.</li>
+<li><strong>Lo más llamativo está en la última época:</strong> la pérdida media de validación es 0,789 sin regularización, 0,415 con penalización y 0,379 con <em>dropout</em>. Elegir la época por validación ya evita casi todo el daño del sobreajuste; la regularización añade una mejora pequeña en la mejor época y hace el resultado mucho menos sensible al momento en que se para.</li>
+<li>Con <em>dropout</em>, las épocas elegidas varían mucho entre semillas (de 128 a 270) porque la curva de validación es casi plana: la época exacta importa poco.</li>
+</ul>
+<p>Según el criterio fijado, el procedimiento seleccionado es <strong>dropout 0,5</strong>.</p>
+</section>
+<section id="más-datos-y-parada-temprana" class="level3" data-number="5.5.2">
+<h3 data-number="5.5.2" class="anchored" data-anchor-id="más-datos-y-parada-temprana"><span class="header-section-number">5.5.2</span> Más datos y parada temprana</h3>
+<p>¿Cuánto aporta tener más datos frente a regularizar? Entrenamos la red sin regularización explícita, con la semilla 0, en el <strong>entrenamiento completo</strong> (1800 máquinas, con su propio escalado). Aquí usamos <strong>parada temprana</strong> con paciencia 30: el entrenamiento se detiene si la validación no mejora durante 30 épocas seguidas, y se restauran los pesos de la mejor. El criterio de la época es el mismo; la paciencia solo ahorra épocas. La comparación es solo en validación.</p>
+<div id="f01d17e3" class="cell" data-execution_count="22">
+<details class="code-fold">
+<summary>Código</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb29"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb29-1"><a href="#cb29-1" aria-hidden="true" tabindex="-1"></a>red_completo, r_completo <span class="op">=</span> correr(completo, <span class="kw">lambda</span> p: torch.optim.AdamW(p, lr<span class="op">=</span><span class="fl">1e-3</span>, weight_decay<span class="op">=</span><span class="fl">0.0</span>),</span>
+<span id="cb29-2"><a href="#cb29-2" aria-hidden="true" tabindex="-1"></a>                                  EPOCAS_REG, LOTE_REG, semilla<span class="op">=</span><span class="dv">0</span>, paciencia<span class="op">=</span><span class="dv">30</span>, ocultas<span class="op">=</span>OCULTAS_REG)</span>
+<span id="cb29-3"><a href="#cb29-3" aria-hidden="true" tabindex="-1"></a>r_reducido <span class="op">=</span> curvas_reg[(<span class="st">"sin regularización"</span>, <span class="dv">0</span>)]</span>
+<span id="cb29-4"><a href="#cb29-4" aria-hidden="true" tabindex="-1"></a>pd.DataFrame({</span>
+<span id="cb29-5"><a href="#cb29-5" aria-hidden="true" tabindex="-1"></a>    <span class="st">"reducido (300), sin parada"</span>: {<span class="st">"épocas ejecutadas"</span>: r_reducido.epocas_ejecutadas, <span class="st">"mejor época"</span>: r_reducido.mejor_epoca,</span>
+<span id="cb29-6"><a href="#cb29-6" aria-hidden="true" tabindex="-1"></a>                                   <span class="st">"validación (mejor época)"</span>: r_reducido.mejor_perdida},</span>
+<span id="cb29-7"><a href="#cb29-7" aria-hidden="true" tabindex="-1"></a>    <span class="st">"completo (1800), paciencia 30"</span>: {<span class="st">"épocas ejecutadas"</span>: r_completo.epocas_ejecutadas, <span class="st">"mejor época"</span>: r_completo.mejor_epoca,</span>
+<span id="cb29-8"><a href="#cb29-8" aria-hidden="true" tabindex="-1"></a>                                      <span class="st">"validación (mejor época)"</span>: r_completo.mejor_perdida},</span>
+<span id="cb29-9"><a href="#cb29-9" aria-hidden="true" tabindex="-1"></a>}).T.<span class="bu">round</span>(<span class="dv">4</span>)</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output cell-output-display" data-execution_count="22">
+<div>
+
+
+<table class="dataframe caption-top table table-sm table-striped small" data-border="1">
+<thead>
+<tr class="header">
+<th data-quarto-table-cell-role="th"></th>
+<th data-quarto-table-cell-role="th">épocas ejecutadas</th>
+<th data-quarto-table-cell-role="th">mejor época</th>
+<th data-quarto-table-cell-role="th">validación (mejor época)</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">reducido (300), sin parada</th>
+<td>300.0</td>
+<td>41.0</td>
+<td>0.3773</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">completo (1800), paciencia 30</th>
+<td>61.0</td>
+<td>31.0</td>
+<td>0.3514</td>
+</tr>
+</tbody>
+</table>
+
+</div>
+</div>
+</div>
+<p>Con 1800 máquinas, la misma red sin regularización llega a una pérdida de validación de 0,351 (época 31). Con 300 máquinas se quedaba en 0,377 sin regularización y en 0,370 de media con <em>dropout</em>. <strong>Seis veces más datos mejoran más que cualquiera de las técnicas de regularización</strong>, que solo compensan en parte la falta de ejemplos.</p>
+<p>La parada temprana detuvo el entrenamiento en la época 61, 30 épocas después de la mejor, en lugar de recorrer las 300. Con un criterio de época idéntico, ahorró casi el 80 % del cálculo.</p>
+</section>
+<section id="evaluación-final-en-la-prueba" class="level3" data-number="5.5.3">
+<h3 data-number="5.5.3" class="anchored" data-anchor-id="evaluación-final-en-la-prueba"><span class="header-section-number">5.5.3</span> Evaluación final en la prueba</h3>
+<p>El procedimiento seleccionado ya está fijado: se eligió con la validación, sin mirar la prueba. Ahora evaluamos en la prueba, <strong>una sola vez</strong>, sus cinco redes (una por semilla, sin elegir ninguna) y las dos referencias del escenario reducido. Primero, las mismas métricas en validación, para tenerlas al lado.</p>
+<div id="f6a0a4e0" class="cell" data-execution_count="23">
+<details class="code-fold">
+<summary>Código</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb30"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb30-1"><a href="#cb30-1" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> tabla_final(X_t, X_np, y):</span>
+<span id="cb30-2"><a href="#cb30-2" aria-hidden="true" tabindex="-1"></a>    filas <span class="op">=</span> {</span>
+<span id="cb30-3"><a href="#cb30-3" aria-hidden="true" tabindex="-1"></a>        <span class="st">"prevalencia"</span>: metricas(y, np.full(<span class="bu">len</span>(y), reducido[<span class="st">"prevalencia"</span>])),</span>
+<span id="cb30-4"><a href="#cb30-4" aria-hidden="true" tabindex="-1"></a>        <span class="st">"regresión logística"</span>: metricas(y, reducido[<span class="st">"logistica"</span>].predict_proba(reducido[<span class="st">"escalador"</span>].transform(X_np))[:, <span class="dv">1</span>]),</span>
+<span id="cb30-5"><a href="#cb30-5" aria-hidden="true" tabindex="-1"></a>    }</span>
+<span id="cb30-6"><a href="#cb30-6" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> semilla <span class="kw">in</span> SEMILLAS:</span>
+<span id="cb30-7"><a href="#cb30-7" aria-hidden="true" tabindex="-1"></a>        filas[<span class="ss">f"</span><span class="sc">{</span>seleccionado<span class="sc">}</span><span class="ss">, semilla </span><span class="sc">{</span>semilla<span class="sc">}</span><span class="ss">"</span>] <span class="op">=</span> metricas(y, probabilidades(redes_reg[(seleccionado, semilla)], X_t))</span>
+<span id="cb30-8"><a href="#cb30-8" aria-hidden="true" tabindex="-1"></a>    tabla <span class="op">=</span> pd.DataFrame(filas).T</span>
+<span id="cb30-9"><a href="#cb30-9" aria-hidden="true" tabindex="-1"></a>    redes <span class="op">=</span> tabla[tabla.index.<span class="bu">str</span>.startswith(seleccionado)]</span>
+<span id="cb30-10"><a href="#cb30-10" aria-hidden="true" tabindex="-1"></a>    media, desviacion <span class="op">=</span> redes.mean(), redes.std()</span>
+<span id="cb30-11"><a href="#cb30-11" aria-hidden="true" tabindex="-1"></a>    tabla.loc[<span class="ss">f"</span><span class="sc">{</span>seleccionado<span class="sc">}</span><span class="ss">: media"</span>] <span class="op">=</span> media</span>
+<span id="cb30-12"><a href="#cb30-12" aria-hidden="true" tabindex="-1"></a>    tabla.loc[<span class="ss">f"</span><span class="sc">{</span>seleccionado<span class="sc">}</span><span class="ss">: desviación típica"</span>] <span class="op">=</span> desviacion</span>
+<span id="cb30-13"><a href="#cb30-13" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> tabla</span>
+<span id="cb30-14"><a href="#cb30-14" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb30-15"><a href="#cb30-15" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb30-16"><a href="#cb30-16" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"Validación: </span><span class="sc">{</span><span class="bu">len</span>(y_val)<span class="sc">}</span><span class="ss"> máquinas, prevalencia </span><span class="sc">{</span>y_val<span class="sc">.</span>mean()<span class="sc">:.3f}</span><span class="ss">"</span>)</span>
+<span id="cb30-17"><a href="#cb30-17" aria-hidden="true" tabindex="-1"></a>tabla_final(reducido[<span class="st">"X_val"</span>], X_val, y_val).<span class="bu">round</span>(<span class="dv">3</span>)</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output cell-output-stdout">
+<pre><code>Validación: 600 máquinas, prevalencia 0.385</code></pre>
+</div>
+<div class="cell-output cell-output-display" data-execution_count="23">
+<div>
+
+
+<table class="dataframe caption-top table table-sm table-striped small" data-border="1">
+<thead>
+<tr class="header">
+<th data-quarto-table-cell-role="th"></th>
+<th data-quarto-table-cell-role="th">AP</th>
+<th data-quarto-table-cell-role="th">pérdida logarítmica</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">prevalencia</th>
+<td>0.385</td>
+<td>0.666</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">regresión logística</th>
+<td>0.721</td>
+<td>0.548</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">dropout 0,5, semilla 0</th>
+<td>0.875</td>
+<td>0.371</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">dropout 0,5, semilla 1</th>
+<td>0.870</td>
+<td>0.373</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">dropout 0,5, semilla 2</th>
+<td>0.875</td>
+<td>0.369</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">dropout 0,5, semilla 3</th>
+<td>0.873</td>
+<td>0.372</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">dropout 0,5, semilla 4</th>
+<td>0.876</td>
+<td>0.365</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">dropout 0,5: media</th>
+<td>0.874</td>
+<td>0.370</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">dropout 0,5: desviación típica</th>
+<td>0.003</td>
+<td>0.003</td>
+</tr>
+</tbody>
+</table>
+
+</div>
+</div>
+</div>
+<div id="e735b130" class="cell" data-execution_count="24">
+<details class="code-fold">
+<summary>Código</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb32"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb32-1"><a href="#cb32-1" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"Prueba: </span><span class="sc">{</span><span class="bu">len</span>(y_prueba)<span class="sc">}</span><span class="ss"> máquinas, prevalencia </span><span class="sc">{</span>y_prueba<span class="sc">.</span>mean()<span class="sc">:.3f}</span><span class="ss">"</span>)</span>
+<span id="cb32-2"><a href="#cb32-2" aria-hidden="true" tabindex="-1"></a>tabla_final(reducido[<span class="st">"X_prueba"</span>], X_prueba, y_prueba).<span class="bu">round</span>(<span class="dv">3</span>)</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output cell-output-stdout">
+<pre><code>Prueba: 600 máquinas, prevalencia 0.385</code></pre>
+</div>
+<div class="cell-output cell-output-display" data-execution_count="24">
+<div>
+
+
+<table class="dataframe caption-top table table-sm table-striped small" data-border="1">
+<thead>
+<tr class="header">
+<th data-quarto-table-cell-role="th"></th>
+<th data-quarto-table-cell-role="th">AP</th>
+<th data-quarto-table-cell-role="th">pérdida logarítmica</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">prevalencia</th>
+<td>0.385</td>
+<td>0.666</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">regresión logística</th>
+<td>0.710</td>
+<td>0.552</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">dropout 0,5, semilla 0</th>
+<td>0.853</td>
+<td>0.398</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">dropout 0,5, semilla 1</th>
+<td>0.836</td>
+<td>0.429</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">dropout 0,5, semilla 2</th>
+<td>0.840</td>
+<td>0.418</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">dropout 0,5, semilla 3</th>
+<td>0.841</td>
+<td>0.416</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">dropout 0,5, semilla 4</th>
+<td>0.838</td>
+<td>0.425</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">dropout 0,5: media</th>
+<td>0.842</td>
+<td>0.417</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">dropout 0,5: desviación típica</th>
+<td>0.007</td>
+<td>0.012</td>
+</tr>
+</tbody>
+</table>
+
+</div>
+</div>
+</div>
+<p>En la prueba (600 máquinas, prevalencia 0,385), el orden se mantiene:</p>
+<ul>
+<li>referencia de prevalencia: AP de 0,385 y pérdida de 0,666;</li>
+<li>regresión logística: AP de 0,710 y pérdida de 0,552;</li>
+<li>red con <em>dropout</em>: AP media de 0,842 (desviación típica 0,007 entre semillas) y pérdida media de 0,417 (0,012).</li>
+</ul>
+<p>Pero la red está <strong>claramente peor que en validación</strong>, donde tenía una AP de 0,874 y una pérdida de 0,370. La logística, en cambio, apenas cambia (0,548 en validación y 0,552 en prueba). Varias razones contribuyen, y este experimento no permite separarlas:</p>
+<ul>
+<li><strong>La validación se usó para decidir dos veces:</strong> para elegir la época de cada red y para elegir el procedimiento entre tres. Las dos decisiones favorecen a la red seleccionada en validación, no en prueba.</li>
+<li><strong>Con 300 máquinas de entrenamiento,</strong> la red puede apoyarse en patrones que se cumplen mejor en unas 600 máquinas que en otras. La logística, con siete parámetros, es mucho menos sensible a eso.</li>
+<li><strong>Una partición de 600 máquinas tiene su propia variabilidad.</strong> Las cinco semillas solo miden la variabilidad del entrenamiento, con las particiones fijas, así que la desviación típica de 0,012 <strong>subestima</strong> la incertidumbre total.</li>
+</ul>
+<p>Por eso la estimación honesta del procedimiento es la de la <strong>prueba</strong>, no la de validación. No hemos cambiado nada después de verla.</p>
+</section>
+</section>
+<section id="conclusiones" class="level2" data-number="5.6">
+<h2 data-number="5.6" class="anchored" data-anchor-id="conclusiones"><span class="header-section-number">5.6</span> Conclusiones</h2>
+<ul>
+<li>El ciclo del Módulo 1 vive ahora en <code>dl_toolkit.training</code>, con las mismas piezas: entrenamiento en modo <code>train</code> por lotes, validación en modo <code>eval</code> sin gradientes, copia independiente de los pesos de la mejor época y restauración al final, más la opción de parada temprana.</li>
+<li>Las curvas distinguen los problemas de optimización del sobreajuste. Una tasa de 0,01 no llegó a aprender en 60 épocas. Una tasa de 1 con lotes de 64 dio picos desde el principio. Una inicialización a cero dejó la red en la prevalencia (0,6665), y una demasiado grande la hizo inestable. Todo eso aparece desde las primeras épocas y en las dos curvas. El sobreajuste, en cambio, aparece cuando el entrenamiento sigue mejorando y la validación empeora.</li>
+<li>Con su tasa elegida en validación, SGD, SGD con momento y Adam quedaron a una milésima (de 0,3412 a 0,3423): en este problema, el optimizador importó mucho menos que la tasa.</li>
+<li>BatchNorm mejoró algo la validación con una tasa alta, pero no eliminó la inestabilidad. Su papel es la optimización, no la regularización.</li>
+<li>Con 300 máquinas, <em>dropout</em> fue el procedimiento con menor pérdida de validación en las cinco semillas (media 0,370, frente a 0,381 sin regularización). La mayor diferencia estuvo en la última época (0,379 frente a 0,789): elegir la época por validación ya evita casi todo el daño del sobreajuste. Tener seis veces más datos mejoró más (0,351) que cualquier regularización.</li>
+<li>En la prueba, la red seleccionada obtuvo una AP media de 0,842 y una pérdida de 0,417, frente a 0,710 y 0,552 de la logística y 0,385 y 0,666 de la referencia. Esas cifras son claramente peores que las de validación: con pocos datos, las decisiones tomadas en validación son optimistas.</li>
+</ul>
+</section>
+<section id="ejercicios-propuestos" class="level2" data-number="5.7">
+<h2 data-number="5.7" class="anchored" data-anchor-id="ejercicios-propuestos"><span class="header-section-number">5.7</span> Ejercicios propuestos</h2>
+<ol type="1">
+<li><strong>Dropout y BatchNorm según el modo.</strong> Crea una red con <code>crear_red</code> y los argumentos <code>ocultas=(8,)</code>, <code>dropout=0.5</code> y <code>batchnorm=True</code>, y pásale dos veces el mismo lote de 5 máquinas de validación, primero en modo <code>train()</code> y después en modo <code>eval()</code>. ¿Coinciden las dos salidas en cada modo? ¿Por qué? Fíjate también en <code>running_mean</code> de la capa de BatchNorm antes y después de las pasadas.</li>
+<li><strong><code>weight_decay</code> en Adam y en AdamW.</strong> Repite el procedimiento con penalización de los pesos (semilla 0, escenario reducido), pero con <code>torch.optim.Adam</code> y <code>weight_decay=1.0</code> en lugar de AdamW. Compara en validación la mejor época, su pérdida y la norma de todos los pesos con las de AdamW. ¿Por qué no son el mismo procedimiento?</li>
+<li><strong>La paciencia.</strong> Entrena la red sin regularización (semilla 0, escenario reducido) con parada temprana y paciencias de 5 y 50. Compara las épocas ejecutadas, la mejor época y su pérdida de validación con la versión sin parada de la comparación principal. ¿Qué riesgo tiene una paciencia muy pequeña?</li>
+</ol>
+</section>
+<section id="soluciones" class="level2" data-number="5.8">
+<h2 data-number="5.8" class="anchored" data-anchor-id="soluciones"><span class="header-section-number">5.8</span> Soluciones</h2>
+<p>Intenta resolver los ejercicios antes de desplegar cada solución. Las soluciones usan los mismos datos, particiones y semillas que el resto del cuaderno, y ninguna consulta la prueba.</p>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-3-contents" aria-controls="callout-3" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Tip</span>Solución del ejercicio 1
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-3" class="callout-3-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<div id="59928c07" class="cell" data-execution_count="25">
+<details class="code-fold">
+<summary>Código</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb34"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb34-1"><a href="#cb34-1" aria-hidden="true" tabindex="-1"></a>red_modos <span class="op">=</span> crear_red(ocultas<span class="op">=</span>(<span class="dv">8</span>,), dropout<span class="op">=</span><span class="fl">0.5</span>, batchnorm<span class="op">=</span><span class="va">True</span>, semilla<span class="op">=</span><span class="dv">0</span>)</span>
+<span id="cb34-2"><a href="#cb34-2" aria-hidden="true" tabindex="-1"></a>lote <span class="op">=</span> reducido[<span class="st">"X_val"</span>][:<span class="dv">5</span>]</span>
+<span id="cb34-3"><a href="#cb34-3" aria-hidden="true" tabindex="-1"></a>bn <span class="op">=</span> red_modos[<span class="dv">1</span>]</span>
+<span id="cb34-4"><a href="#cb34-4" aria-hidden="true" tabindex="-1"></a>media_inicial <span class="op">=</span> bn.running_mean.clone()</span>
+<span id="cb34-5"><a href="#cb34-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb34-6"><a href="#cb34-6" aria-hidden="true" tabindex="-1"></a>red_modos.train()</span>
+<span id="cb34-7"><a href="#cb34-7" aria-hidden="true" tabindex="-1"></a><span class="cf">with</span> torch.no_grad():</span>
+<span id="cb34-8"><a href="#cb34-8" aria-hidden="true" tabindex="-1"></a>    a, b <span class="op">=</span> red_modos(lote).squeeze(<span class="dv">1</span>), red_modos(lote).squeeze(<span class="dv">1</span>)</span>
+<span id="cb34-9"><a href="#cb34-9" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">"modo train, dos pasadas:"</span>, np.<span class="bu">round</span>(a.numpy(), <span class="dv">3</span>).tolist(), np.<span class="bu">round</span>(b.numpy(), <span class="dv">3</span>).tolist())</span>
+<span id="cb34-10"><a href="#cb34-10" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">"¿running_mean ha cambiado en modo train?"</span>, <span class="kw">not</span> torch.equal(bn.running_mean, media_inicial))</span>
+<span id="cb34-11"><a href="#cb34-11" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb34-12"><a href="#cb34-12" aria-hidden="true" tabindex="-1"></a>media_tras_train <span class="op">=</span> bn.running_mean.clone()</span>
+<span id="cb34-13"><a href="#cb34-13" aria-hidden="true" tabindex="-1"></a>red_modos.<span class="bu">eval</span>()</span>
+<span id="cb34-14"><a href="#cb34-14" aria-hidden="true" tabindex="-1"></a><span class="cf">with</span> torch.no_grad():</span>
+<span id="cb34-15"><a href="#cb34-15" aria-hidden="true" tabindex="-1"></a>    c, d <span class="op">=</span> red_modos(lote).squeeze(<span class="dv">1</span>), red_modos(lote).squeeze(<span class="dv">1</span>)</span>
+<span id="cb34-16"><a href="#cb34-16" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">"modo eval, dos pasadas: "</span>, np.<span class="bu">round</span>(c.numpy(), <span class="dv">3</span>).tolist(), np.<span class="bu">round</span>(d.numpy(), <span class="dv">3</span>).tolist())</span>
+<span id="cb34-17"><a href="#cb34-17" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">"¿running_mean ha cambiado en modo eval?"</span>, <span class="kw">not</span> torch.equal(bn.running_mean, media_tras_train))</span>
+<span id="cb34-18"><a href="#cb34-18" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb34-19"><a href="#cb34-19" aria-hidden="true" tabindex="-1"></a>capa <span class="op">=</span> nn.Dropout(<span class="fl">0.5</span>).train()</span>
+<span id="cb34-20"><a href="#cb34-20" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">"Dropout(0.5) en train sobre unos:"</span>, capa(torch.ones(<span class="dv">8</span>)).tolist())</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output cell-output-stdout">
+<pre><code>modo train, dos pasadas: [0.29899999499320984, -1.6419999599456787, 0.36899998784065247, 0.36000001430511475, 0.1940000057220459] [0.29899999499320984, -0.9039999842643738, -0.2029999941587448, 0.36000001430511475, -0.6940000057220459]
+¿running_mean ha cambiado en modo train? True
+modo eval, dos pasadas:  [0.09099999815225601, -0.5600000023841858, 0.027000000700354576, 0.19300000369548798, 0.34700000286102295] [0.09099999815225601, -0.5600000023841858, 0.027000000700354576, 0.19300000369548798, 0.34700000286102295]
+¿running_mean ha cambiado en modo eval? False
+Dropout(0.5) en train sobre unos: [0.0, 0.0, 2.0, 2.0, 0.0, 2.0, 2.0, 2.0]</code></pre>
+</div>
+</div>
+<p><strong>En modo <code>train</code></strong>, las dos pasadas dan salidas distintas por dos motivos:</p>
+<ul>
+<li><em>Dropout</em> apaga neuronas al azar en cada pasada.</li>
+<li>BatchNorm normaliza con la media y la varianza <strong>del lote</strong>, de modo que la salida de cada máquina depende de las otras cuatro.</li>
+</ul>
+<p>Además, <code>running_mean</code> cambia aunque la pasada se haga dentro de <code>torch.no_grad()</code>: <code>no_grad</code> solo desactiva los gradientes, no el modo de la red.</p>
+<p><strong>En modo <code>eval</code></strong>, las dos pasadas coinciden y <code>running_mean</code> no cambia: <em>dropout</em> no apaga nada y BatchNorm usa las medias móviles acumuladas.</p>
+<p>La última línea muestra cómo compensa <em>dropout</em> las neuronas apagadas: en modo <code>train</code> pone a cero cada valor con probabilidad 0,5 y multiplica los demás por <span class="math inline">\(1/(1-0{,}5) = 2\)</span>. Así, el valor esperado no cambia y en evaluación no hace falta reescalar.</p>
+<p>Por eso <code>entrenar</code> llama a <code>train()</code> antes de cada época y <code>perdida_media</code> y <code>predecir</code> llaman a <code>eval()</code>. Olvidar <code>eval()</code> daría predicciones que cambian de una ejecución a otra y que dependen de qué máquinas van en el mismo lote.</p>
+</div>
+</div>
+</div>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-4-contents" aria-controls="callout-4" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Tip</span>Solución del ejercicio 2
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-4" class="callout-4-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<div id="d27f8999" class="cell" data-execution_count="26">
+<details class="code-fold">
+<summary>Código</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb36"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb36-1"><a href="#cb36-1" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> norma_pesos(red):</span>
+<span id="cb36-2"><a href="#cb36-2" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> torch.sqrt(<span class="bu">sum</span>((p.detach() <span class="op">**</span> <span class="dv">2</span>).<span class="bu">sum</span>() <span class="cf">for</span> p <span class="kw">in</span> red.parameters())).item()</span>
+<span id="cb36-3"><a href="#cb36-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb36-4"><a href="#cb36-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb36-5"><a href="#cb36-5" aria-hidden="true" tabindex="-1"></a>red_adam, r_adam <span class="op">=</span> correr(reducido, <span class="kw">lambda</span> p: torch.optim.Adam(p, lr<span class="op">=</span><span class="fl">1e-3</span>, weight_decay<span class="op">=</span><span class="fl">1.0</span>),</span>
+<span id="cb36-6"><a href="#cb36-6" aria-hidden="true" tabindex="-1"></a>                          EPOCAS_REG, LOTE_REG, semilla<span class="op">=</span><span class="dv">0</span>, ocultas<span class="op">=</span>OCULTAS_REG)</span>
+<span id="cb36-7"><a href="#cb36-7" aria-hidden="true" tabindex="-1"></a>red_adamw <span class="op">=</span> redes_reg[(<span class="st">"weight decay 1"</span>, <span class="dv">0</span>)]</span>
+<span id="cb36-8"><a href="#cb36-8" aria-hidden="true" tabindex="-1"></a>r_adamw <span class="op">=</span> curvas_reg[(<span class="st">"weight decay 1"</span>, <span class="dv">0</span>)]</span>
+<span id="cb36-9"><a href="#cb36-9" aria-hidden="true" tabindex="-1"></a>red_sin <span class="op">=</span> redes_reg[(<span class="st">"sin regularización"</span>, <span class="dv">0</span>)]</span>
+<span id="cb36-10"><a href="#cb36-10" aria-hidden="true" tabindex="-1"></a>pd.DataFrame({</span>
+<span id="cb36-11"><a href="#cb36-11" aria-hidden="true" tabindex="-1"></a>    <span class="st">"AdamW, weight_decay 1"</span>: {<span class="st">"mejor época"</span>: r_adamw.mejor_epoca, <span class="st">"validación (mejor época)"</span>: r_adamw.mejor_perdida,</span>
+<span id="cb36-12"><a href="#cb36-12" aria-hidden="true" tabindex="-1"></a>                              <span class="st">"norma de los pesos"</span>: norma_pesos(red_adamw)},</span>
+<span id="cb36-13"><a href="#cb36-13" aria-hidden="true" tabindex="-1"></a>    <span class="st">"Adam, weight_decay 1"</span>: {<span class="st">"mejor época"</span>: r_adam.mejor_epoca, <span class="st">"validación (mejor época)"</span>: r_adam.mejor_perdida,</span>
+<span id="cb36-14"><a href="#cb36-14" aria-hidden="true" tabindex="-1"></a>                             <span class="st">"norma de los pesos"</span>: norma_pesos(red_adam)},</span>
+<span id="cb36-15"><a href="#cb36-15" aria-hidden="true" tabindex="-1"></a>    <span class="st">"sin regularización"</span>: {<span class="st">"mejor época"</span>: curvas_reg[(<span class="st">"sin regularización"</span>, <span class="dv">0</span>)].mejor_epoca,</span>
+<span id="cb36-16"><a href="#cb36-16" aria-hidden="true" tabindex="-1"></a>                           <span class="st">"validación (mejor época)"</span>: curvas_reg[(<span class="st">"sin regularización"</span>, <span class="dv">0</span>)].mejor_perdida,</span>
+<span id="cb36-17"><a href="#cb36-17" aria-hidden="true" tabindex="-1"></a>                           <span class="st">"norma de los pesos"</span>: norma_pesos(red_sin)},</span>
+<span id="cb36-18"><a href="#cb36-18" aria-hidden="true" tabindex="-1"></a>}).T.<span class="bu">round</span>(<span class="dv">4</span>)</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output cell-output-display" data-execution_count="26">
+<div>
+
+
+<table class="dataframe caption-top table table-sm table-striped small" data-border="1">
+<thead>
+<tr class="header">
+<th data-quarto-table-cell-role="th"></th>
+<th data-quarto-table-cell-role="th">mejor época</th>
+<th data-quarto-table-cell-role="th">validación (mejor época)</th>
+<th data-quarto-table-cell-role="th">norma de los pesos</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">AdamW, weight_decay 1</th>
+<td>64.0</td>
+<td>0.3752</td>
+<td>7.8440</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">Adam, weight_decay 1</th>
+<td>222.0</td>
+<td>0.6836</td>
+<td>0.0928</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">sin regularización</th>
+<td>41.0</td>
+<td>0.3773</td>
+<td>8.7382</td>
+</tr>
+</tbody>
+</table>
+
+</div>
+</div>
+</div>
+<p>Con el mismo número, <code>weight_decay = 1</code>, los dos optimizadores hacen cosas muy distintas:</p>
+<ul>
+<li><strong>Adam:</strong> la pérdida de validación en su mejor época (la 222) es 0,684, <strong>peor que la referencia de prevalencia</strong> (0,666). La norma de los pesos cae a 0,09.</li>
+<li><strong>AdamW:</strong> obtiene 0,375, con una norma de 7,8, algo menor que la de la red sin regularización (8,7).</li>
+</ul>
+<p>En <code>Adam</code>, <code>weight_decay</code> suma <span class="math inline">\(\lambda\theta\)</span> al gradiente <strong>antes</strong> de la normalización adaptativa. Con <span class="math inline">\(\lambda = 1\)</span>, ese término domina al gradiente de la pérdida y Adam empuja todos los pesos hacia cero: la red acaba prediciendo casi lo mismo para todas las máquinas.</p>
+<p>En <code>AdamW</code> la penalización se aplica <strong>aparte</strong> de la normalización: en cada paso, cada peso se multiplica por <span class="math inline">\(1 - \eta\lambda = 0{,}999\)</span>. Es un encogimiento suave y proporcional.</p>
+<p>El nombre del argumento es el mismo, pero los valores <strong>no son intercambiables</strong> entre SGD, Adam y AdamW: un valor razonable en uno puede ser desastroso en otro.</p>
+</div>
+</div>
+</div>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-5-contents" aria-controls="callout-5" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Tip</span>Solución del ejercicio 3
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-5" class="callout-5-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<div id="e5cb5aa4" class="cell" data-execution_count="27">
+<details class="code-fold">
+<summary>Código</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb37"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb37-1"><a href="#cb37-1" aria-hidden="true" tabindex="-1"></a>filas <span class="op">=</span> {<span class="st">"sin parada (300 épocas)"</span>: curvas_reg[(<span class="st">"sin regularización"</span>, <span class="dv">0</span>)]}</span>
+<span id="cb37-2"><a href="#cb37-2" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> paciencia <span class="kw">in</span> (<span class="dv">5</span>, <span class="dv">50</span>):</span>
+<span id="cb37-3"><a href="#cb37-3" aria-hidden="true" tabindex="-1"></a>    _, filas[<span class="ss">f"paciencia </span><span class="sc">{</span>paciencia<span class="sc">}</span><span class="ss">"</span>] <span class="op">=</span> correr(</span>
+<span id="cb37-4"><a href="#cb37-4" aria-hidden="true" tabindex="-1"></a>        reducido, <span class="kw">lambda</span> p: torch.optim.AdamW(p, lr<span class="op">=</span><span class="fl">1e-3</span>, weight_decay<span class="op">=</span><span class="fl">0.0</span>),</span>
+<span id="cb37-5"><a href="#cb37-5" aria-hidden="true" tabindex="-1"></a>        EPOCAS_REG, LOTE_REG, semilla<span class="op">=</span><span class="dv">0</span>, paciencia<span class="op">=</span>paciencia, ocultas<span class="op">=</span>OCULTAS_REG)</span>
+<span id="cb37-6"><a href="#cb37-6" aria-hidden="true" tabindex="-1"></a>pd.DataFrame({nombre: {<span class="st">"épocas ejecutadas"</span>: r.epocas_ejecutadas, <span class="st">"mejor época"</span>: r.mejor_epoca,</span>
+<span id="cb37-7"><a href="#cb37-7" aria-hidden="true" tabindex="-1"></a>                       <span class="st">"validación (mejor época)"</span>: r.mejor_perdida}</span>
+<span id="cb37-8"><a href="#cb37-8" aria-hidden="true" tabindex="-1"></a>              <span class="cf">for</span> nombre, r <span class="kw">in</span> filas.items()}).T.<span class="bu">round</span>(<span class="dv">4</span>)</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output cell-output-display" data-execution_count="27">
+<div>
+
+
+<table class="dataframe caption-top table table-sm table-striped small" data-border="1">
+<thead>
+<tr class="header">
+<th data-quarto-table-cell-role="th"></th>
+<th data-quarto-table-cell-role="th">épocas ejecutadas</th>
+<th data-quarto-table-cell-role="th">mejor época</th>
+<th data-quarto-table-cell-role="th">validación (mejor época)</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">sin parada (300 épocas)</th>
+<td>300.0</td>
+<td>41.0</td>
+<td>0.3773</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">paciencia 5</th>
+<td>46.0</td>
+<td>41.0</td>
+<td>0.3773</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">paciencia 50</th>
+<td>91.0</td>
+<td>41.0</td>
+<td>0.3773</td>
+</tr>
+</tbody>
+</table>
+
+</div>
+</div>
+</div>
+<p>Las tres versiones eligen la misma época, la 41, con la misma pérdida de validación (0,3773). La diferencia está en el coste: con paciencia 5 el entrenamiento se detiene en la época 46, con paciencia 50 en la 91, y sin parada recorre las 300.</p>
+<p>Aquí una paciencia pequeña no hace daño porque, sin regularización, la curva de validación es suave alrededor de su mínimo y después sube sin parar. El riesgo aparece con <strong>curvas ruidosas o planas</strong>:</p>
+<ul>
+<li>con <em>dropout</em> (bloque 5), las mejores épocas estaban entre la 128 y la 270, en un tramo casi plano con pequeñas subidas y bajadas;</li>
+<li>con una tasa alta (bloque 3), la validación tenía picos.</li>
+</ul>
+<p>En esos casos, una paciencia de 5 detendría el entrenamiento en el primer repunte, antes del mínimo real. La paciencia es otro hiperparámetro y, como los demás, se elige con validación, nunca con la prueba.</p>
+</div>
+</div>
+</div>
+</section>
+<section id="tiempo-de-ejecución" class="level2" data-number="5.9">
+<h2 data-number="5.9" class="anchored" data-anchor-id="tiempo-de-ejecución"><span class="header-section-number">5.9</span> Tiempo de ejecución</h2>
+<p>El cuaderno entrena unas cuarenta redes pequeñas; la comparación con cinco semillas del bloque 5 ocupa la mayor parte del tiempo. En el portátil de cuatro núcleos en el que se preparó, la ejecución completa tardó unos cinco minutos. La celda siguiente imprime el tiempo total de esta ejecución.</p>
+<div id="8571ccea" class="cell" data-execution_count="28">
+<details class="code-fold">
+<summary>Código</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb38"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb38-1"><a href="#cb38-1" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"Tiempo total del cuaderno: </span><span class="sc">{</span>time<span class="sc">.</span>perf_counter() <span class="op">-</span> inicio_cuaderno<span class="sc">:.0f}</span><span class="ss"> s"</span>)</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output cell-output-stdout">
+<pre><code>Tiempo total del cuaderno: 289 s</code></pre>
+</div>
+</div>
+
+
+</section>
+
+</main> <!-- /main -->
+<script>
+/* Navegación del libro (F5.2). Se carga al final de cada página desde
+   _quarto.yml (format.html.include-after-body). Solo complementa el menú
+   lateral nativo de Quarto; no cambia su estructura ni su plegado.
+
+   1. Teclado: Quarto genera las cabeceras de grupo («4 Inferencia») como
+      enlaces sin href, que no reciben el foco. Se convierten en botones
+      accesibles (tabindex, role, aria-controls) que se activan con Intro o
+      Espacio; el plegado lo sigue haciendo Bootstrap (data-bs-toggle). La
+      flecha duplicada queda fuera del orden de tabulación.
+   2. Pie de página «anterior / siguiente»: como el menú usa etiquetas cortas
+      («Práctica»), se les antepone el grupo: «4 Inferencia · Práctica». */
+function mejorarNavegacion() {
+  "use strict";
+  var sidebar = document.getElementById("quarto-sidebar");
+  if (!sidebar) return;
+
+  sidebar.querySelectorAll(".sidebar-item-section > .sidebar-item-container").forEach(function (box) {
+    var label = box.querySelector("a.sidebar-item-text[data-bs-toggle='collapse']");
+    var toggle = box.querySelector("a.sidebar-item-toggle");
+    if (!label) return;
+    var target = (label.getAttribute("data-bs-target") || "").replace("#", "");
+    label.setAttribute("role", "button");
+    label.setAttribute("tabindex", "0");
+    if (target) label.setAttribute("aria-controls", target);
+    label.addEventListener("keydown", function (event) {
+      if (event.key === "Enter" || event.key === " ") {
+        event.preventDefault();
+        label.click();
+      }
+    });
+    if (toggle) {
+      toggle.setAttribute("tabindex", "-1");
+      toggle.setAttribute("aria-hidden", "true");
+      toggle.removeAttribute("role");
+    }
+  });
+
+  document.querySelectorAll(".nav-page a.pagination-link").forEach(function (link) {
+    var match = Array.prototype.find.call(sidebar.querySelectorAll("a.sidebar-link[href]"), function (a) {
+      return a.href === link.href;
+    });
+    var section = match && match.closest(".sidebar-item-section");
+    var group = section && section.querySelector(":scope > .sidebar-item-container .menu-text");
+    var title = link.querySelector(".chapter-title");
+    if (!group || !title) return;
+    var nombre = group.cloneNode(true);
+    nombre.querySelectorAll(".eb-menu-count").forEach(function (n) { n.remove(); }); // contador de F5.3
+    var full = nombre.textContent.trim() + " · " + title.textContent.trim();
+    title.textContent = full;
+    link.setAttribute("aria-label", full);
+  });
+}
+
+// El pie «anterior / siguiente» se escribe después de este script: esperar al DOM completo.
+if (document.readyState === "loading") {
+  document.addEventListener("DOMContentLoaded", mejorarNavegacion);
+} else {
+  mejorarNavegacion();
+}
+
+/* F5.3: cuestionarios y progreso. Un único archivo compartido
+   (assets/curso.js, copiado como recurso en _quarto.yml) que se carga desde
+   la raíz del libro con la ruta relativa que Quarto publica en
+   <meta name="quarto:offset">. */
+(function () {
+  var meta = document.querySelector('meta[name="quarto:offset"]');
+  var script = document.createElement("script");
+  script.src = (meta ? meta.getAttribute("content") : "./") + "assets/curso.js";
+  document.body.appendChild(script);
+})();
+</script>
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "Copiado");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "Copiado");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp('/' + window.location.host + '/');
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+     var links = window.document.querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+        }
+      }
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          let top = null;
+          let height = null;
+          let parent = null;
+          if (lineIds.length > 0) {
+              //compute the position of the single el (top and bottom and make a div)
+              const el = window.document.getElementById(lineIds[0]);
+              top = el.offsetTop;
+              height = el.offsetHeight;
+              parent = el.parentElement.parentElement;
+            if (lineIds.length > 1) {
+              const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+              const bottom = lastEl.offsetTop + lastEl.offsetHeight;
+              height = bottom - top;
+            }
+            if (top !== null && height !== null && parent !== null) {
+              // cook up a div (if necessary) and position it 
+              let div = window.document.getElementById("code-annotation-line-highlight");
+              if (div === null) {
+                div = window.document.createElement("div");
+                div.setAttribute("id", "code-annotation-line-highlight");
+                div.style.position = 'absolute';
+                parent.appendChild(div);
+              }
+              div.style.top = top - 2 + "px";
+              div.style.height = height + 4 + "px";
+              div.style.left = 0;
+              let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+              if (gutterDiv === null) {
+                gutterDiv = window.document.createElement("div");
+                gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+                gutterDiv.style.position = 'absolute';
+                const codeCell = window.document.getElementById(targetCell);
+                const gutter = codeCell.querySelector('.code-annotation-gutter');
+                gutter.appendChild(gutterDiv);
+              }
+              gutterDiv.style.top = top - 2 + "px";
+              gutterDiv.style.height = height + 4 + "px";
+            }
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+<nav class="page-navigation">
+  <div class="nav-page nav-page-previous">
+      <a href="../../notebooks/02_entrenamiento_redes/teoria.html" class="pagination-link" aria-label="Teoría">
+        <i class="bi bi-arrow-left-short"></i> <span class="nav-page-text"><span class="chapter-number">4</span>&nbsp; <span class="chapter-title">Teoría</span></span>
+      </a>          
+  </div>
+  <div class="nav-page nav-page-next">
+      <a href="../../notebooks/03_redes_convolucionales/teoria.html" class="pagination-link" aria-label="Teoría">
+        <span class="nav-page-text"><span class="chapter-number">6</span>&nbsp; <span class="chapter-title">Teoría</span></span> <i class="bi bi-arrow-right-short"></i>
+      </a>
+  </div>
+</nav>
+</div> <!-- /content -->
+
+
+
+
+<footer class="footer"><div class="nav-footer"><div class="nav-footer-center"><div class="toc-actions d-sm-block d-md-none"><ul><li><a href="https://github.com/JulioUQ/curso-deep-learning/issues/new" class="toc-action"><i class="bi bi-github"></i>Informar sobre problema</a></li></ul></div></div></div></footer></body></html>

@@ -1,0 +1,1313 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="es" xml:lang="es"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.10.18">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+
+<title>4&nbsp; Entrenamiento y regularización – Deep Learning con Python</title>
+<style>
+/* Default styles provided by pandoc.
+** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+*/
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: 1.5em;}
+div.column{flex: auto;}
+@media screen {
+div.columns{gap: min(4vw, 1.5em);}
+div.column{overflow-x: auto;}
+}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+</style>
+
+
+<script src="../../site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="../../site_libs/quarto-nav/headroom.min.js"></script>
+<script src="../../site_libs/clipboard/clipboard.min.js"></script>
+<script src="../../site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="../../site_libs/quarto-search/fuse.min.js"></script>
+<script src="../../site_libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="../../">
+<link href="../../notebooks/02_entrenamiento_redes/practica.html" rel="next">
+<link href="../../notebooks/01_fundamentos_redes/practica.html" rel="prev">
+<script src="../../site_libs/quarto-html/quarto.js" type="module"></script>
+<script src="../../site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="../../site_libs/quarto-html/popper.min.js"></script>
+<script src="../../site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="../../site_libs/quarto-html/anchor.min.js"></script>
+<link href="../../site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="../../site_libs/quarto-html/quarto-syntax-highlighting-64a204ab8560d761af7679ceaba22944.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<script src="../../site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="../../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="../../site_libs/bootstrap/bootstrap-816dd27da671f9fba5c49f66be31298f.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<script id="quarto-search-options" type="application/json">{
+  "location": "sidebar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "start",
+  "type": "textbox",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "show-item-context": false,
+  "language": {
+    "search-no-results-text": "No se han encontrado resultados",
+    "search-matching-documents-text": "documentos encontrados",
+    "search-copy-link-title": "Copiar el enlace en la búsqueda",
+    "search-hide-matches-text": "Ocultar resultados adicionales",
+    "search-more-match-text": "resultado adicional en este documento",
+    "search-more-matches-text": "resultados adicionales en este documento",
+    "search-clear-button-title": "Borrar",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "Cancelar",
+    "search-submit-button-title": "Enviar",
+    "search-label": "Buscar"
+  }
+}</script>
+<script src="../../site_libs/quarto-diagram/mermaid.min.js"></script>
+<script src="../../site_libs/quarto-diagram/mermaid-init.js"></script>
+<link href="../../site_libs/quarto-diagram/mermaid.css" rel="stylesheet">
+
+  <script src="https://cdnjs.cloudflare.com/polyfill/v3/polyfill.min.js?features=es6"></script>
+  <script defer="" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-chtml.js" type="text/javascript"></script>
+
+<script type="text/javascript">
+const typesetMath = (el) => {
+  if (window.MathJax) {
+    // MathJax Typeset
+    window.MathJax.typeset([el]);
+  } else if (window.katex) {
+    // KaTeX Render
+    var mathElements = el.getElementsByClassName("math");
+    var macros = [];
+    for (var i = 0; i < mathElements.length; i++) {
+      var texText = mathElements[i].firstChild;
+      if (mathElements[i].tagName == "SPAN" && texText && texText.data) {
+        window.katex.render(texText.data, mathElements[i], {
+          displayMode: mathElements[i].classList.contains('display'),
+          throwOnError: false,
+          macros: macros,
+          fleqn: false
+        });
+      }
+    }
+  }
+}
+window.Quarto = {
+  typesetMath
+};
+</script>
+
+<link rel="stylesheet" href="../../styles.css">
+</head>
+
+<body class="nav-sidebar floating quarto-light">
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top">
+  <nav class="quarto-secondary-nav">
+    <div class="container-fluid d-flex">
+      <button type="button" class="quarto-btn-toggle btn" data-bs-toggle="collapse" role="button" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Alternar barra lateral" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+        <i class="bi bi-layout-text-sidebar-reverse"></i>
+      </button>
+        <nav class="quarto-page-breadcrumbs" aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="../../notebooks/02_entrenamiento_redes/teoria.html">2&nbsp;Entrenamiento y regularización</a></li><li class="breadcrumb-item"><a href="../../notebooks/02_entrenamiento_redes/teoria.html"><span class="chapter-number">4</span>&nbsp; <span class="chapter-title">Teoría</span></a></li></ol></nav>
+        <a class="flex-grow-1" role="navigation" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Alternar barra lateral" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">      
+        </a>
+      <button type="button" class="btn quarto-search-button" aria-label="Buscar" onclick="window.quartoOpenSearch();">
+        <i class="bi bi-search"></i>
+      </button>
+    </div>
+  </nav>
+</header>
+<!-- content -->
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article">
+<!-- sidebar -->
+  <nav id="quarto-sidebar" class="sidebar collapse collapse-horizontal quarto-sidebar-collapse-item sidebar-navigation floating overflow-auto">
+    <div class="pt-lg-2 mt-2 text-left sidebar-header sidebar-header-stacked">
+      <a href="../../index.html" class="sidebar-logo-link">
+      <img src="../../assets/logo.svg" alt="Logotipo del curso: una red neuronal de tres capas con un camino resaltado de la entrada a la salida" class="sidebar-logo light-content py-0 d-lg-inline d-none">
+      <img src="../../assets/logo.svg" alt="Logotipo del curso: una red neuronal de tres capas con un camino resaltado de la entrada a la salida" class="sidebar-logo dark-content py-0 d-lg-inline d-none">
+      </a>
+    <div class="sidebar-title mb-0 py-0">
+      <a href="../../">Deep Learning con Python</a> 
+        <div class="sidebar-tools-main">
+    <a href="https://github.com/JulioUQ/curso-deep-learning" title="Ejecutar el código" class="quarto-navigation-tool px-1" aria-label="Ejecutar el código"><i class="bi bi-github"></i></a>
+</div>
+    </div>
+      </div>
+        <div class="mt-2 flex-shrink-0 align-items-center">
+        <div class="sidebar-search">
+        <div id="quarto-search" class="" title="Buscar"></div>
+        </div>
+        </div>
+    <div class="sidebar-menu-container"> 
+    <ul class="list-unstyled mt-1">
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../index.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">1</span>&nbsp; <span class="chapter-title">Inicio</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-1" role="navigation" aria-expanded="false">
+ <span class="menu-text">1&nbsp;Fundamentos de las redes neuronales</span></a>
+          <a class="sidebar-item-toggle text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-1" role="navigation" aria-expanded="false" aria-label="Alternar sección">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-1" class="collapse list-unstyled sidebar-section depth1 ">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../notebooks/01_fundamentos_redes/teoria.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">2</span>&nbsp; <span class="chapter-title">Teoría</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../notebooks/01_fundamentos_redes/practica.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">3</span>&nbsp; <span class="chapter-title">Práctica</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-2" role="navigation" aria-expanded="true">
+ <span class="menu-text">2&nbsp;Entrenamiento y regularización</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-2" role="navigation" aria-expanded="true" aria-label="Alternar sección">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-2" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../notebooks/02_entrenamiento_redes/teoria.html" class="sidebar-item-text sidebar-link active">
+ <span class="menu-text"><span class="chapter-number">4</span>&nbsp; <span class="chapter-title">Teoría</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../notebooks/02_entrenamiento_redes/practica.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">5</span>&nbsp; <span class="chapter-title">Práctica</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-3" role="navigation" aria-expanded="false">
+ <span class="menu-text">3&nbsp;Redes convolucionales</span></a>
+          <a class="sidebar-item-toggle text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-3" role="navigation" aria-expanded="false" aria-label="Alternar sección">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-3" class="collapse list-unstyled sidebar-section depth1 ">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../notebooks/03_redes_convolucionales/teoria.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">6</span>&nbsp; <span class="chapter-title">Teoría</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../notebooks/03_redes_convolucionales/practica.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">7</span>&nbsp; <span class="chapter-title">Práctica</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-4" role="navigation" aria-expanded="false">
+ <span class="menu-text">4&nbsp;Secuencias y redes recurrentes</span></a>
+          <a class="sidebar-item-toggle text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-4" role="navigation" aria-expanded="false" aria-label="Alternar sección">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-4" class="collapse list-unstyled sidebar-section depth1 ">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../notebooks/04_redes_recurrentes/teoria.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">8</span>&nbsp; <span class="chapter-title">Teoría</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../notebooks/04_redes_recurrentes/practica.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">9</span>&nbsp; <span class="chapter-title">Práctica</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-5" role="navigation" aria-expanded="false">
+ <span class="menu-text">5&nbsp;Atención y transformadores</span></a>
+          <a class="sidebar-item-toggle text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-5" role="navigation" aria-expanded="false" aria-label="Alternar sección">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-5" class="collapse list-unstyled sidebar-section depth1 ">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../notebooks/05_transformadores/teoria.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">10</span>&nbsp; <span class="chapter-title">Teoría</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../notebooks/05_transformadores/practica.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">11</span>&nbsp; <span class="chapter-title">Práctica</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-6" role="navigation" aria-expanded="false">
+ <span class="menu-text">6&nbsp;Modelos generativos</span></a>
+          <a class="sidebar-item-toggle text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-6" role="navigation" aria-expanded="false" aria-label="Alternar sección">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-6" class="collapse list-unstyled sidebar-section depth1 ">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../notebooks/06_modelos_generativos/teoria.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">12</span>&nbsp; <span class="chapter-title">Teoría</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../notebooks/06_modelos_generativos/practica.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">13</span>&nbsp; <span class="chapter-title">Práctica</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-7" role="navigation" aria-expanded="false">
+ <span class="menu-text">Proyecto integrador</span></a>
+          <a class="sidebar-item-toggle text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-7" role="navigation" aria-expanded="false" aria-label="Alternar sección">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-7" class="collapse list-unstyled sidebar-section depth1 ">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../notebooks/07_proyecto_integrador/practica.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">14</span>&nbsp; <span class="chapter-title">Mantenimiento correctivo en 24 horas</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-8" role="navigation" aria-expanded="false">
+ <span class="menu-text">Apéndices</span></a>
+          <a class="sidebar-item-toggle text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-8" role="navigation" aria-expanded="false" aria-label="Alternar sección">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-8" class="collapse list-unstyled sidebar-section depth1 ">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../apendices/que_arquitectura_usar.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">A</span>&nbsp; <span class="chapter-title">¿Qué arquitectura usar?</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../apendices/lectura_critica.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">B</span>&nbsp; <span class="chapter-title">Lectura crítica</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../apendices/datos_planta.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">C</span>&nbsp; <span class="chapter-title">Datos de la planta</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../apendices/ampliaciones.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">D</span>&nbsp; <span class="chapter-title">Ampliaciones</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../apendices/notacion.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">E</span>&nbsp; <span class="chapter-title">Notación</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../apendices/glosario.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">F</span>&nbsp; <span class="chapter-title">Glosario</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+    </ul>
+    </div>
+</nav>
+<div id="quarto-sidebar-glass" class="quarto-sidebar-collapse-item" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item"></div>
+<!-- margin-sidebar -->
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <nav id="TOC" role="doc-toc" class="toc-active">
+    <h2 id="toc-title">Tabla de contenidos</h2>
+   
+  <ul>
+  <li><a href="#introducción" id="toc-introducción" class="nav-link active" data-scroll-target="#introducción"><span class="header-section-number">4.1</span> Introducción</a></li>
+  <li><a href="#leer-las-curvas-de-entrenamiento-y-validación" id="toc-leer-las-curvas-de-entrenamiento-y-validación" class="nav-link" data-scroll-target="#leer-las-curvas-de-entrenamiento-y-validación"><span class="header-section-number">4.2</span> Leer las curvas de entrenamiento y validación</a></li>
+  <li><a href="#la-tasa-de-aprendizaje" id="toc-la-tasa-de-aprendizaje" class="nav-link" data-scroll-target="#la-tasa-de-aprendizaje"><span class="header-section-number">4.3</span> La tasa de aprendizaje</a></li>
+  <li><a href="#el-tamaño-de-lote" id="toc-el-tamaño-de-lote" class="nav-link" data-scroll-target="#el-tamaño-de-lote"><span class="header-section-number">4.4</span> El tamaño de lote</a></li>
+  <li><a href="#la-inicialización" id="toc-la-inicialización" class="nav-link" data-scroll-target="#la-inicialización"><span class="header-section-number">4.5</span> La inicialización</a></li>
+  <li><a href="#optimizadores-sgd-con-momento-y-adam" id="toc-optimizadores-sgd-con-momento-y-adam" class="nav-link" data-scroll-target="#optimizadores-sgd-con-momento-y-adam"><span class="header-section-number">4.6</span> Optimizadores: SGD con momento y Adam</a>
+  <ul class="collapse">
+  <li><a href="#sgd-con-momento" id="toc-sgd-con-momento" class="nav-link" data-scroll-target="#sgd-con-momento"><span class="header-section-number">4.6.1</span> SGD con momento</a></li>
+  <li><a href="#adam" id="toc-adam" class="nav-link" data-scroll-target="#adam"><span class="header-section-number">4.6.2</span> Adam</a></li>
+  </ul></li>
+  <li><a href="#regularización" id="toc-regularización" class="nav-link" data-scroll-target="#regularización"><span class="header-section-number">4.7</span> Regularización</a>
+  <ul class="collapse">
+  <li><a href="#dropout" id="toc-dropout" class="nav-link" data-scroll-target="#dropout"><span class="header-section-number">4.7.1</span> <em>Dropout</em></a></li>
+  <li><a href="#penalización-de-los-pesos" id="toc-penalización-de-los-pesos" class="nav-link" data-scroll-target="#penalización-de-los-pesos"><span class="header-section-number">4.7.2</span> Penalización de los pesos</a></li>
+  <li><a href="#parada-temprana" id="toc-parada-temprana" class="nav-link" data-scroll-target="#parada-temprana"><span class="header-section-number">4.7.3</span> Parada temprana</a></li>
+  </ul></li>
+  <li><a href="#batchnorm" id="toc-batchnorm" class="nav-link" data-scroll-target="#batchnorm"><span class="header-section-number">4.8</span> BatchNorm</a></li>
+  <li><a href="#entrenamiento-y-evaluación-dos-modos" id="toc-entrenamiento-y-evaluación-dos-modos" class="nav-link" data-scroll-target="#entrenamiento-y-evaluación-dos-modos"><span class="header-section-number">4.9</span> Entrenamiento y evaluación: dos modos</a></li>
+  <li><a href="#cómo-comparar-configuraciones" id="toc-cómo-comparar-configuraciones" class="nav-link" data-scroll-target="#cómo-comparar-configuraciones"><span class="header-section-number">4.10</span> Cómo comparar configuraciones</a></li>
+  <li><a href="#autoevaluación" id="toc-autoevaluación" class="nav-link" data-scroll-target="#autoevaluación"><span class="header-section-number">4.11</span> Autoevaluación</a></li>
+  <li><a href="#cierre" id="toc-cierre" class="nav-link" data-scroll-target="#cierre"><span class="header-section-number">4.12</span> Cierre</a></li>
+  </ul>
+<div class="toc-actions"><ul><li><a href="https://github.com/JulioUQ/curso-deep-learning/issues/new" class="toc-action"><i class="bi bi-github"></i>Informar sobre problema</a></li></ul></div></nav>
+    </div>
+<!-- main -->
+<main class="content" id="quarto-document-content">
+
+<header id="title-block-header" class="quarto-title-block default"><nav class="quarto-page-breadcrumbs quarto-title-breadcrumbs d-none d-lg-block" aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="../../notebooks/02_entrenamiento_redes/teoria.html">2&nbsp;Entrenamiento y regularización</a></li><li class="breadcrumb-item"><a href="../../notebooks/02_entrenamiento_redes/teoria.html"><span class="chapter-number">4</span>&nbsp; <span class="chapter-title">Teoría</span></a></li></ol></nav>
+<div class="quarto-title">
+<h1 class="title"><span class="chapter-number">4</span>&nbsp; <span class="chapter-title">Entrenamiento y regularización</span></h1>
+</div>
+
+
+
+<div class="quarto-title-meta">
+
+    
+  
+    
+  </div>
+  
+
+
+</header>
+
+
+<div class="callout callout-style-simple callout-note callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Nota</span>Objetivos del módulo
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<ul>
+<li>Leer las curvas de entrenamiento y validación y distinguir un problema de optimización del sobreajuste.</li>
+<li>Explicar cómo influyen la tasa de aprendizaje, el tamaño de lote y la inicialización en el entrenamiento de una red.</li>
+<li>Describir SGD con momento y Adam, y comparar optimizadores de forma justa.</li>
+<li>Explicar el <em>dropout</em>, la penalización de los pesos y la parada temprana, y cómo cambia la penalización según el optimizador.</li>
+<li>Distinguir el papel de BatchNorm del de las técnicas de regularización, y explicar cómo cambian BatchNorm y <em>dropout</em> entre entrenamiento y evaluación.</li>
+<li>Diseñar comparaciones de configuraciones con la validación, varias semillas y una única evaluación final en la prueba.</li>
+</ul>
+</div>
+</div>
+<section id="introducción" class="level2" data-number="4.1">
+<h2 data-number="4.1" class="anchored" data-anchor-id="introducción"><span class="header-section-number">4.1</span> Introducción</h2>
+<p>En el <a href="../../notebooks/01_fundamentos_redes/teoria.html">Módulo 1</a> entrenamos una primera red con un ciclo completo: hacia delante, pérdida, hacia atrás y actualización, con la validación al final de cada época para elegir los pesos. Las curvas de aquella práctica mostraban algo que ya conocías de la <a href="https://juliouq.github.io/curso-aprendizaje-automatico/">Parte 2</a>: a partir de cierta época, la pérdida de entrenamiento seguía bajando mientras la de validación subía. Era <strong>sobreajuste</strong>, y lo esquivamos quedándonos con los pesos de la mejor época de validación.</p>
+<p>Pero aquella red funcionó con los primeros hiperparámetros razonables que probamos. No siempre es así. Una tasa de aprendizaje demasiado alta hace que la pérdida dé saltos; una demasiado baja, que no avance. Una mala inicialización puede dejar la red bloqueada desde el principio. Y con pocos datos, una red con miles de parámetros memoriza el entrenamiento en pocas épocas.</p>
+<p>Este módulo trata de las dos tareas que ocupan buena parte del trabajo con redes:</p>
+<ul>
+<li><strong>Optimizar bien:</strong> que la pérdida de entrenamiento baje de forma estable. Aquí intervienen la tasa de aprendizaje, el tamaño de lote, la inicialización, el optimizador y BatchNorm.</li>
+<li><strong>Generalizar bien:</strong> que lo aprendido sirva para datos nuevos. Aquí intervienen la regularización (<em>dropout</em> y penalización de los pesos), la parada temprana y, sobre todo, la cantidad de datos.</li>
+</ul>
+<p>Para distinguir un problema del otro, la herramienta principal son las curvas de pérdida. El mapa resume cómo leerlas.</p>
+<div class="cell" data-layout-align="default">
+<div class="cell-output-display">
+<div>
+<p></p><figure class="figure"><p></p>
+<div>
+<pre class="mermaid mermaid-js">flowchart TD
+    A[Saltos o estancamiento&lt;br/&gt;desde el principio] --&gt; A2[Optimización:&lt;br/&gt;tasa, lote,&lt;br/&gt;inicialización]
+    A2 ~~~ B[El entrenamiento baja&lt;br/&gt;y la validación sube]
+    B --&gt; B2[Sobreajuste:&lt;br/&gt;elegir la época,&lt;br/&gt;regularizar, más datos]
+    B2 ~~~ D[Las dos bajan&lt;br/&gt;y siguen bajando]
+    D --&gt; D2[Falta entrenamiento:&lt;br/&gt;más épocas&lt;br/&gt;o una tasa mayor]
+</pre>
+</div>
+<p></p></figure><p></p>
+</div>
+</div>
+</div>
+</section>
+<section id="leer-las-curvas-de-entrenamiento-y-validación" class="level2" data-number="4.2">
+<h2 data-number="4.2" class="anchored" data-anchor-id="leer-las-curvas-de-entrenamiento-y-validación"><span class="header-section-number">4.2</span> Leer las curvas de entrenamiento y validación</h2>
+<p><strong>Intuición.</strong> La pérdida de entrenamiento dice si el optimizador está haciendo su trabajo: encontrar pesos que se ajusten a los datos que ve. La de validación dice si esos pesos sirven para datos que no ve. Cada problema deja una huella distinta en las dos curvas.</p>
+<p><strong>Definición.</strong> Se distinguen dos familias de problemas:</p>
+<ul>
+<li>Un <strong>problema de optimización</strong> impide que la pérdida de entrenamiento baje como debería: avanza muy despacio, se estanca alta u oscila. Afecta a las dos curvas y suele verse <strong>desde las primeras épocas</strong>.</li>
+<li>El <strong>sobreajuste</strong> aparece cuando la optimización funciona demasiado bien sobre el entrenamiento: su pérdida sigue bajando mientras la de validación, tras alcanzar un mínimo, <strong>sube</strong>. La distancia entre las dos curvas crece con las épocas.</li>
+</ul>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 33%">
+<col style="width: 33%">
+<col style="width: 33%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Lo que se ve en las curvas</th>
+<th>Diagnóstico probable</th>
+<th>Qué probar</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Las dos bajan juntas y siguen bajando en la última época</td>
+<td>Falta entrenamiento</td>
+<td>Más épocas o una tasa mayor</td>
+</tr>
+<tr class="even">
+<td>Las dos se estancan altas, cerca de la referencia</td>
+<td>La red no aprende: tasa muy baja, mala inicialización o modelo insuficiente</td>
+<td>Revisar tasa e inicialización</td>
+</tr>
+<tr class="odd">
+<td>Saltos grandes en las dos desde el principio, o pérdidas que crecen</td>
+<td>Tasa demasiado alta: optimización inestable</td>
+<td>Bajar la tasa o aumentar el lote</td>
+</tr>
+<tr class="even">
+<td>El entrenamiento sigue bajando y la validación sube tras un mínimo</td>
+<td>Sobreajuste</td>
+<td>Elegir la época, regularizar, conseguir más datos</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Ejemplo.</strong> Una red se entrena 60 épocas con una tasa alta. Desde la primera época, la pérdida de entrenamiento baja a saltos y la de validación tiene picos de 0,7 entre valores de 0,4. Al final, la validación (0,45) está por encima del entrenamiento (0,28). Aunque haya distancia entre las curvas, el diagnóstico no es sobreajuste: la inestabilidad aparece desde el principio y en las dos curvas. Primero hay que bajar la tasa; solo entonces tiene sentido preguntarse si la red sobreajusta.</p>
+<p><strong>Interpretación.</strong> Una curva de validación ruidosa no basta para diagnosticar. Hay que mirar <strong>cuándo</strong> empieza el problema y si afecta también al entrenamiento. Y conviene comparar siempre con la pérdida de la referencia de prevalencia: una curva plana a esa altura significa que la red no ha aprendido nada.</p>
+</section>
+<section id="la-tasa-de-aprendizaje" class="level2" data-number="4.3">
+<h2 data-number="4.3" class="anchored" data-anchor-id="la-tasa-de-aprendizaje"><span class="header-section-number">4.3</span> La tasa de aprendizaje</h2>
+<p><strong>Intuición.</strong> La tasa de aprendizaje <span class="math inline">\(\eta\)</span> es el tamaño del paso en la dirección contraria al gradiente. Con pasos muy cortos se avanza despacio; con pasos demasiado largos se salta por encima del mínimo.</p>
+<p><strong>Definición.</strong> En el descenso de gradiente, <span class="math inline">\(\theta \leftarrow \theta - \eta\,\nabla_\theta L\)</span>. Si cerca del mínimo la pérdida se parece a una parábola con curvatura <span class="math inline">\(c\)</span> (su segunda derivada), cada paso multiplica la distancia al mínimo por <span class="math inline">\(1 - \eta c\)</span>:</p>
+<ul>
+<li>con <span class="math inline">\(0 &lt; \eta c &lt; 1\)</span>, la distancia se reduce sin cambiar de lado;</li>
+<li>con <span class="math inline">\(1 &lt; \eta c &lt; 2\)</span>, el peso salta de un lado a otro del mínimo, pero se acerca;</li>
+<li>con <span class="math inline">\(\eta c &gt; 2\)</span>, cada salto aleja más que el anterior: el entrenamiento <strong>diverge</strong>.</li>
+</ul>
+<p><strong>Ejemplo.</strong> Para <span class="math inline">\(L(w) = (w - 2)^2\)</span>, la curvatura es <span class="math inline">\(c = 2\)</span>. Con <span class="math inline">\(\eta = 0{,}1\)</span> el factor es <span class="math inline">\(0{,}8\)</span>: la distancia al mínimo se reduce un 20 % por paso. Con <span class="math inline">\(\eta = 0{,}9\)</span> el factor es <span class="math inline">\(-0{,}8\)</span>: oscila, pero converge. Con <span class="math inline">\(\eta = 1{,}1\)</span> el factor es <span class="math inline">\(-1{,}2\)</span>: diverge. Es lo que viste en el segundo ejercicio del Módulo 1.</p>
+<p><strong>Interpretación.</strong> En una red, la curvatura cambia de una zona a otra y no se puede calcular de antemano, así que la tasa se elige <strong>probando</strong>, con la validación. Lo habitual es probar valores separados por un factor de 3 o de 10 (por ejemplo, 0,01, 0,03, 0,1 y 0,3) y mirar las curvas. Una tasa demasiado baja se reconoce porque las curvas siguen bajando al final; una demasiado alta, por los saltos.</p>
+</section>
+<section id="el-tamaño-de-lote" class="level2" data-number="4.4">
+<h2 data-number="4.4" class="anchored" data-anchor-id="el-tamaño-de-lote"><span class="header-section-number">4.4</span> El tamaño de lote</h2>
+<p><strong>Intuición.</strong> Cada paso usa el gradiente de un lote, que es una estimación ruidosa del gradiente de todo el entrenamiento. Cuanto mayor es el lote, menos ruidosa es la estimación, pero menos pasos se dan en cada época.</p>
+<p><strong>Definición.</strong> Con <span class="math inline">\(n\)</span> ejemplos y lotes de tamaño <span class="math inline">\(B\)</span> hay <span class="math inline">\(\lceil n/B \rceil\)</span> pasos por época. El último lote tiene los ejemplos que sobran y puede ser más pequeño. Por eso la pérdida media de una época se calcula ponderando cada lote por su número de ejemplos.</p>
+<p><strong>Ejemplo.</strong> Con 1800 máquinas, lotes de 64 dan 29 pasos por época (28 de 64 y uno de 8) y lotes de 512 dan 4 pasos. Con la misma tasa, en una época los lotes de 64 dan siete veces más pasos.</p>
+<p><strong>Interpretación.</strong> Tasa y tamaño de lote <strong>no se eligen por separado</strong>. Con lotes grandes, el gradiente es más fiable y se puede usar una tasa mayor. Con lotes pequeños, el ruido del gradiente hace que la pérdida baje con oscilaciones. Ese ruido no es solo un inconveniente: también ayuda a no quedarse en zonas planas de la pérdida. En CPU y con redes pequeñas, lotes de 32 a 256 suelen ser un buen punto de partida.</p>
+</section>
+<section id="la-inicialización" class="level2" data-number="4.5">
+<h2 data-number="4.5" class="anchored" data-anchor-id="la-inicialización"><span class="header-section-number">4.5</span> La inicialización</h2>
+<p><strong>Intuición.</strong> El descenso de gradiente necesita un punto de partida. Si todas las neuronas de una capa empiezan iguales, reciben el mismo gradiente y siguen siendo iguales: la capa se comporta como una sola neurona. Si los pesos son demasiado grandes, las activaciones se disparan de capa en capa.</p>
+<p><strong>Definición.</strong> Los pesos se inicializan <strong>al azar</strong>, para romper la simetría entre neuronas, con una escala que depende del número de entradas de la capa (<span class="math inline">\(n_\text{ent}\)</span>). La idea es que la varianza de las activaciones no crezca ni se apague al atravesar las capas. Si las entradas tienen varianza 1 y los pesos varianza <span class="math inline">\(\sigma^2\)</span>, la suma ponderada de una neurona tiene varianza de aproximadamente <span class="math inline">\(n_\text{ent}\,\sigma^2\)</span>. Para mantenerla:</p>
+<ul>
+<li>la <strong>inicialización de He</strong>, pensada para ReLU, usa <span class="math inline">\(\sigma^2 = 2/n_\text{ent}\)</span>;</li>
+<li>la <strong>inicialización de Glorot o Xavier</strong>, pensada para activaciones simétricas como la tangente hiperbólica, usa <span class="math inline">\(\sigma^2 = 2/(n_\text{ent} + n_\text{sal})\)</span>.</li>
+</ul>
+<p>Las capas lineales de PyTorch usan por defecto una distribución uniforme entre <span class="math inline">\(-1/\sqrt{n_\text{ent}}\)</span> y <span class="math inline">\(1/\sqrt{n_\text{ent}}\)</span>, de la misma escala. Los sesgos pueden empezar en cero sin problema.</p>
+<p><strong>Ejemplo.</strong> En una capa con 32 entradas, la desviación típica por defecto es de unas 0,1. Con pesos de desviación típica 3, la varianza de cada suma ponderada sería unas <span class="math inline">\(32 \cdot 9 \approx 290\)</span> veces la de la entrada, y la siguiente capa la multiplicaría otra vez. Con todos los pesos a cero, en cambio, cada neurona ReLU da 0, su gradiente es 0 y la red no aprende: predice siempre lo mismo.</p>
+<p><strong>Interpretación.</strong> Con la inicialización por defecto de PyTorch rara vez hay que preocuparse por esto en redes pequeñas. Pero una curva que no se mueve desde la primera época, o que empieza con pérdidas enormes, apunta a la inicialización antes que a cualquier otra cosa.</p>
+</section>
+<section id="optimizadores-sgd-con-momento-y-adam" class="level2" data-number="4.6">
+<h2 data-number="4.6" class="anchored" data-anchor-id="optimizadores-sgd-con-momento-y-adam"><span class="header-section-number">4.6</span> Optimizadores: SGD con momento y Adam</h2>
+<section id="sgd-con-momento" class="level3" data-number="4.6.1">
+<h3 data-number="4.6.1" class="anchored" data-anchor-id="sgd-con-momento"><span class="header-section-number">4.6.1</span> SGD con momento</h3>
+<p><strong>Intuición.</strong> Una bola que rueda por una ladera no cambia de dirección con cada piedra: acumula velocidad. El <strong>momento</strong> promedia los gradientes recientes, con lo que reduce las oscilaciones y acelera el avance en las direcciones en que los gradientes coinciden.</p>
+<p><strong>Definición.</strong> Con coeficiente de momento <span class="math inline">\(\beta\)</span> (habitualmente 0,9), PyTorch actualiza una <strong>velocidad</strong> <span class="math inline">\(v\)</span> y después los parámetros:</p>
+<p><span class="math display">\[
+v \leftarrow \beta\, v + \nabla_\theta L, \qquad \theta \leftarrow \theta - \eta\, v.
+\]</span></p>
+<p>Si el gradiente se mantiene constante, <span class="math inline">\(v\)</span> tiende a <span class="math inline">\(\nabla_\theta L / (1 - \beta)\)</span>: con <span class="math inline">\(\beta = 0{,}9\)</span>, el paso efectivo es unas <strong>10 veces</strong> el de SGD con la misma tasa.</p>
+<p><strong>Ejemplo.</strong> Con gradiente constante igual a 1, <span class="math inline">\(\eta = 0{,}01\)</span> y <span class="math inline">\(\beta = 0{,}9\)</span>, la velocidad vale 1; 1,9; 2,71; 3,44… y se acerca a 10. El paso pasa de 0,01 a casi 0,1, el mismo que daría SGD sin momento con <span class="math inline">\(\eta = 0{,}1\)</span>.</p>
+</section>
+<section id="adam" class="level3" data-number="4.6.2">
+<h3 data-number="4.6.2" class="anchored" data-anchor-id="adam"><span class="header-section-number">4.6.2</span> Adam</h3>
+<p><strong>Intuición.</strong> Adam (<em>adaptive moment estimation</em>) combina el momento con una <strong>tasa adaptada a cada parámetro</strong>: divide el paso por una medida del tamaño típico de su gradiente. Los parámetros con gradientes grandes dan pasos más prudentes; los que tienen gradientes pequeños, pasos relativamente mayores.</p>
+<p><strong>Definición.</strong> Para cada parámetro, Adam mantiene una media móvil del gradiente, <span class="math inline">\(m\)</span>, y de su cuadrado, <span class="math inline">\(s\)</span>, con coeficientes <span class="math inline">\(\beta_1 = 0{,}9\)</span> y <span class="math inline">\(\beta_2 = 0{,}999\)</span>. Tras corregir el sesgo inicial de esas medias (<span class="math inline">\(\hat m\)</span>, <span class="math inline">\(\hat s\)</span>), actualiza:</p>
+<p><span class="math display">\[
+\theta \leftarrow \theta - \eta\,\frac{\hat m}{\sqrt{\hat s} + \varepsilon}.
+\]</span></p>
+<p>Como el cociente tiene una escala cercana a 1 cuando el gradiente es estable, el tamaño del paso de cada parámetro ronda <span class="math inline">\(\eta\)</span>, sea cual sea la escala de su gradiente. Su tasa por defecto es 0,001.</p>
+<p><strong>Interpretación.</strong> Cada optimizador tiene su propia escala de tasas: 0,1 puede ser buena para SGD, 0,01 para SGD con momento 0,9 y 0,001 para Adam. Por eso <strong>comparar optimizadores con la misma tasa no es justo</strong>. Una comparación razonable busca, para cada uno, su mejor tasa en una rejilla pequeña con la validación, y después compara cada optimizador con su tasa elegida. Aun así, la diferencia entre optimizadores suele ser menor que la que produce una mala tasa, y depende del problema. La ventaja práctica de Adam es que su tasa por defecto funciona razonablemente en muchos casos.</p>
+</section>
+</section>
+<section id="regularización" class="level2" data-number="4.7">
+<h2 data-number="4.7" class="anchored" data-anchor-id="regularización"><span class="header-section-number">4.7</span> Regularización</h2>
+<p><strong>Intuición.</strong> Una red con muchos parámetros y pocos datos puede ajustarse al ruido del entrenamiento. Regularizar es <strong>limitar esa flexibilidad</strong> a propósito, aunque empeore un poco el ajuste al entrenamiento, para que la red generalice mejor. Ya lo hiciste en la Parte 2 al limitar la profundidad de un árbol o al penalizar los coeficientes de una regresión.</p>
+<section id="dropout" class="level3" data-number="4.7.1">
+<h3 data-number="4.7.1" class="anchored" data-anchor-id="dropout"><span class="header-section-number">4.7.1</span> <em>Dropout</em></h3>
+<p><strong>Definición.</strong> Durante el entrenamiento, una capa de <em>dropout</em> con probabilidad <span class="math inline">\(p\)</span> pone a cero cada activación con probabilidad <span class="math inline">\(p\)</span>, de forma independiente y distinta en cada pasada, y multiplica las que quedan por <span class="math inline">\(1/(1-p)\)</span>. Así, el valor esperado de cada activación no cambia. En evaluación, la capa no hace nada: deja pasar todas las activaciones sin reescalarlas.</p>
+<p><strong>Ejemplo.</strong> Con <span class="math inline">\(p = 0{,}5\)</span> y activaciones <span class="math inline">\((2, 1, 4, 3)\)</span>, una pasada de entrenamiento podría apagar la segunda y la tercera y dar <span class="math inline">\((4, 0, 0, 6)\)</span>. Otra pasada apagaría otras. En evaluación, la salida es siempre <span class="math inline">\((2, 1, 4, 3)\)</span>.</p>
+<p><strong>Interpretación.</strong> Como ninguna neurona puede contar con que otra concreta esté presente, la red aprende representaciones más redundantes y robustas. Una consecuencia práctica: la pérdida de entrenamiento, medida con <em>dropout</em> activo, suele quedar <strong>por encima</strong> de la de validación, medida sin él. No es un error.</p>
+</section>
+<section id="penalización-de-los-pesos" class="level3" data-number="4.7.2">
+<h3 data-number="4.7.2" class="anchored" data-anchor-id="penalización-de-los-pesos"><span class="header-section-number">4.7.2</span> Penalización de los pesos</h3>
+<p><strong>Definición.</strong> La <strong>penalización L2</strong> añade a la pérdida un término proporcional al cuadrado de los pesos:</p>
+<p><span class="math display">\[
+L_\text{total}(\theta) = L(\theta) + \frac{\lambda}{2}\,\lVert\theta\rVert^2,
+\]</span></p>
+<p>cuyo gradiente añade <span class="math inline">\(\lambda\theta\)</span> al de la pérdida. Con SGD, el paso queda <span class="math inline">\(\theta \leftarrow (1 - \eta\lambda)\,\theta - \eta\,\nabla_\theta L\)</span>: en cada paso, los pesos se <strong>encogen</strong> en un factor <span class="math inline">\(1 - \eta\lambda\)</span> antes de seguir el gradiente. Por eso esta técnica se llama también <strong><em>weight decay</em></strong> (decaimiento de los pesos), y en SGD las dos formulaciones coinciden.</p>
+<p><strong>Según el optimizador.</strong> En Adam ya no coinciden:</p>
+<ul>
+<li><code>torch.optim.SGD(..., weight_decay=λ)</code> suma <span class="math inline">\(\lambda\theta\)</span> al gradiente. Equivale a la penalización L2.</li>
+<li><code>torch.optim.Adam(..., weight_decay=λ)</code> también suma <span class="math inline">\(\lambda\theta\)</span> al gradiente, pero <strong>antes</strong> de dividir por <span class="math inline">\(\sqrt{\hat s}\)</span>. La penalización queda reescalada de forma distinta en cada parámetro, y su efecto depende de la escala de sus gradientes.</li>
+<li><code>torch.optim.AdamW</code> con <code>weight_decay=λ</code> aplica el decaimiento <strong>aparte</strong>: multiplica los pesos por <span class="math inline">\(1 - \eta\lambda\)</span> en cada paso y hace la actualización de Adam con el gradiente de la pérdida sin penalizar. Es la forma recomendada de usar la penalización con Adam.</li>
+</ul>
+<p><strong>Ejemplo.</strong> Con AdamW, <span class="math inline">\(\eta = 0{,}001\)</span> y <span class="math inline">\(\lambda = 1\)</span>, cada paso multiplica los pesos por 0,999. Si el gradiente no los empujara, tras 1000 pasos quedarían en un <span class="math inline">\(0{,}999^{1000} \approx 37\,\%\)</span> de su valor. Con SGD, <span class="math inline">\(\eta = 0{,}1\)</span> y <span class="math inline">\(\lambda = 0{,}01\)</span> el factor sería el mismo. El mismo número <span class="math inline">\(\lambda\)</span> significa cosas distintas en cada optimizador: los valores de <code>weight_decay</code> <strong>no son intercambiables</strong> entre SGD, Adam y AdamW.</p>
+<p><strong>Interpretación.</strong> La penalización favorece pesos pequeños, que dan funciones más suaves. Con poca penalización apenas hay efecto; con demasiada, la red no puede ajustarse ni al entrenamiento y sus predicciones se acercan a una constante.</p>
+</section>
+<section id="parada-temprana" class="level3" data-number="4.7.3">
+<h3 data-number="4.7.3" class="anchored" data-anchor-id="parada-temprana"><span class="header-section-number">4.7.3</span> Parada temprana</h3>
+<p><strong>Definición.</strong> La <strong>parada temprana</strong> (<em>early stopping</em>) vigila la pérdida de validación al final de cada época. Si durante <span class="math inline">\(k\)</span> épocas seguidas (la <strong>paciencia</strong>) no mejora su mínimo, detiene el entrenamiento y <strong>restaura los pesos de la mejor época</strong>. Es la elección de la época del Módulo 1, con la posibilidad de no recorrer todas las épocas previstas.</p>
+<p><strong>Ejemplo.</strong> Con paciencia 3 y pérdidas de validación 0,52; 0,45; 0,41; 0,40; 0,42; 0,41; 0,43…, el mínimo es 0,40, en la época 4. Las épocas 5, 6 y 7 no lo mejoran, así que el entrenamiento se detiene al terminar la 7 y se restauran los pesos de la 4.</p>
+<p><strong>Interpretación.</strong> Elegir la época limita cuánto se adapta la red al entrenamiento, así que actúa como una regularización. La paciencia es un compromiso: con una paciencia muy pequeña, un repunte pasajero de una curva ruidosa detiene el entrenamiento antes del mínimo real; con una muy grande, se ahorra poco cálculo. Como la época se elige con la validación, la pérdida de validación de la época elegida es algo optimista: la estimación final sigue haciéndose con la prueba.</p>
+</section>
+</section>
+<section id="batchnorm" class="level2" data-number="4.8">
+<h2 data-number="4.8" class="anchored" data-anchor-id="batchnorm"><span class="header-section-number">4.8</span> BatchNorm</h2>
+<p><strong>Intuición.</strong> Durante el entrenamiento, la distribución de las activaciones de cada capa cambia a medida que cambian los pesos de las capas anteriores. <strong>BatchNorm</strong> (<em>batch normalization</em>) normaliza esas activaciones en cada lote, de modo que cada capa recibe entradas con una escala estable.</p>
+<p><strong>Definición.</strong> En <strong>modo de entrenamiento</strong>, para cada neurona, BatchNorm resta la media del lote, divide por su desviación típica y aplica una escala <span class="math inline">\(\gamma\)</span> y un desplazamiento <span class="math inline">\(\beta\)</span> que se aprenden:</p>
+<p><span class="math display">\[
+\hat h = \frac{h - \mu_\text{lote}}{\sqrt{\sigma^2_\text{lote} + \varepsilon}}, \qquad \text{salida} = \gamma\,\hat h + \beta.
+\]</span></p>
+<p>Además, va acumulando <strong>medias móviles</strong> de <span class="math inline">\(\mu\)</span> y <span class="math inline">\(\sigma^2\)</span>. En <strong>modo de evaluación</strong> no usa las estadísticas del lote, sino esas medias móviles. Así, la predicción de cada ejemplo no depende de qué otros ejemplos lo acompañan.</p>
+<p><strong>Ejemplo.</strong> Si una neurona da <span class="math inline">\((2, 4, 6, 8)\)</span> en un lote de cuatro, la media es 5 y la varianza 5. Las salidas normalizadas son aproximadamente <span class="math inline">\((-1{,}34;\ -0{,}45;\ 0{,}45;\ 1{,}34)\)</span>, antes de aplicar <span class="math inline">\(\gamma\)</span> y <span class="math inline">\(\beta\)</span>.</p>
+<p><strong>Interpretación.</strong> El papel principal de BatchNorm es <strong>facilitar la optimización</strong>: hace el entrenamiento menos sensible a la escala de las activaciones y a la inicialización, y suele tolerar tasas de aprendizaje mayores. <strong>No es una técnica de regularización</strong> como <em>dropout</em> o la penalización de los pesos. El ruido de usar estadísticas de cada lote tiene a veces un efecto regularizador secundario, pero no es su objetivo ni se puede contar con él. Necesita lotes de un tamaño razonable: con lotes muy pequeños, las estadísticas del lote son muy ruidosas, y con un solo ejemplo no se pueden calcular.</p>
+</section>
+<section id="entrenamiento-y-evaluación-dos-modos" class="level2" data-number="4.9">
+<h2 data-number="4.9" class="anchored" data-anchor-id="entrenamiento-y-evaluación-dos-modos"><span class="header-section-number">4.9</span> Entrenamiento y evaluación: dos modos</h2>
+<p><em>Dropout</em> y BatchNorm se comportan de forma distinta según el modo de la red, que se cambia con <code>model.train()</code> y <code>model.eval()</code>:</p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 33%">
+<col style="width: 33%">
+<col style="width: 33%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Capa</th>
+<th>Modo <code>train()</code></th>
+<th>Modo <code>eval()</code></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><em>Dropout</em></td>
+<td>Apaga activaciones al azar y reescala las demás por <span class="math inline">\(1/(1-p)\)</span></td>
+<td>No hace nada</td>
+</tr>
+<tr class="even">
+<td>BatchNorm</td>
+<td>Normaliza con la media y la varianza del lote y actualiza las medias móviles</td>
+<td>Normaliza con las medias móviles, sin actualizarlas</td>
+</tr>
+</tbody>
+</table>
+<p><code>torch.no_grad()</code> es otra cosa: desactiva el cálculo de gradientes, pero <strong>no cambia el modo</strong>. Para validar o predecir hacen falta las dos cosas: <code>model.eval()</code>, para que las capas se comporten como en evaluación, y <code>torch.no_grad()</code>, para no gastar memoria en gradientes. Olvidar <code>eval()</code> da predicciones que cambian de una ejecución a otra y que dependen del resto del lote; olvidar <code>train()</code> al volver a entrenar desactiva <em>dropout</em> y congela las medias de BatchNorm.</p>
+</section>
+<section id="cómo-comparar-configuraciones" class="level2" data-number="4.10">
+<h2 data-number="4.10" class="anchored" data-anchor-id="cómo-comparar-configuraciones"><span class="header-section-number">4.10</span> Cómo comparar configuraciones</h2>
+<p>Entrenar redes supone comparar muchas configuraciones. Para que las comparaciones digan algo:</p>
+<ul>
+<li><strong>Cambia una cosa cada vez</strong> y declara qué queda fijo: los datos, el escalado, la arquitectura, el optimizador, las épocas.</li>
+<li><strong>Usa las mismas filas</strong> de validación para todas las configuraciones, con el preprocesamiento ajustado solo con el entrenamiento.</li>
+<li><strong>Fija un criterio de selección antes de mirar los resultados</strong>, por ejemplo la menor pérdida logarítmica media de validación.</li>
+<li><strong>Repite con varias semillas</strong> cuando las diferencias sean pequeñas. La semilla cambia la inicialización, el orden de los lotes y las máscaras de <em>dropout</em>. Si las particiones se mantienen fijas, la dispersión entre semillas mide la variabilidad <strong>del entrenamiento</strong>, no la de qué ejemplos caen en cada partición. Una diferencia menor que esa dispersión no indica nada.</li>
+<li><strong>Consulta la prueba una sola vez</strong>, para el procedimiento elegido y las referencias. Elegir la semilla o cambiar el procedimiento después de ver la prueba la convierte en otra validación.</li>
+</ul>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Tip</span>Ideas clave
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<ul>
+<li>Las curvas distinguen los problemas: si el problema aparece desde el principio y afecta a las dos curvas, es de optimización; si el entrenamiento mejora mientras la validación empeora, es sobreajuste.</li>
+<li>La tasa de aprendizaje es el hiperparámetro más importante: demasiado baja, la red no avanza; demasiado alta, oscila o diverge. Se elige con la validación, junto con el tamaño de lote.</li>
+<li>La inicialización al azar rompe la simetría entre neuronas, y su escala, ajustada al número de entradas, evita que las activaciones se disparen o se apaguen.</li>
+<li>SGD con momento y Adam tienen escalas de tasa distintas: para compararlos, cada uno con su mejor tasa.</li>
+<li><em>Dropout</em>, la penalización de los pesos y la parada temprana regularizan. Con Adam, la penalización se aplica con AdamW, y <code>weight_decay</code> no significa lo mismo en cada optimizador.</li>
+<li>BatchNorm facilita la optimización; no es una técnica de regularización.</li>
+<li><em>Dropout</em> y BatchNorm cambian entre <code>train()</code> y <code>eval()</code>; <code>no_grad()</code> no cambia el modo.</li>
+<li>Con pocos datos, la regularización ayuda, pero más datos ayudan más.</li>
+</ul>
+</div>
+</div>
+</section>
+<section id="autoevaluación" class="level2" data-number="4.11">
+<h2 data-number="4.11" class="anchored" data-anchor-id="autoevaluación"><span class="header-section-number">4.11</span> Autoevaluación</h2>
+<div class="eb-cuestionario">
+<div class="eb-cuestionario-ayuda">
+<p>Intenta responder cada pregunta antes de desplegar la respuesta.</p>
+</div>
+<div class="eb-pregunta" data-correcta="b">
+<p><strong>1.</strong> Desde la primera época, la pérdida de entrenamiento de una red baja a saltos y la de validación tiene picos grandes. Al final, la validación está por encima del entrenamiento. ¿Cuál es el diagnóstico más probable?</p>
+<ol type="a">
+<li>Sobreajuste: hay que añadir <em>dropout</em>.</li>
+<li>Un problema de optimización, probablemente una tasa de aprendizaje demasiado alta.</li>
+<li>Falta de entrenamiento: hay que entrenar más épocas con la misma tasa.</li>
+<li>Un error en la validación, porque debería coincidir con el entrenamiento.</li>
+</ol>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-3-contents" aria-controls="callout-3" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Tip</span>Respuesta
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-3" class="callout-3-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p><span class="eb-clave">Respuesta correcta: b.</span> La inestabilidad aparece desde el principio y afecta a las dos curvas, que es la huella de una tasa demasiado alta. El sobreajuste se reconocería porque el entrenamiento mejora de forma estable mientras la validación, tras un mínimo, empeora. Entrenar más con la misma tasa no corrige los saltos, y las dos pérdidas no tienen por qué coincidir.</p>
+</div>
+</div>
+</div>
+</div>
+<div class="eb-pregunta" data-correcta="d">
+<p><strong>2.</strong> Una red tiene una capa <code>Dropout(0.5)</code>. ¿Qué ocurre al predecir con <code>model.eval()</code>?</p>
+<ol type="a">
+<li>Se apaga la mitad de las neuronas, como en el entrenamiento.</li>
+<li>Se apaga la mitad de las neuronas y las salidas se multiplican por 2.</li>
+<li>No se apaga ninguna neurona, y las activaciones se multiplican por 0,5 para compensar.</li>
+<li>No se apaga ninguna neurona y no se reescala nada, porque el reescalado ya se hizo durante el entrenamiento.</li>
+</ol>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-4-contents" aria-controls="callout-4" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Tip</span>Respuesta
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-4" class="callout-4-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p><span class="eb-clave">Respuesta correcta: d.</span> En PyTorch, <em>dropout</em> reescala por <span class="math inline">\(1/(1-p)\)</span> las activaciones que conserva <strong>durante el entrenamiento</strong>, de modo que su valor esperado no cambia. En evaluación, la capa deja pasar todas las activaciones tal cual.</p>
+</div>
+</div>
+</div>
+</div>
+<div class="eb-pregunta" data-correcta="a">
+<p><strong>3.</strong> Con <code>torch.optim.Adam(..., weight_decay=1.0)</code> una red apenas aprende, mientras que con <code>torch.optim.AdamW</code>, el mismo <code>weight_decay=1.0</code> y la misma tasa funciona bien. ¿Por qué?</p>
+<ol type="a">
+<li>En Adam la penalización se suma al gradiente antes de la normalización adaptativa y puede dominar el paso; en AdamW el decaimiento se aplica aparte, en un factor <span class="math inline">\(1 - \eta\lambda\)</span> por paso.</li>
+<li>Porque AdamW no aplica ninguna penalización a los pesos.</li>
+<li>Porque Adam no admite el argumento <code>weight_decay</code> y lo ignora.</li>
+<li>Porque AdamW usa una tasa de aprendizaje diez veces menor que Adam.</li>
+</ol>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-5-contents" aria-controls="callout-5" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Tip</span>Respuesta
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-5" class="callout-5-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p><span class="eb-clave">Respuesta correcta: a.</span> Las dos clases aceptan <code>weight_decay</code>, pero lo aplican de forma distinta. En Adam, <span class="math inline">\(\lambda\theta\)</span> entra en el gradiente y pasa por la normalización; con <span class="math inline">\(\lambda = 1\)</span>, ese término puede dominar y llevar los pesos casi a cero. En AdamW, con <span class="math inline">\(\eta = 0{,}001\)</span>, cada paso solo multiplica los pesos por 0,999. Por eso los valores de <code>weight_decay</code> no son intercambiables entre optimizadores.</p>
+</div>
+</div>
+</div>
+</div>
+<div class="eb-pregunta" data-correcta="c">
+<p><strong>4.</strong> ¿Qué afirmación sobre BatchNorm es correcta?</p>
+<ol type="a">
+<li>Es una técnica de regularización que sustituye al <em>dropout</em>.</li>
+<li>En evaluación normaliza con la media y la varianza del lote que recibe.</li>
+<li>Facilita la optimización normalizando las activaciones; en evaluación usa las medias móviles acumuladas durante el entrenamiento.</li>
+<li>Funciona igual en <code>train()</code> y en <code>eval()</code>, así que el modo no importa.</li>
+</ol>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-6-contents" aria-controls="callout-6" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Tip</span>Respuesta
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-6" class="callout-6-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p><span class="eb-clave">Respuesta correcta: c.</span> El papel de BatchNorm es estabilizar la optimización. En modo de entrenamiento usa las estadísticas del lote y actualiza sus medias móviles; en modo de evaluación usa esas medias, para que la predicción de un ejemplo no dependa del resto del lote. Puede tener un efecto regularizador secundario, pero no es su objetivo.</p>
+</div>
+</div>
+</div>
+</div>
+<div class="eb-pregunta" data-correcta="b">
+<p><strong>5.</strong> Comparas dos procedimientos de regularización con cinco semillas, manteniendo fijas las particiones. Las pérdidas medias de validación son 0,370 y 0,381, con una desviación típica entre semillas de 0,003. ¿Qué puedes concluir?</p>
+<ol type="a">
+<li>Que el primer procedimiento será 0,011 mejor en cualquier conjunto de datos.</li>
+<li>Que la diferencia es varias veces mayor que la variabilidad debida al entrenamiento, así que es improbable que se deba a la semilla. Aun así, no mide la variabilidad debida a la partición, y la estimación final se hace con la prueba.</li>
+<li>Que la diferencia no significa nada, porque cinco semillas nunca bastan.</li>
+<li>Que conviene elegir la semilla con menor pérdida de prueba para el informe final.</li>
+</ol>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-7-contents" aria-controls="callout-7" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Tip</span>Respuesta
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-7" class="callout-7-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p><span class="eb-clave">Respuesta correcta: b.</span> Con las particiones fijas, las semillas solo cambian la inicialización, el orden de los lotes y las máscaras de <em>dropout</em>: la dispersión de 0,003 mide la variabilidad del entrenamiento. Una diferencia de 0,011 es varias veces mayor, pero no dice nada sobre otras particiones ni sobre otros datos. Elegir la semilla con la prueba convertiría la prueba en otra validación.</p>
+</div>
+</div>
+</div>
+</div>
+</div>
+</section>
+<section id="cierre" class="level2" data-number="4.12">
+<h2 data-number="4.12" class="anchored" data-anchor-id="cierre"><span class="header-section-number">4.12</span> Cierre</h2>
+<p>Ya sabes leer las curvas de una red y actuar en consecuencia. Si el problema es de optimización, toca revisar la tasa, el lote, la inicialización o el optimizador, y BatchNorm puede ayudar. Si es sobreajuste, toca elegir la época, regularizar con <em>dropout</em> o penalización de los pesos y, si se puede, conseguir más datos. En la <a href="../../notebooks/02_entrenamiento_redes/practica.html">práctica</a> lo comprobarás en la planta sintética:</p>
+<ul>
+<li>extraerás el ciclo del Módulo 1 a una función reutilizable;</li>
+<li>verás en las curvas el efecto de la tasa, el lote y la inicialización;</li>
+<li>compararás optimizadores con tasas elegidas en validación;</li>
+<li>medirás con cinco semillas qué aporta cada regularización cuando solo hay 300 máquinas para entrenar.</li>
+</ul>
+<p>En el próximo módulo, <a href="../../notebooks/03_redes_convolucionales/teoria.html"><strong>redes convolucionales</strong></a>, cambiaremos de datos: clasificaremos las imágenes de inspección de la planta con capas que aprovechan la estructura espacial de los píxeles. El ciclo de entrenamiento y las técnicas de este módulo serán las mismas.</p>
+
+
+</section>
+
+</main> <!-- /main -->
+<script>
+/* Navegación del libro (F5.2). Se carga al final de cada página desde
+   _quarto.yml (format.html.include-after-body). Solo complementa el menú
+   lateral nativo de Quarto; no cambia su estructura ni su plegado.
+
+   1. Teclado: Quarto genera las cabeceras de grupo («4 Inferencia») como
+      enlaces sin href, que no reciben el foco. Se convierten en botones
+      accesibles (tabindex, role, aria-controls) que se activan con Intro o
+      Espacio; el plegado lo sigue haciendo Bootstrap (data-bs-toggle). La
+      flecha duplicada queda fuera del orden de tabulación.
+   2. Pie de página «anterior / siguiente»: como el menú usa etiquetas cortas
+      («Práctica»), se les antepone el grupo: «4 Inferencia · Práctica». */
+function mejorarNavegacion() {
+  "use strict";
+  var sidebar = document.getElementById("quarto-sidebar");
+  if (!sidebar) return;
+
+  sidebar.querySelectorAll(".sidebar-item-section > .sidebar-item-container").forEach(function (box) {
+    var label = box.querySelector("a.sidebar-item-text[data-bs-toggle='collapse']");
+    var toggle = box.querySelector("a.sidebar-item-toggle");
+    if (!label) return;
+    var target = (label.getAttribute("data-bs-target") || "").replace("#", "");
+    label.setAttribute("role", "button");
+    label.setAttribute("tabindex", "0");
+    if (target) label.setAttribute("aria-controls", target);
+    label.addEventListener("keydown", function (event) {
+      if (event.key === "Enter" || event.key === " ") {
+        event.preventDefault();
+        label.click();
+      }
+    });
+    if (toggle) {
+      toggle.setAttribute("tabindex", "-1");
+      toggle.setAttribute("aria-hidden", "true");
+      toggle.removeAttribute("role");
+    }
+  });
+
+  document.querySelectorAll(".nav-page a.pagination-link").forEach(function (link) {
+    var match = Array.prototype.find.call(sidebar.querySelectorAll("a.sidebar-link[href]"), function (a) {
+      return a.href === link.href;
+    });
+    var section = match && match.closest(".sidebar-item-section");
+    var group = section && section.querySelector(":scope > .sidebar-item-container .menu-text");
+    var title = link.querySelector(".chapter-title");
+    if (!group || !title) return;
+    var nombre = group.cloneNode(true);
+    nombre.querySelectorAll(".eb-menu-count").forEach(function (n) { n.remove(); }); // contador de F5.3
+    var full = nombre.textContent.trim() + " · " + title.textContent.trim();
+    title.textContent = full;
+    link.setAttribute("aria-label", full);
+  });
+}
+
+// El pie «anterior / siguiente» se escribe después de este script: esperar al DOM completo.
+if (document.readyState === "loading") {
+  document.addEventListener("DOMContentLoaded", mejorarNavegacion);
+} else {
+  mejorarNavegacion();
+}
+
+/* F5.3: cuestionarios y progreso. Un único archivo compartido
+   (assets/curso.js, copiado como recurso en _quarto.yml) que se carga desde
+   la raíz del libro con la ruta relativa que Quarto publica en
+   <meta name="quarto:offset">. */
+(function () {
+  var meta = document.querySelector('meta[name="quarto:offset"]');
+  var script = document.createElement("script");
+  script.src = (meta ? meta.getAttribute("content") : "./") + "assets/curso.js";
+  document.body.appendChild(script);
+})();
+</script>
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "Copiado");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "Copiado");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp('/' + window.location.host + '/');
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+     var links = window.document.querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+        }
+      }
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          let top = null;
+          let height = null;
+          let parent = null;
+          if (lineIds.length > 0) {
+              //compute the position of the single el (top and bottom and make a div)
+              const el = window.document.getElementById(lineIds[0]);
+              top = el.offsetTop;
+              height = el.offsetHeight;
+              parent = el.parentElement.parentElement;
+            if (lineIds.length > 1) {
+              const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+              const bottom = lastEl.offsetTop + lastEl.offsetHeight;
+              height = bottom - top;
+            }
+            if (top !== null && height !== null && parent !== null) {
+              // cook up a div (if necessary) and position it 
+              let div = window.document.getElementById("code-annotation-line-highlight");
+              if (div === null) {
+                div = window.document.createElement("div");
+                div.setAttribute("id", "code-annotation-line-highlight");
+                div.style.position = 'absolute';
+                parent.appendChild(div);
+              }
+              div.style.top = top - 2 + "px";
+              div.style.height = height + 4 + "px";
+              div.style.left = 0;
+              let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+              if (gutterDiv === null) {
+                gutterDiv = window.document.createElement("div");
+                gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+                gutterDiv.style.position = 'absolute';
+                const codeCell = window.document.getElementById(targetCell);
+                const gutter = codeCell.querySelector('.code-annotation-gutter');
+                gutter.appendChild(gutterDiv);
+              }
+              gutterDiv.style.top = top - 2 + "px";
+              gutterDiv.style.height = height + 4 + "px";
+            }
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+<nav class="page-navigation">
+  <div class="nav-page nav-page-previous">
+      <a href="../../notebooks/01_fundamentos_redes/practica.html" class="pagination-link" aria-label="Práctica">
+        <i class="bi bi-arrow-left-short"></i> <span class="nav-page-text"><span class="chapter-number">3</span>&nbsp; <span class="chapter-title">Práctica</span></span>
+      </a>          
+  </div>
+  <div class="nav-page nav-page-next">
+      <a href="../../notebooks/02_entrenamiento_redes/practica.html" class="pagination-link" aria-label="Práctica">
+        <span class="nav-page-text"><span class="chapter-number">5</span>&nbsp; <span class="chapter-title">Práctica</span></span> <i class="bi bi-arrow-right-short"></i>
+      </a>
+  </div>
+</nav>
+</div> <!-- /content -->
+
+
+
+
+<footer class="footer"><div class="nav-footer"><div class="nav-footer-center"><div class="toc-actions d-sm-block d-md-none"><ul><li><a href="https://github.com/JulioUQ/curso-deep-learning/issues/new" class="toc-action"><i class="bi bi-github"></i>Informar sobre problema</a></li></ul></div></div></div></footer></body></html>

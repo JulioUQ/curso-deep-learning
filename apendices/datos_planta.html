@@ -1,0 +1,1260 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="es" xml:lang="es"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.10.18">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+
+<title>Apéndice C — Datos de la planta sintética – Deep Learning con Python</title>
+<style>
+/* Default styles provided by pandoc.
+** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+*/
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: 1.5em;}
+div.column{flex: auto;}
+@media screen {
+div.columns{gap: min(4vw, 1.5em);}
+div.column{overflow-x: auto;}
+}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+/* CSS for syntax highlighting */
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+  }
+pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+</style>
+
+
+<script src="../site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="../site_libs/quarto-nav/headroom.min.js"></script>
+<script src="../site_libs/clipboard/clipboard.min.js"></script>
+<script src="../site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="../site_libs/quarto-search/fuse.min.js"></script>
+<script src="../site_libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="../">
+<link href="../apendices/ampliaciones.html" rel="next">
+<link href="../apendices/lectura_critica.html" rel="prev">
+<script src="../site_libs/quarto-html/quarto.js" type="module"></script>
+<script src="../site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="../site_libs/quarto-html/popper.min.js"></script>
+<script src="../site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="../site_libs/quarto-html/anchor.min.js"></script>
+<link href="../site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="../site_libs/quarto-html/quarto-syntax-highlighting-64a204ab8560d761af7679ceaba22944.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<script src="../site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="../site_libs/bootstrap/bootstrap-816dd27da671f9fba5c49f66be31298f.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<script id="quarto-search-options" type="application/json">{
+  "location": "sidebar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "start",
+  "type": "textbox",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "show-item-context": false,
+  "language": {
+    "search-no-results-text": "No se han encontrado resultados",
+    "search-matching-documents-text": "documentos encontrados",
+    "search-copy-link-title": "Copiar el enlace en la búsqueda",
+    "search-hide-matches-text": "Ocultar resultados adicionales",
+    "search-more-match-text": "resultado adicional en este documento",
+    "search-more-matches-text": "resultados adicionales en este documento",
+    "search-clear-button-title": "Borrar",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "Cancelar",
+    "search-submit-button-title": "Enviar",
+    "search-label": "Buscar"
+  }
+}</script>
+
+
+<link rel="stylesheet" href="../styles.css">
+</head>
+
+<body class="nav-sidebar floating quarto-light">
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top">
+  <nav class="quarto-secondary-nav">
+    <div class="container-fluid d-flex">
+      <button type="button" class="quarto-btn-toggle btn" data-bs-toggle="collapse" role="button" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Alternar barra lateral" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+        <i class="bi bi-layout-text-sidebar-reverse"></i>
+      </button>
+        <nav class="quarto-page-breadcrumbs" aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="../apendices/que_arquitectura_usar.html">Apéndices</a></li><li class="breadcrumb-item"><a href="../apendices/datos_planta.html"><span class="chapter-number">C</span>&nbsp; <span class="chapter-title">Datos de la planta</span></a></li></ol></nav>
+        <a class="flex-grow-1" role="navigation" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Alternar barra lateral" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">      
+        </a>
+      <button type="button" class="btn quarto-search-button" aria-label="Buscar" onclick="window.quartoOpenSearch();">
+        <i class="bi bi-search"></i>
+      </button>
+    </div>
+  </nav>
+</header>
+<!-- content -->
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article">
+<!-- sidebar -->
+  <nav id="quarto-sidebar" class="sidebar collapse collapse-horizontal quarto-sidebar-collapse-item sidebar-navigation floating overflow-auto">
+    <div class="pt-lg-2 mt-2 text-left sidebar-header sidebar-header-stacked">
+      <a href="../index.html" class="sidebar-logo-link">
+      <img src="../assets/logo.svg" alt="Logotipo del curso: una red neuronal de tres capas con un camino resaltado de la entrada a la salida" class="sidebar-logo light-content py-0 d-lg-inline d-none">
+      <img src="../assets/logo.svg" alt="Logotipo del curso: una red neuronal de tres capas con un camino resaltado de la entrada a la salida" class="sidebar-logo dark-content py-0 d-lg-inline d-none">
+      </a>
+    <div class="sidebar-title mb-0 py-0">
+      <a href="../">Deep Learning con Python</a> 
+        <div class="sidebar-tools-main">
+    <a href="https://github.com/JulioUQ/curso-deep-learning" title="Ejecutar el código" class="quarto-navigation-tool px-1" aria-label="Ejecutar el código"><i class="bi bi-github"></i></a>
+</div>
+    </div>
+      </div>
+        <div class="mt-2 flex-shrink-0 align-items-center">
+        <div class="sidebar-search">
+        <div id="quarto-search" class="" title="Buscar"></div>
+        </div>
+        </div>
+    <div class="sidebar-menu-container"> 
+    <ul class="list-unstyled mt-1">
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../index.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">1</span>&nbsp; <span class="chapter-title">Inicio</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-1" role="navigation" aria-expanded="false">
+ <span class="menu-text">1&nbsp;Fundamentos de las redes neuronales</span></a>
+          <a class="sidebar-item-toggle text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-1" role="navigation" aria-expanded="false" aria-label="Alternar sección">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-1" class="collapse list-unstyled sidebar-section depth1 ">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../notebooks/01_fundamentos_redes/teoria.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">2</span>&nbsp; <span class="chapter-title">Teoría</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../notebooks/01_fundamentos_redes/practica.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">3</span>&nbsp; <span class="chapter-title">Práctica</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-2" role="navigation" aria-expanded="false">
+ <span class="menu-text">2&nbsp;Entrenamiento y regularización</span></a>
+          <a class="sidebar-item-toggle text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-2" role="navigation" aria-expanded="false" aria-label="Alternar sección">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-2" class="collapse list-unstyled sidebar-section depth1 ">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../notebooks/02_entrenamiento_redes/teoria.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">4</span>&nbsp; <span class="chapter-title">Teoría</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../notebooks/02_entrenamiento_redes/practica.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">5</span>&nbsp; <span class="chapter-title">Práctica</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-3" role="navigation" aria-expanded="false">
+ <span class="menu-text">3&nbsp;Redes convolucionales</span></a>
+          <a class="sidebar-item-toggle text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-3" role="navigation" aria-expanded="false" aria-label="Alternar sección">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-3" class="collapse list-unstyled sidebar-section depth1 ">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../notebooks/03_redes_convolucionales/teoria.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">6</span>&nbsp; <span class="chapter-title">Teoría</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../notebooks/03_redes_convolucionales/practica.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">7</span>&nbsp; <span class="chapter-title">Práctica</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-4" role="navigation" aria-expanded="false">
+ <span class="menu-text">4&nbsp;Secuencias y redes recurrentes</span></a>
+          <a class="sidebar-item-toggle text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-4" role="navigation" aria-expanded="false" aria-label="Alternar sección">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-4" class="collapse list-unstyled sidebar-section depth1 ">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../notebooks/04_redes_recurrentes/teoria.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">8</span>&nbsp; <span class="chapter-title">Teoría</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../notebooks/04_redes_recurrentes/practica.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">9</span>&nbsp; <span class="chapter-title">Práctica</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-5" role="navigation" aria-expanded="false">
+ <span class="menu-text">5&nbsp;Atención y transformadores</span></a>
+          <a class="sidebar-item-toggle text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-5" role="navigation" aria-expanded="false" aria-label="Alternar sección">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-5" class="collapse list-unstyled sidebar-section depth1 ">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../notebooks/05_transformadores/teoria.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">10</span>&nbsp; <span class="chapter-title">Teoría</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../notebooks/05_transformadores/practica.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">11</span>&nbsp; <span class="chapter-title">Práctica</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-6" role="navigation" aria-expanded="false">
+ <span class="menu-text">6&nbsp;Modelos generativos</span></a>
+          <a class="sidebar-item-toggle text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-6" role="navigation" aria-expanded="false" aria-label="Alternar sección">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-6" class="collapse list-unstyled sidebar-section depth1 ">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../notebooks/06_modelos_generativos/teoria.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">12</span>&nbsp; <span class="chapter-title">Teoría</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../notebooks/06_modelos_generativos/practica.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">13</span>&nbsp; <span class="chapter-title">Práctica</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-7" role="navigation" aria-expanded="false">
+ <span class="menu-text">Proyecto integrador</span></a>
+          <a class="sidebar-item-toggle text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-7" role="navigation" aria-expanded="false" aria-label="Alternar sección">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-7" class="collapse list-unstyled sidebar-section depth1 ">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../notebooks/07_proyecto_integrador/practica.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">14</span>&nbsp; <span class="chapter-title">Mantenimiento correctivo en 24 horas</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-8" role="navigation" aria-expanded="true">
+ <span class="menu-text">Apéndices</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-8" role="navigation" aria-expanded="true" aria-label="Alternar sección">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-8" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../apendices/que_arquitectura_usar.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">A</span>&nbsp; <span class="chapter-title">¿Qué arquitectura usar?</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../apendices/lectura_critica.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">B</span>&nbsp; <span class="chapter-title">Lectura crítica</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../apendices/datos_planta.html" class="sidebar-item-text sidebar-link active">
+ <span class="menu-text"><span class="chapter-number">C</span>&nbsp; <span class="chapter-title">Datos de la planta</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../apendices/ampliaciones.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">D</span>&nbsp; <span class="chapter-title">Ampliaciones</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../apendices/notacion.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">E</span>&nbsp; <span class="chapter-title">Notación</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../apendices/glosario.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">F</span>&nbsp; <span class="chapter-title">Glosario</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+    </ul>
+    </div>
+</nav>
+<div id="quarto-sidebar-glass" class="quarto-sidebar-collapse-item" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item"></div>
+<!-- margin-sidebar -->
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <nav id="TOC" role="doc-toc" class="toc-active">
+    <h2 id="toc-title">Tabla de contenidos</h2>
+   
+  <ul>
+  <li><a href="#cómo-se-usan" id="toc-cómo-se-usan" class="nav-link active" data-scroll-target="#cómo-se-usan"><span class="header-section-number">C.1</span> Cómo se usan</a></li>
+  <li><a href="#semillas-y-reproducibilidad" id="toc-semillas-y-reproducibilidad" class="nav-link" data-scroll-target="#semillas-y-reproducibilidad"><span class="header-section-number">C.2</span> Semillas y reproducibilidad</a></li>
+  <li><a href="#sec-instantanea" id="toc-sec-instantanea" class="nav-link" data-scroll-target="#sec-instantanea"><span class="header-section-number">C.3</span> Instantánea tabular (Módulo 1)</a></li>
+  <li><a href="#sec-imagenes" id="toc-sec-imagenes" class="nav-link" data-scroll-target="#sec-imagenes"><span class="header-section-number">C.4</span> Imágenes de inspección (Módulos 3 y 6)</a></li>
+  <li><a href="#sec-series" id="toc-sec-series" class="nav-link" data-scroll-target="#sec-series"><span class="header-section-number">C.5</span> Series de sensores (Módulo 4)</a></li>
+  <li><a href="#sec-partes" id="toc-sec-partes" class="nav-link" data-scroll-target="#sec-partes"><span class="header-section-number">C.6</span> Partes de mantenimiento (Módulo 5)</a></li>
+  <li><a href="#sec-proyecto" id="toc-sec-proyecto" class="nav-link" data-scroll-target="#sec-proyecto"><span class="header-section-number">C.7</span> Proyecto integrador</a>
+  <ul class="collapse">
+  <li><a href="#la-etiqueta" id="toc-la-etiqueta" class="nav-link" data-scroll-target="#la-etiqueta"><span class="header-section-number">C.7.1</span> La etiqueta</a></li>
+  <li><a href="#qué-se-puede-usar-en-cada-fecha" id="toc-qué-se-puede-usar-en-cada-fecha" class="nav-link" data-scroll-target="#qué-se-puede-usar-en-cada-fecha"><span class="header-section-number">C.7.2</span> Qué se puede usar en cada fecha</a></li>
+  <li><a href="#lote-de-desarrollo-y-lote-final" id="toc-lote-de-desarrollo-y-lote-final" class="nav-link" data-scroll-target="#lote-de-desarrollo-y-lote-final"><span class="header-section-number">C.7.3</span> Lote de desarrollo y lote final</a></li>
+  </ul></li>
+  <li><a href="#particiones" id="toc-particiones" class="nav-link" data-scroll-target="#particiones"><span class="header-section-number">C.8</span> Particiones</a></li>
+  <li><a href="#ruido-introducido-a-propósito" id="toc-ruido-introducido-a-propósito" class="nav-link" data-scroll-target="#ruido-introducido-a-propósito"><span class="header-section-number">C.9</span> Ruido introducido a propósito</a></li>
+  <li><a href="#limitaciones" id="toc-limitaciones" class="nav-link" data-scroll-target="#limitaciones"><span class="header-section-number">C.10</span> Limitaciones</a></li>
+  </ul>
+<div class="toc-actions"><ul><li><a href="https://github.com/JulioUQ/curso-deep-learning/issues/new" class="toc-action"><i class="bi bi-github"></i>Informar sobre problema</a></li></ul></div></nav>
+    </div>
+<!-- main -->
+<main class="content" id="quarto-document-content">
+
+<header id="title-block-header" class="quarto-title-block default"><nav class="quarto-page-breadcrumbs quarto-title-breadcrumbs d-none d-lg-block" aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="../apendices/que_arquitectura_usar.html">Apéndices</a></li><li class="breadcrumb-item"><a href="../apendices/datos_planta.html"><span class="chapter-number">C</span>&nbsp; <span class="chapter-title">Datos de la planta</span></a></li></ol></nav>
+<div class="quarto-title">
+<h1 class="title">Apéndice C — Datos de la planta sintética</h1>
+</div>
+
+
+
+<div class="quarto-title-meta">
+
+    
+  
+    
+  </div>
+  
+
+
+</header>
+
+
+<p>Todas las prácticas del curso usan datos de una <strong>planta industrial sintética</strong>: un simulador sencillo que genera, en memoria y con una semilla explícita, tablas de máquinas, imágenes de inspección, series de sensores y partes de mantenimiento escritos. No hay nada que descargar, ninguna credencial y ningún conjunto de datos guardado en el repositorio: cada cuaderno genera lo que necesita al ejecutarse.</p>
+<p>Este apéndice es el contrato de esos datos. Describe qué representa cada fila, sus claves, sus columnas con unidades y tipos, cómo se definen las etiquetas, qué ruido se ha introducido a propósito y cómo deben repartirse las observaciones entre entrenamiento, validación y prueba.</p>
+<div class="callout callout-style-default callout-warning callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Advertencia</span>Un simulador no es una planta
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>Las relaciones del simulador se han elegido para que los modelos tengan algo que aprender y para que ciertos errores (repartir mal las particiones, usar información futura) se noten. No proceden de mediciones reales. Lo que concluyas con estos datos sirve para comparar procedimientos dentro del curso; <strong>no permite concluir cómo funciona una planta real</strong> ni qué variables anticipan una avería en ella.</p>
+</div>
+</div>
+<section id="cómo-se-usan" class="level2" data-number="C.1">
+<h2 data-number="C.1" class="anchored" data-anchor-id="cómo-se-usan"><span class="header-section-number">C.1</span> Cómo se usan</h2>
+<p>El generador está en el paquete del curso, <code>dl_toolkit</code> (carpeta <code>src/</code> del repositorio). Desde un cuaderno de <code>notebooks/NN_tema/</code>:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> sys</span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a>sys.path.append(<span class="st">"../../src"</span>)</span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> dl_toolkit.synthetic_plant <span class="im">import</span> SEMILLA_DESARROLLO, generar_instantanea</span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a>datos <span class="op">=</span> generar_instantanea(n<span class="op">=</span><span class="dv">2000</span>, semilla<span class="op">=</span>SEMILLA_DESARROLLO)</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+<p>Cada modalidad tiene su propia función, para que una práctica solo pague el coste de lo que usa:</p>
+<ul>
+<li><strong><code>generar_instantanea</code></strong> (Módulos 1 y 2). Cada fila es una máquina en un instante; clave <code>maquina_id</code>. Por defecto, 2000 máquinas, en menos de 0,1 s.</li>
+<li><strong><code>generar_imagenes</code></strong> (Módulos 3 y 6). Cada fila es una imagen de una pieza; clave <code>imagen_id</code>, agrupada por <code>pieza_id</code>. Por defecto, 600 piezas con 3 imágenes cada una, en 0,5 s.</li>
+<li><strong><code>generar_series</code></strong> (Módulo 4). Cada fila es una máquina en una hora; clave (<code>maquina_id</code>, <code>instante</code>). Por defecto, 12 máquinas durante 60 días, en 0,2 s.</li>
+<li><strong><code>generar_partes</code></strong> (Módulo 5). Cada fila es un parte escrito; clave <code>parte_id</code>, agrupada por <code>plantilla_id</code>. Por defecto, 1600 partes, en menos de 0,1 s.</li>
+<li><strong><code>generar_proyecto</code></strong> (proyecto integrador). Cada fila de la tabla de predicciones es una máquina en una fecha; clave (<code>maquina_id</code>, <code>instante_prediccion</code>). Por defecto, 30 máquinas durante 60 días, en 0,5 s.</li>
+</ul>
+<p>Los tiempos se midieron en un portátil, solo con CPU, y son orientativos.</p>
+</section>
+<section id="semillas-y-reproducibilidad" class="level2" data-number="C.2">
+<h2 data-number="C.2" class="anchored" data-anchor-id="semillas-y-reproducibilidad"><span class="header-section-number">C.2</span> Semillas y reproducibilidad</h2>
+<ul>
+<li><strong>Semilla de desarrollo:</strong> <code>SEMILLA_DESARROLLO = 2026</code>. Es la que usan por defecto todas las funciones y todas las prácticas.</li>
+<li><strong>Misma semilla, mismos datos.</strong> Dos llamadas con los mismos parámetros devuelven exactamente las mismas filas. Con otra semilla se obtiene otra muestra del mismo simulador.</li>
+<li><strong>El orden no importa.</strong> Cada modalidad usa su propio flujo aleatorio, derivado de la semilla y de un código fijo de la modalidad. Generar primero las imágenes y después la tabla da los mismos resultados que hacerlo al revés.</li>
+<li><strong>Los parámetros forman parte de la muestra.</strong> <code>generar_instantanea(n=500)</code> no son las 500 primeras filas de <code>generar_instantanea(n=2000)</code>: cambia el tamaño y cambia toda la muestra.</li>
+<li><strong>Versiones.</strong> Los valores exactos se han comprobado con NumPy 2.5.5 y pandas 3.1.2. NumPy no garantiza que sus generadores den los mismos números en todas las versiones futuras; las propiedades descritas aquí (esquema, rangos, proporciones, ausencia de información futura) sí deben mantenerse.</li>
+</ul>
+</section>
+<section id="sec-instantanea" class="level2" data-number="C.3">
+<h2 data-number="C.3" class="anchored" data-anchor-id="sec-instantanea"><span class="header-section-number">C.3</span> Instantánea tabular (Módulo 1)</h2>
+<p>Cada fila es una máquina distinta observada en un mismo instante. La tarea es predecir si está <strong>en riesgo</strong>.</p>
+<table class="table-striped caption-top table">
+<caption>Esquema de <code>generar_instantanea</code>. Los seis predictores son las columnas de la segunda a la séptima.</caption>
+<colgroup>
+<col style="width: 50%">
+<col style="width: 50%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Columna</th>
+<th>Unidad, tipo y valores posibles</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>maquina_id</code></td>
+<td>Texto: <code>MT00001</code>, <code>MT00002</code>… (único por fila)</td>
+</tr>
+<tr class="even">
+<td><code>temperatura_c</code></td>
+<td>°C; decimal con 1 cifra; de 40 a 110</td>
+</tr>
+<tr class="odd">
+<td><code>vibracion_mm_s</code></td>
+<td>mm/s (valor eficaz); decimal con 2 cifras; de 0,3 a 20</td>
+</tr>
+<tr class="even">
+<td><code>presion_bar</code></td>
+<td>bar; decimal con 2 cifras; de 2 a 10</td>
+</tr>
+<tr class="odd">
+<td><code>carga_pct</code></td>
+<td>% de la capacidad nominal; decimal con 1 cifra; de 20 a 100</td>
+</tr>
+<tr class="even">
+<td><code>horas_desde_mantenimiento</code></td>
+<td>h; entero; de 0 a 720</td>
+</tr>
+<tr class="odd">
+<td><code>antiguedad_anios</code></td>
+<td>años; decimal con 1 cifra; de 0,5 a 20</td>
+</tr>
+<tr class="even">
+<td><code>en_riesgo</code></td>
+<td>Entero: 0 (no) o 1 (sí)</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Cómo se forma la etiqueta.</strong> La probabilidad de riesgo depende de los valores reales de la máquina de cuatro formas no lineales:</p>
+<ul>
+<li>un umbral en la temperatura, que solo pesa por encima de lo habitual;</li>
+<li>una interacción entre vibración y carga;</li>
+<li>un efecto en U de la presión, con riesgo tanto por defecto como por exceso;</li>
+<li>un efecto que se acelera con las horas desde el último mantenimiento.</li>
+</ul>
+<p>La antigüedad tiene un efecto pequeño. Después, la etiqueta se <strong>sortea</strong> con esa probabilidad: dos máquinas idénticas pueden recibir etiquetas distintas.</p>
+<p><strong>Lo que se obtiene con la semilla de desarrollo.</strong> Con 2000 filas hay 1230 máquinas sin riesgo y 770 en riesgo (38,5 %). En una partición interna 70/30 de esos datos, el área bajo la curva ROC (AUC) es:</p>
+<ul>
+<li>0,500 para la referencia, que predice siempre la clase mayoritaria;</li>
+<li>0,744 para una regresión logística;</li>
+<li>0,875 para un perceptrón multicapa pequeño.</li>
+</ul>
+<p>Ningún predictor por sí solo pasa de 0,69. Estas cifras son una comprobación de que hay señal, no resultados del Módulo 1: la práctica los obtendrá con su propio protocolo.</p>
+</section>
+<section id="sec-imagenes" class="level2" data-number="C.4">
+<h2 data-number="C.4" class="anchored" data-anchor-id="sec-imagenes"><span class="header-section-number">C.4</span> Imágenes de inspección (Módulos 3 y 6)</h2>
+<p><code>generar_imagenes</code> devuelve un <code>LoteImagenes</code> con dos campos alineados fila a fila:</p>
+<ul>
+<li><code>imagenes</code>: array <code>float32</code> de forma <code>(N, 1, 32, 32)</code>, un canal en el formato de PyTorch, con valores entre 0 y 1;</li>
+<li><code>metadatos</code>: una tabla con una fila por imagen.</li>
+</ul>
+<table class="table-striped caption-top table">
+<caption>Metadatos de las imágenes.</caption>
+<colgroup>
+<col style="width: 33%">
+<col style="width: 33%">
+<col style="width: 33%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Columna</th>
+<th>Tipo</th>
+<th>Significado</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>imagen_id</code></td>
+<td>texto</td>
+<td><code>PZ00001-v0</code>, <code>PZ00001-v1</code>…</td>
+</tr>
+<tr class="even">
+<td><code>pieza_id</code></td>
+<td>texto</td>
+<td>Pieza fotografiada; agrupa la original y sus variantes</td>
+</tr>
+<tr class="odd">
+<td><code>variante</code></td>
+<td>entero</td>
+<td>0 para la imagen original; 1, 2… para las variantes</td>
+</tr>
+<tr class="even">
+<td><code>es_original</code></td>
+<td>lógico</td>
+<td><code>True</code> solo en la variante 0</td>
+</tr>
+<tr class="odd">
+<td><code>defecto</code></td>
+<td>texto</td>
+<td><code>sin_defecto</code>, <code>grieta</code> o <code>mancha</code></td>
+</tr>
+</tbody>
+</table>
+<p>Cada pieza tiene una imagen original y, por defecto, dos variantes: la misma imagen girada, reflejada, desplazada, con otro brillo y otro ruido. Las clases están equilibradas entre las piezas originales (200 por clase con los valores por defecto).</p>
+<p>Una variante es la misma pieza vista de otra forma. Si una variante cae en entrenamiento y otra en prueba, la prueba deja de medir piezas nuevas. <strong>Todas las imágenes de una pieza deben ir a la misma partición.</strong></p>
+</section>
+<section id="sec-series" class="level2" data-number="C.5">
+<h2 data-number="C.5" class="anchored" data-anchor-id="sec-series"><span class="header-section-number">C.5</span> Series de sensores (Módulo 4)</h2>
+<p><code>generar_series</code> devuelve una tabla en formato largo: una fila por máquina (<code>MS001</code>, <code>MS002</code>…) y hora. Está ordenada por <code>maquina_id</code> y, dentro de cada máquina, por <code>instante</code>, sin huecos ni horas repetidas. El reloj simulado empieza el lunes 5 de enero de 2026 a las 00:00; las fechas son ficticias.</p>
+<table class="table-striped caption-top table">
+<caption>Esquema de <code>generar_series</code>.</caption>
+<thead>
+<tr class="header">
+<th>Columna</th>
+<th>Unidad</th>
+<th>Tipo</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>maquina_id</code></td>
+<td>—</td>
+<td>texto</td>
+</tr>
+<tr class="even">
+<td><code>instante</code></td>
+<td>fecha y hora (cada hora en punto)</td>
+<td>fecha</td>
+</tr>
+<tr class="odd">
+<td><code>temperatura_c</code></td>
+<td>°C</td>
+<td>decimal</td>
+</tr>
+<tr class="even">
+<td><code>vibracion_mm_s</code></td>
+<td>mm/s (valor eficaz)</td>
+<td>decimal</td>
+</tr>
+<tr class="odd">
+<td><code>presion_bar</code></td>
+<td>bar</td>
+<td>decimal</td>
+</tr>
+<tr class="even">
+<td><code>carga_pct</code></td>
+<td>% de la capacidad nominal</td>
+<td>decimal</td>
+</tr>
+</tbody>
+</table>
+<p>Detrás de cada máquina hay un estado de <strong>degradación</strong> que no se observa directamente:</p>
+<ul>
+<li>crece con el uso, más deprisa con carga alta y en las máquinas más antiguas;</li>
+<li>empuja hacia arriba la temperatura y la vibración y hacia abajo la presión;</li>
+<li>la carga sigue un ciclo diario.</li>
+</ul>
+<p>Cuando hay un mantenimiento, la degradación vuelve a un valor bajo. Por eso las señales muestran caídas bruscas, que forman parte de la serie y no son errores.</p>
+</section>
+<section id="sec-partes" class="level2" data-number="C.6">
+<h2 data-number="C.6" class="anchored" data-anchor-id="sec-partes"><span class="header-section-number">C.6</span> Partes de mantenimiento (Módulo 5)</h2>
+<table class="table-striped caption-top table">
+<caption>Esquema de <code>generar_partes</code>.</caption>
+<colgroup>
+<col style="width: 33%">
+<col style="width: 33%">
+<col style="width: 33%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Columna</th>
+<th>Tipo</th>
+<th>Significado</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>parte_id</code></td>
+<td>texto</td>
+<td><code>PT00001</code>…</td>
+</tr>
+<tr class="even">
+<td><code>plantilla_id</code></td>
+<td>texto</td>
+<td>Plantilla de la que procede el texto, de <code>T01</code> a <code>T10</code></td>
+</tr>
+<tr class="odd">
+<td><code>texto</code></td>
+<td>texto</td>
+<td>Parte breve en español</td>
+</tr>
+<tr class="even">
+<td><code>requiere_intervencion</code></td>
+<td>entero</td>
+<td>1 si el parte describe un problema pendiente; 0 si no</td>
+</tr>
+</tbody>
+</table>
+<p>Cada plantilla tiene dos formas con casi las mismas palabras y etiquetas opuestas. A veces cambia una negación:</p>
+<blockquote class="blockquote">
+<p>«Se revisa el filtro: hay holgura.» (1) frente a «Se revisa el filtro: no hay holgura.» (0)</p>
+</blockquote>
+<p>Otras veces cambia el orden de los hechos y <strong>no</strong> cambia ninguna palabra:</p>
+<blockquote class="blockquote">
+<p>«Primero se ajustó la bomba y después apareció ruido metálico.» (1) frente a «Primero apareció ruido metálico y después se ajustó la bomba.» (0)</p>
+</blockquote>
+<p>Los componentes, los síntomas y las coletillas («Turno de noche.», «Sin otras incidencias.») se sortean. Las clases quedan casi equilibradas: con la semilla de desarrollo, 829 partes con 0 y 771 con 1.</p>
+<p>Un modelo que solo cuenta palabras no puede distinguir las dos formas de las plantillas de orden (<code>T02</code> y <code>T09</code>). Además, aprende reglas como «“no” indica que no hay problema», que fallan en <code>T07</code> («…y no se ha corregido»). Para medir si un modelo generaliza a frases nuevas, y no a plantillas ya vistas, <strong>cada plantilla debe ir entera a una sola partición</strong>.</p>
+</section>
+<section id="sec-proyecto" class="level2" data-number="C.7">
+<h2 data-number="C.7" class="anchored" data-anchor-id="sec-proyecto"><span class="header-section-number">C.7</span> Proyecto integrador</h2>
+<p><code>generar_proyecto</code> simula un conjunto de máquinas (<code>MP001</code>, <code>MP002</code>…) durante <code>n_dias</code> días a partir de un <strong>único estado de degradación compartido</strong>. De él salen a la vez las señales, los partes, las inspecciones y las averías, así que todas las fuentes usan los mismos <code>maquina_id</code>. El resultado, un <code>Proyecto</code>, tiene seis tablas:</p>
+<ul>
+<li><strong><code>sensores</code></strong>: una fila por máquina y hora, con las columnas de <code>generar_series</code>.</li>
+<li><strong><code>partes</code></strong>: una fila por parte escrito, con <code>parte_id</code>, <code>maquina_id</code>, <code>instante_registro</code>, <code>plantilla_id</code>, <code>texto</code> y <code>requiere_intervencion</code>.</li>
+<li><strong><code>inspecciones</code></strong>: una fila por inspección de una pieza, con <code>inspeccion_id</code>, <code>maquina_id</code>, <code>instante</code>, <code>pieza_id</code> y <code>defecto</code>.</li>
+<li><strong><code>imagenes</code></strong>: array <code>float32</code> de forma <code>(N, 1, 32, 32)</code>, alineado fila a fila con <code>inspecciones</code>.</li>
+<li><strong><code>eventos</code></strong>: una fila por mantenimiento, con <code>maquina_id</code>, <code>instante</code> y <code>tipo</code> (<code>preventivo</code> o <code>correctivo</code>).</li>
+<li><strong><code>predicciones</code></strong>: una fila por máquina y fecha de predicción, con <code>maquina_id</code>, <code>instante_prediccion</code> y la etiqueta <code>correctivo_24h</code>.</li>
+</ul>
+<section id="la-etiqueta" class="level3" data-number="C.7.1">
+<h3 data-number="C.7.1" class="anchored" data-anchor-id="la-etiqueta"><span class="header-section-number">C.7.1</span> La etiqueta</h3>
+<p>Las <strong>fechas de predicción</strong> son las 06:00 de cada día, desde el tercero hasta el penúltimo, para que siempre haya al menos 48 horas de historia y 24 horas de futuro simulado.</p>
+<p>La etiqueta <code>correctivo_24h</code> de una máquina en una fecha <code>t</code> vale 1 si esa máquina tiene un mantenimiento <strong>correctivo</strong> en el intervalo (<code>t</code>, <code>t</code> + 24 h], y 0 en otro caso. Los preventivos no cuentan. La etiqueta se calcula solo con la tabla <code>eventos</code>, mediante <code>etiquetar_correctivo_24h</code>.</p>
+</section>
+<section id="qué-se-puede-usar-en-cada-fecha" class="level3" data-number="C.7.2">
+<h3 data-number="C.7.2" class="anchored" data-anchor-id="qué-se-puede-usar-en-cada-fecha"><span class="header-section-number">C.7.2</span> Qué se puede usar en cada fecha</h3>
+<p>En una fecha de predicción <code>t</code> solo están disponibles:</p>
+<ul>
+<li>las medidas de <code>sensores</code> con <code>instante</code> ≤ <code>t</code>;</li>
+<li>los <code>partes</code> con <code>instante_registro</code> ≤ <code>t</code>;</li>
+<li>las <code>inspecciones</code> (y sus imágenes) con <code>instante</code> ≤ <code>t</code>.</li>
+</ul>
+<p>La tabla <code>eventos</code> <strong>no es un predictor</strong>: describe el futuro que se quiere predecir. Tres decisiones del simulador evitan que la información futura se cuele en esas fuentes:</p>
+<ul>
+<li><strong>Las medidas no dependen del futuro.</strong> Las señales de una hora dependen solo de la degradación hasta esa hora. Simular más días no cambia nada de lo ya simulado.</li>
+<li><strong>Los eventos ocurren entre dos medidas.</strong> Un evento de la hora <code>h</code> ocurre después de su medida y se registra a las <code>h</code>:30. Por eso nunca coincide con una fecha de predicción.</li>
+<li><strong>Los partes de avería son posteriores a la avería.</strong> Los partes que describen una reparación (plantillas <code>R01</code> y <code>R02</code>) se registran entre 1 y 6 horas después del evento correctivo. En una fecha anterior a la avería todavía no existen.</li>
+</ul>
+<p><strong>Lo que se obtiene con la semilla de desarrollo</strong> (30 máquinas y 60 días):</p>
+<ul>
+<li>43 200 medidas, 1304 partes y 898 inspecciones;</li>
+<li>119 correctivos y 54 preventivos;</li>
+<li>1710 filas de <code>predicciones</code>, de las que 116 tienen etiqueta 1 (6,8 %).</li>
+</ul>
+<p>Medida a medida, la señal de un sensor en <code>t</code> alcanza un AUC de entre 0,82 y 0,84: hay señal, pero no basta una regla trivial.</p>
+</section>
+<section id="lote-de-desarrollo-y-lote-final" class="level3" data-number="C.7.3">
+<h3 data-number="C.7.3" class="anchored" data-anchor-id="lote-de-desarrollo-y-lote-final"><span class="header-section-number">C.7.3</span> Lote de desarrollo y lote final</h3>
+<p>El <a href="../notebooks/07_proyecto_integrador/practica.html">proyecto integrador</a> usa dos lotes del mismo simulador, con el mismo calendario: 60 días desde el 5 de enero de 2026, con fechas de predicción del 7 de enero al 4 de marzo (57 por máquina).</p>
+<ul>
+<li><strong>Lote de desarrollo.</strong> Semilla 2026 y 120 máquinas (<code>MP001</code> a <code>MP120</code>): 6840 filas de <code>predicciones</code>, 448 de ellas con etiqueta 1. Todo el trabajo (variables, modelos, combinación y regla de alertas) se hace con él. Se reparte <strong>por máquina</strong>, con una permutación de semilla 2026: 80 máquinas a entrenamiento (4560 filas, 289 positivas) y 40 a validación (2280 filas, 159 positivas). Las dos particiones <strong>comparten el mismo periodo</strong>: lo que no cruza la frontera es la máquina, no la fecha.</li>
+<li><strong>Lote final.</strong> Semilla 3031 y 40 máquinas nuevas, renombradas de <code>MF001</code> a <code>MF040</code> para que no se confundan con las de desarrollo: 2280 filas, 136 de ellas con etiqueta 1. Su semilla, su tamaño y su prefijo se fijaron antes de generarlo, junto con el procedimiento completo, y se evaluó una sola vez.</li>
+</ul>
+<p>Este protocolo no es el corte cronológico del Módulo 4 (ver <a href="#particiones">Particiones</a>): mide si el procedimiento sirve para <strong>máquinas nuevas del mismo simulador y del mismo periodo</strong>, no si se mantiene cuando pasa el tiempo. El orden temporal se respeta <strong>dentro de cada fila</strong>: sus variables solo usan datos de instante ≤ <code>t</code>.</p>
+<p><strong>Comprobación por truncamiento.</strong> El proyecto lo verifica en una muestra: elige al azar 60 filas de validación y, para cada una, recorta los sensores, las inspecciones y los partes de su máquina a instante ≤ <code>t</code> (los partes, por <code>instante_registro</code>). Con esas tablas cortadas recalcula, con una implementación lenta y directa, la ventana de sensores de 48 horas y la última inspección y el último parte de las 72 horas previas, y comprueba que coinciden con las variables calculadas a partir de las tablas completas. Las 60 filas coinciden. Es una comprobación por muestreo de cómo se construyen las variables con los datos del simulador, no una prueba sobre todas las filas ni sobre registros reales, cuyos retrasos habría que comprobar aparte.</p>
+</section>
+</section>
+<section id="particiones" class="level2" data-number="C.8">
+<h2 data-number="C.8" class="anchored" data-anchor-id="particiones"><span class="header-section-number">C.8</span> Particiones</h2>
+<p>Las funciones del módulo <code>dl_toolkit.splits</code> aplican cada regla, y sus comprobaciones detienen la práctica con un error si la regla no se cumple:</p>
+<ul>
+<li><strong>Instantánea.</strong> Las filas son máquinas independientes: basta una partición aleatoria, estratificada por la clase.</li>
+<li><strong>Imágenes.</strong> Una pieza y todas sus variantes van a la misma partición: <code>particion_por_grupos</code> y <code>comprobar_grupos_disjuntos</code>, con <code>pieza_id</code>.</li>
+<li><strong>Partes.</strong> Cada plantilla va a una sola partición: las mismas funciones, con <code>plantilla_id</code>.</li>
+<li><strong>Series (Módulo 4).</strong> Las ventanas se reparten en tramos de tiempo sucesivos, con un hueco entre tramos, y se descartan las que cruzan una frontera: <code>crear_ventanas</code>, <code>particion_cronologica</code> y <code>comprobar_ventanas_separadas</code>.</li>
+<li><strong>Proyecto.</strong> El desarrollo se reparte por máquina entre entrenamiento y validación, y ninguna máquina de desarrollo aparece en el lote final: <code>comprobar_grupos_disjuntos</code>, con <code>maquina_id</code>, en los dos casos.</li>
+</ul>
+<p>Las dos reglas responden a preguntas distintas:</p>
+<ul>
+<li>La <strong>partición cronológica del Módulo 4</strong> usa las mismas máquinas en entrenamiento, validación y prueba, en tramos de tiempo sucesivos y con un hueco entre ellos. Mide cómo predice el modelo el futuro de máquinas que ya conoce.</li>
+<li>El <strong>protocolo del proyecto</strong> usa máquinas distintas en un periodo compartido: entrenamiento y validación cubren las mismas fechas, y el lote final, máquinas nuevas del mismo simulador. Mide si el procedimiento sirve para máquinas que el modelo nunca ha visto. No mide si sigue funcionando meses después: para eso haría falta además un corte en el tiempo.</li>
+</ul>
+</section>
+<section id="ruido-introducido-a-propósito" class="level2" data-number="C.9">
+<h2 data-number="C.9" class="anchored" data-anchor-id="ruido-introducido-a-propósito"><span class="header-section-number">C.9</span> Ruido introducido a propósito</h2>
+<ul>
+<li><strong>Ruido de medida.</strong> Los predictores de la instantánea y las señales de los sensores se observan con ruido, así que lo medido no es exactamente el estado real.</li>
+<li><strong>Etiquetas sorteadas.</strong> En la instantánea, <code>en_riesgo</code> se sortea con una probabilidad. En el proyecto, las averías se sortean con una tasa que crece con la degradación. Ningún modelo puede acertarlas todas: existe un error mínimo que no depende del modelo.</li>
+<li><strong>Variación sin significado.</strong> Las variantes de las imágenes cambian giro, reflejo, posición, brillo y ruido, pero no el defecto. Las coletillas de los partes («Turno de mañana.», «Sin otras incidencias.») no cambian la etiqueta.</li>
+<li><strong>Componentes y síntomas sorteados.</strong> En los partes del proyecto, el componente y el síntoma no siguen a la degradación; solo la forma del parte (problema o no) depende de ella.</li>
+</ul>
+</section>
+<section id="limitaciones" class="level2" data-number="C.10">
+<h2 data-number="C.10" class="anchored" data-anchor-id="limitaciones"><span class="header-section-number">C.10</span> Limitaciones</h2>
+<ul>
+<li><strong>Todo es una simplificación.</strong> Las relaciones son funciones sencillas elegidas para enseñar; una planta real tiene más variables, sensores que fallan, datos ausentes y cambios de comportamiento.</li>
+<li><strong>No hay datos ausentes, valores imposibles ni errores de registro.</strong> Las prácticas no enseñan a limpiar datos; eso se trató en la Parte 2.</li>
+<li><strong>Los textos son poco variados.</strong> Proceden de diez plantillas con vocabulario cerrado. Sirven para estudiar la negación y el orden, no para medir la comprensión del lenguaje.</li>
+<li><strong>Las imágenes son muy pequeñas.</strong> Son de 32 × 32 píxeles en escala de grises y tienen dos tipos de defecto dibujados por el simulador.</li>
+<li><strong>Las fechas son ficticias.</strong> No hay estacionalidad semanal ni anual, solo un ciclo diario de carga.</li>
+<li><strong>Las cifras de este apéndice comprueban la señal, no la anticipan.</strong> Los resultados de cada práctica se obtendrán con su propio protocolo.</li>
+</ul>
+
+
+</section>
+
+</main> <!-- /main -->
+<script>
+/* Navegación del libro (F5.2). Se carga al final de cada página desde
+   _quarto.yml (format.html.include-after-body). Solo complementa el menú
+   lateral nativo de Quarto; no cambia su estructura ni su plegado.
+
+   1. Teclado: Quarto genera las cabeceras de grupo («4 Inferencia») como
+      enlaces sin href, que no reciben el foco. Se convierten en botones
+      accesibles (tabindex, role, aria-controls) que se activan con Intro o
+      Espacio; el plegado lo sigue haciendo Bootstrap (data-bs-toggle). La
+      flecha duplicada queda fuera del orden de tabulación.
+   2. Pie de página «anterior / siguiente»: como el menú usa etiquetas cortas
+      («Práctica»), se les antepone el grupo: «4 Inferencia · Práctica». */
+function mejorarNavegacion() {
+  "use strict";
+  var sidebar = document.getElementById("quarto-sidebar");
+  if (!sidebar) return;
+
+  sidebar.querySelectorAll(".sidebar-item-section > .sidebar-item-container").forEach(function (box) {
+    var label = box.querySelector("a.sidebar-item-text[data-bs-toggle='collapse']");
+    var toggle = box.querySelector("a.sidebar-item-toggle");
+    if (!label) return;
+    var target = (label.getAttribute("data-bs-target") || "").replace("#", "");
+    label.setAttribute("role", "button");
+    label.setAttribute("tabindex", "0");
+    if (target) label.setAttribute("aria-controls", target);
+    label.addEventListener("keydown", function (event) {
+      if (event.key === "Enter" || event.key === " ") {
+        event.preventDefault();
+        label.click();
+      }
+    });
+    if (toggle) {
+      toggle.setAttribute("tabindex", "-1");
+      toggle.setAttribute("aria-hidden", "true");
+      toggle.removeAttribute("role");
+    }
+  });
+
+  document.querySelectorAll(".nav-page a.pagination-link").forEach(function (link) {
+    var match = Array.prototype.find.call(sidebar.querySelectorAll("a.sidebar-link[href]"), function (a) {
+      return a.href === link.href;
+    });
+    var section = match && match.closest(".sidebar-item-section");
+    var group = section && section.querySelector(":scope > .sidebar-item-container .menu-text");
+    var title = link.querySelector(".chapter-title");
+    if (!group || !title) return;
+    var nombre = group.cloneNode(true);
+    nombre.querySelectorAll(".eb-menu-count").forEach(function (n) { n.remove(); }); // contador de F5.3
+    var full = nombre.textContent.trim() + " · " + title.textContent.trim();
+    title.textContent = full;
+    link.setAttribute("aria-label", full);
+  });
+}
+
+// El pie «anterior / siguiente» se escribe después de este script: esperar al DOM completo.
+if (document.readyState === "loading") {
+  document.addEventListener("DOMContentLoaded", mejorarNavegacion);
+} else {
+  mejorarNavegacion();
+}
+
+/* F5.3: cuestionarios y progreso. Un único archivo compartido
+   (assets/curso.js, copiado como recurso en _quarto.yml) que se carga desde
+   la raíz del libro con la ruta relativa que Quarto publica en
+   <meta name="quarto:offset">. */
+(function () {
+  var meta = document.querySelector('meta[name="quarto:offset"]');
+  var script = document.createElement("script");
+  script.src = (meta ? meta.getAttribute("content") : "./") + "assets/curso.js";
+  document.body.appendChild(script);
+})();
+</script>
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "Copiado");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "Copiado");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp('/' + window.location.host + '/');
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+     var links = window.document.querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+        }
+      }
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          let top = null;
+          let height = null;
+          let parent = null;
+          if (lineIds.length > 0) {
+              //compute the position of the single el (top and bottom and make a div)
+              const el = window.document.getElementById(lineIds[0]);
+              top = el.offsetTop;
+              height = el.offsetHeight;
+              parent = el.parentElement.parentElement;
+            if (lineIds.length > 1) {
+              const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+              const bottom = lastEl.offsetTop + lastEl.offsetHeight;
+              height = bottom - top;
+            }
+            if (top !== null && height !== null && parent !== null) {
+              // cook up a div (if necessary) and position it 
+              let div = window.document.getElementById("code-annotation-line-highlight");
+              if (div === null) {
+                div = window.document.createElement("div");
+                div.setAttribute("id", "code-annotation-line-highlight");
+                div.style.position = 'absolute';
+                parent.appendChild(div);
+              }
+              div.style.top = top - 2 + "px";
+              div.style.height = height + 4 + "px";
+              div.style.left = 0;
+              let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+              if (gutterDiv === null) {
+                gutterDiv = window.document.createElement("div");
+                gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+                gutterDiv.style.position = 'absolute';
+                const codeCell = window.document.getElementById(targetCell);
+                const gutter = codeCell.querySelector('.code-annotation-gutter');
+                gutter.appendChild(gutterDiv);
+              }
+              gutterDiv.style.top = top - 2 + "px";
+              gutterDiv.style.height = height + 4 + "px";
+            }
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+<nav class="page-navigation">
+  <div class="nav-page nav-page-previous">
+      <a href="../apendices/lectura_critica.html" class="pagination-link" aria-label="Lectura crítica">
+        <i class="bi bi-arrow-left-short"></i> <span class="nav-page-text"><span class="chapter-number">B</span>&nbsp; <span class="chapter-title">Lectura crítica</span></span>
+      </a>          
+  </div>
+  <div class="nav-page nav-page-next">
+      <a href="../apendices/ampliaciones.html" class="pagination-link" aria-label="Ampliaciones">
+        <span class="nav-page-text"><span class="chapter-number">D</span>&nbsp; <span class="chapter-title">Ampliaciones</span></span> <i class="bi bi-arrow-right-short"></i>
+      </a>
+  </div>
+</nav>
+</div> <!-- /content -->
+
+
+
+
+<footer class="footer"><div class="nav-footer"><div class="nav-footer-center"><div class="toc-actions d-sm-block d-md-none"><ul><li><a href="https://github.com/JulioUQ/curso-deep-learning/issues/new" class="toc-action"><i class="bi bi-github"></i>Informar sobre problema</a></li></ul></div></div></div></footer></body></html>

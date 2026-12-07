@@ -1,0 +1,1210 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="es" xml:lang="es"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.10.18">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+
+<title>8&nbsp; Secuencias y redes recurrentes – Deep Learning con Python</title>
+<style>
+/* Default styles provided by pandoc.
+** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+*/
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: 1.5em;}
+div.column{flex: auto;}
+@media screen {
+div.columns{gap: min(4vw, 1.5em);}
+div.column{overflow-x: auto;}
+}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+</style>
+
+
+<script src="../../site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="../../site_libs/quarto-nav/headroom.min.js"></script>
+<script src="../../site_libs/clipboard/clipboard.min.js"></script>
+<script src="../../site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="../../site_libs/quarto-search/fuse.min.js"></script>
+<script src="../../site_libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="../../">
+<link href="../../notebooks/04_redes_recurrentes/practica.html" rel="next">
+<link href="../../notebooks/03_redes_convolucionales/practica.html" rel="prev">
+<script src="../../site_libs/quarto-html/quarto.js" type="module"></script>
+<script src="../../site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="../../site_libs/quarto-html/popper.min.js"></script>
+<script src="../../site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="../../site_libs/quarto-html/anchor.min.js"></script>
+<link href="../../site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="../../site_libs/quarto-html/quarto-syntax-highlighting-64a204ab8560d761af7679ceaba22944.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<script src="../../site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="../../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="../../site_libs/bootstrap/bootstrap-816dd27da671f9fba5c49f66be31298f.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<script id="quarto-search-options" type="application/json">{
+  "location": "sidebar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "start",
+  "type": "textbox",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "show-item-context": false,
+  "language": {
+    "search-no-results-text": "No se han encontrado resultados",
+    "search-matching-documents-text": "documentos encontrados",
+    "search-copy-link-title": "Copiar el enlace en la búsqueda",
+    "search-hide-matches-text": "Ocultar resultados adicionales",
+    "search-more-match-text": "resultado adicional en este documento",
+    "search-more-matches-text": "resultados adicionales en este documento",
+    "search-clear-button-title": "Borrar",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "Cancelar",
+    "search-submit-button-title": "Enviar",
+    "search-label": "Buscar"
+  }
+}</script>
+<script src="../../site_libs/quarto-diagram/mermaid.min.js"></script>
+<script src="../../site_libs/quarto-diagram/mermaid-init.js"></script>
+<link href="../../site_libs/quarto-diagram/mermaid.css" rel="stylesheet">
+
+  <script src="https://cdnjs.cloudflare.com/polyfill/v3/polyfill.min.js?features=es6"></script>
+  <script defer="" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-chtml.js" type="text/javascript"></script>
+
+<script type="text/javascript">
+const typesetMath = (el) => {
+  if (window.MathJax) {
+    // MathJax Typeset
+    window.MathJax.typeset([el]);
+  } else if (window.katex) {
+    // KaTeX Render
+    var mathElements = el.getElementsByClassName("math");
+    var macros = [];
+    for (var i = 0; i < mathElements.length; i++) {
+      var texText = mathElements[i].firstChild;
+      if (mathElements[i].tagName == "SPAN" && texText && texText.data) {
+        window.katex.render(texText.data, mathElements[i], {
+          displayMode: mathElements[i].classList.contains('display'),
+          throwOnError: false,
+          macros: macros,
+          fleqn: false
+        });
+      }
+    }
+  }
+}
+window.Quarto = {
+  typesetMath
+};
+</script>
+
+<link rel="stylesheet" href="../../styles.css">
+</head>
+
+<body class="nav-sidebar floating quarto-light">
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top">
+  <nav class="quarto-secondary-nav">
+    <div class="container-fluid d-flex">
+      <button type="button" class="quarto-btn-toggle btn" data-bs-toggle="collapse" role="button" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Alternar barra lateral" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+        <i class="bi bi-layout-text-sidebar-reverse"></i>
+      </button>
+        <nav class="quarto-page-breadcrumbs" aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="../../notebooks/04_redes_recurrentes/teoria.html">4&nbsp;Secuencias y redes recurrentes</a></li><li class="breadcrumb-item"><a href="../../notebooks/04_redes_recurrentes/teoria.html"><span class="chapter-number">8</span>&nbsp; <span class="chapter-title">Teoría</span></a></li></ol></nav>
+        <a class="flex-grow-1" role="navigation" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Alternar barra lateral" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">      
+        </a>
+      <button type="button" class="btn quarto-search-button" aria-label="Buscar" onclick="window.quartoOpenSearch();">
+        <i class="bi bi-search"></i>
+      </button>
+    </div>
+  </nav>
+</header>
+<!-- content -->
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article">
+<!-- sidebar -->
+  <nav id="quarto-sidebar" class="sidebar collapse collapse-horizontal quarto-sidebar-collapse-item sidebar-navigation floating overflow-auto">
+    <div class="pt-lg-2 mt-2 text-left sidebar-header sidebar-header-stacked">
+      <a href="../../index.html" class="sidebar-logo-link">
+      <img src="../../assets/logo.svg" alt="Logotipo del curso: una red neuronal de tres capas con un camino resaltado de la entrada a la salida" class="sidebar-logo light-content py-0 d-lg-inline d-none">
+      <img src="../../assets/logo.svg" alt="Logotipo del curso: una red neuronal de tres capas con un camino resaltado de la entrada a la salida" class="sidebar-logo dark-content py-0 d-lg-inline d-none">
+      </a>
+    <div class="sidebar-title mb-0 py-0">
+      <a href="../../">Deep Learning con Python</a> 
+        <div class="sidebar-tools-main">
+    <a href="https://github.com/JulioUQ/curso-deep-learning" title="Ejecutar el código" class="quarto-navigation-tool px-1" aria-label="Ejecutar el código"><i class="bi bi-github"></i></a>
+</div>
+    </div>
+      </div>
+        <div class="mt-2 flex-shrink-0 align-items-center">
+        <div class="sidebar-search">
+        <div id="quarto-search" class="" title="Buscar"></div>
+        </div>
+        </div>
+    <div class="sidebar-menu-container"> 
+    <ul class="list-unstyled mt-1">
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../index.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">1</span>&nbsp; <span class="chapter-title">Inicio</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-1" role="navigation" aria-expanded="false">
+ <span class="menu-text">1&nbsp;Fundamentos de las redes neuronales</span></a>
+          <a class="sidebar-item-toggle text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-1" role="navigation" aria-expanded="false" aria-label="Alternar sección">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-1" class="collapse list-unstyled sidebar-section depth1 ">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../notebooks/01_fundamentos_redes/teoria.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">2</span>&nbsp; <span class="chapter-title">Teoría</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../notebooks/01_fundamentos_redes/practica.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">3</span>&nbsp; <span class="chapter-title">Práctica</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-2" role="navigation" aria-expanded="false">
+ <span class="menu-text">2&nbsp;Entrenamiento y regularización</span></a>
+          <a class="sidebar-item-toggle text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-2" role="navigation" aria-expanded="false" aria-label="Alternar sección">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-2" class="collapse list-unstyled sidebar-section depth1 ">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../notebooks/02_entrenamiento_redes/teoria.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">4</span>&nbsp; <span class="chapter-title">Teoría</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../notebooks/02_entrenamiento_redes/practica.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">5</span>&nbsp; <span class="chapter-title">Práctica</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-3" role="navigation" aria-expanded="false">
+ <span class="menu-text">3&nbsp;Redes convolucionales</span></a>
+          <a class="sidebar-item-toggle text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-3" role="navigation" aria-expanded="false" aria-label="Alternar sección">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-3" class="collapse list-unstyled sidebar-section depth1 ">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../notebooks/03_redes_convolucionales/teoria.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">6</span>&nbsp; <span class="chapter-title">Teoría</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../notebooks/03_redes_convolucionales/practica.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">7</span>&nbsp; <span class="chapter-title">Práctica</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-4" role="navigation" aria-expanded="true">
+ <span class="menu-text">4&nbsp;Secuencias y redes recurrentes</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-4" role="navigation" aria-expanded="true" aria-label="Alternar sección">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-4" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../notebooks/04_redes_recurrentes/teoria.html" class="sidebar-item-text sidebar-link active">
+ <span class="menu-text"><span class="chapter-number">8</span>&nbsp; <span class="chapter-title">Teoría</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../notebooks/04_redes_recurrentes/practica.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">9</span>&nbsp; <span class="chapter-title">Práctica</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-5" role="navigation" aria-expanded="false">
+ <span class="menu-text">5&nbsp;Atención y transformadores</span></a>
+          <a class="sidebar-item-toggle text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-5" role="navigation" aria-expanded="false" aria-label="Alternar sección">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-5" class="collapse list-unstyled sidebar-section depth1 ">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../notebooks/05_transformadores/teoria.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">10</span>&nbsp; <span class="chapter-title">Teoría</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../notebooks/05_transformadores/practica.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">11</span>&nbsp; <span class="chapter-title">Práctica</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-6" role="navigation" aria-expanded="false">
+ <span class="menu-text">6&nbsp;Modelos generativos</span></a>
+          <a class="sidebar-item-toggle text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-6" role="navigation" aria-expanded="false" aria-label="Alternar sección">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-6" class="collapse list-unstyled sidebar-section depth1 ">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../notebooks/06_modelos_generativos/teoria.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">12</span>&nbsp; <span class="chapter-title">Teoría</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../notebooks/06_modelos_generativos/practica.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">13</span>&nbsp; <span class="chapter-title">Práctica</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-7" role="navigation" aria-expanded="false">
+ <span class="menu-text">Proyecto integrador</span></a>
+          <a class="sidebar-item-toggle text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-7" role="navigation" aria-expanded="false" aria-label="Alternar sección">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-7" class="collapse list-unstyled sidebar-section depth1 ">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../notebooks/07_proyecto_integrador/practica.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">14</span>&nbsp; <span class="chapter-title">Mantenimiento correctivo en 24 horas</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-8" role="navigation" aria-expanded="false">
+ <span class="menu-text">Apéndices</span></a>
+          <a class="sidebar-item-toggle text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-8" role="navigation" aria-expanded="false" aria-label="Alternar sección">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-8" class="collapse list-unstyled sidebar-section depth1 ">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../apendices/que_arquitectura_usar.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">A</span>&nbsp; <span class="chapter-title">¿Qué arquitectura usar?</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../apendices/lectura_critica.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">B</span>&nbsp; <span class="chapter-title">Lectura crítica</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../apendices/datos_planta.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">C</span>&nbsp; <span class="chapter-title">Datos de la planta</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../apendices/ampliaciones.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">D</span>&nbsp; <span class="chapter-title">Ampliaciones</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../apendices/notacion.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">E</span>&nbsp; <span class="chapter-title">Notación</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../apendices/glosario.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">F</span>&nbsp; <span class="chapter-title">Glosario</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+    </ul>
+    </div>
+</nav>
+<div id="quarto-sidebar-glass" class="quarto-sidebar-collapse-item" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item"></div>
+<!-- margin-sidebar -->
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <nav id="TOC" role="doc-toc" class="toc-active">
+    <h2 id="toc-title">Tabla de contenidos</h2>
+   
+  <ul>
+  <li><a href="#introducción" id="toc-introducción" class="nav-link active" data-scroll-target="#introducción"><span class="header-section-number">8.1</span> Introducción</a></li>
+  <li><a href="#ventana-horizonte-e-instante-de-pronóstico" id="toc-ventana-horizonte-e-instante-de-pronóstico" class="nav-link" data-scroll-target="#ventana-horizonte-e-instante-de-pronóstico"><span class="header-section-number">8.2</span> Ventana, horizonte e instante de pronóstico</a></li>
+  <li><a href="#referencias-sencillas" id="toc-referencias-sencillas" class="nav-link" data-scroll-target="#referencias-sencillas"><span class="header-section-number">8.3</span> Referencias sencillas</a></li>
+  <li><a href="#el-estado-recurrente" id="toc-el-estado-recurrente" class="nav-link" data-scroll-target="#el-estado-recurrente"><span class="header-section-number">8.4</span> El estado recurrente</a></li>
+  <li><a href="#entrenar-a-través-del-tiempo" id="toc-entrenar-a-través-del-tiempo" class="nav-link" data-scroll-target="#entrenar-a-través-del-tiempo"><span class="header-section-number">8.5</span> Entrenar a través del tiempo</a></li>
+  <li><a href="#las-puertas-de-lstm-y-gru" id="toc-las-puertas-de-lstm-y-gru" class="nav-link" data-scroll-target="#las-puertas-de-lstm-y-gru"><span class="header-section-number">8.6</span> Las puertas de LSTM y GRU</a></li>
+  <li><a href="#validación-cronológica" id="toc-validación-cronológica" class="nav-link" data-scroll-target="#validación-cronológica"><span class="header-section-number">8.7</span> Validación cronológica</a></li>
+  <li><a href="#autoevaluación" id="toc-autoevaluación" class="nav-link" data-scroll-target="#autoevaluación"><span class="header-section-number">8.8</span> Autoevaluación</a></li>
+  <li><a href="#cierre" id="toc-cierre" class="nav-link" data-scroll-target="#cierre"><span class="header-section-number">8.9</span> Cierre</a></li>
+  </ul>
+<div class="toc-actions"><ul><li><a href="https://github.com/JulioUQ/curso-deep-learning/issues/new" class="toc-action"><i class="bi bi-github"></i>Informar sobre problema</a></li></ul></div></nav>
+    </div>
+<!-- main -->
+<main class="content" id="quarto-document-content">
+
+<header id="title-block-header" class="quarto-title-block default"><nav class="quarto-page-breadcrumbs quarto-title-breadcrumbs d-none d-lg-block" aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="../../notebooks/04_redes_recurrentes/teoria.html">4&nbsp;Secuencias y redes recurrentes</a></li><li class="breadcrumb-item"><a href="../../notebooks/04_redes_recurrentes/teoria.html"><span class="chapter-number">8</span>&nbsp; <span class="chapter-title">Teoría</span></a></li></ol></nav>
+<div class="quarto-title">
+<h1 class="title"><span class="chapter-number">8</span>&nbsp; <span class="chapter-title">Secuencias y redes recurrentes</span></h1>
+</div>
+
+
+
+<div class="quarto-title-meta">
+
+    
+  
+    
+  </div>
+  
+
+
+</header>
+
+
+<div class="callout callout-style-simple callout-note callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Nota</span>Objetivos del módulo
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<ul>
+<li>Distinguir la longitud de la ventana del horizonte de pronóstico y señalar qué datos están disponibles en el instante de pronóstico.</li>
+<li>Construir referencias sencillas, persistencia y estacional, y usarlas como listón para cualquier modelo.</li>
+<li>Explicar cómo una red recurrente actualiza su estado paso a paso con pesos compartidos en el tiempo.</li>
+<li>Describir el entrenamiento a través del tiempo y por qué cuesta mantener información de pasos lejanos.</li>
+<li>Explicar qué aportan las puertas de LSTM y GRU, sin dar por hecho que siempre rindan mejor.</li>
+<li>Diseñar una validación cronológica con hueco entre particiones y distinguir el pronóstico de máquinas conocidas de la generalización a máquinas nuevas.</li>
+</ul>
+</div>
+</div>
+<section id="introducción" class="level2" data-number="8.1">
+<h2 data-number="8.1" class="anchored" data-anchor-id="introducción"><span class="header-section-number">8.1</span> Introducción</h2>
+<p>En el <a href="../../notebooks/03_redes_convolucionales/teoria.html">Módulo 3</a> vimos que una red convolucional aprovecha la estructura <strong>espacial</strong> de una imagen: los píxeles vecinos están relacionados, y el mismo filtro sirve en cualquier posición. Muchos datos de la planta tienen otra estructura, la <strong>temporal</strong>. Los sensores de cada máquina miden cada hora la temperatura, la vibración, la presión y la carga, y cada lectura depende de las anteriores: la carga sigue un ciclo diario, la degradación hace subir la temperatura durante días y un mantenimiento la devuelve de golpe a un valor bajo.</p>
+<p>Con estos datos, la pregunta típica es un <strong>pronóstico</strong>: a partir de lo medido hasta ahora, ¿qué temperatura tendrá la máquina en cada una de las próximas 24 horas? Para responderla hay que resolver tres cuestiones que no aparecían en los módulos anteriores:</p>
+<ul>
+<li><strong>Qué datos se pueden usar.</strong> En el instante del pronóstico solo existe el pasado. Cualquier dato posterior, aunque esté en la tabla, es información que el modelo no tendría en la planta.</li>
+<li><strong>Cómo resumir el pasado.</strong> Las redes recurrentes recorren la secuencia hora a hora y van actualizando un <strong>estado</strong>, con los mismos pesos en cada paso, igual que la convolución reutiliza un filtro en cada posición.</li>
+<li><strong>Cómo evaluar sin hacer trampa.</strong> Las observaciones de una serie no son independientes: repartirlas al azar entre entrenamiento y prueba mezcla el pasado con el futuro.</li>
+</ul>
+<p>El mapa resume el recorrido de un pronóstico con una red recurrente.</p>
+<div class="cell" data-layout-align="default">
+<div class="cell-output-display">
+<div>
+<p></p><figure class="figure"><p></p>
+<div>
+<pre class="mermaid mermaid-js">flowchart TD
+    A[Historial de la&lt;br/&gt;máquina hasta t] --&gt; B[Ventana:&lt;br/&gt;últimas L horas]
+    B --&gt; C[Estado recurrente:&lt;br/&gt;se actualiza&lt;br/&gt;hora a hora]
+    C --&gt; D[Último estado:&lt;br/&gt;resumen de&lt;br/&gt;la ventana]
+    D --&gt; E[Capa lineal]
+    E --&gt; F[Temperatura de&lt;br/&gt;t+1 a t+24]
+</pre>
+</div>
+<p></p></figure><p></p>
+</div>
+</div>
+</div>
+</section>
+<section id="ventana-horizonte-e-instante-de-pronóstico" class="level2" data-number="8.2">
+<h2 data-number="8.2" class="anchored" data-anchor-id="ventana-horizonte-e-instante-de-pronóstico"><span class="header-section-number">8.2</span> Ventana, horizonte e instante de pronóstico</h2>
+<p><strong>Intuición.</strong> Pronosticar exige fijar tres cosas: <strong>cuándo</strong> se pronostica, <strong>cuánto pasado</strong> se mira y <strong>cuánto futuro</strong> se predice. Confundirlas es una de las formas más habituales de usar, sin darse cuenta, información que no estaría disponible.</p>
+<p><strong>Formalización.</strong> Sea <span class="math inline">\(y_t\)</span> la temperatura medida en la hora <span class="math inline">\(t\)</span> y <span class="math inline">\(x_t\)</span> el vector de las cuatro señales de esa hora.</p>
+<ul>
+<li>El <strong>instante de pronóstico</strong> <span class="math inline">\(t\)</span> es la última hora cuya medida ya conocemos.</li>
+<li>La <strong>ventana</strong> de longitud <span class="math inline">\(L\)</span> son las entradas <span class="math inline">\(x_{t-L+1}, \dots, x_t\)</span>: las <span class="math inline">\(L\)</span> últimas horas, incluida la propia <span class="math inline">\(t\)</span>.</li>
+<li>El <strong>horizonte</strong> <span class="math inline">\(h\)</span> indica cuántas horas después de <span class="math inline">\(t\)</span> está el valor que se predice. Con horizontes de 1 a <span class="math inline">\(H\)</span>, el modelo produce <span class="math inline">\(\hat y_{t+1}, \dots, \hat y_{t+H}\)</span>.</li>
+</ul>
+<p>En el curso usamos un pronóstico <strong>directo con varias salidas</strong>: la red produce de una vez los 24 valores, uno por horizonte. La alternativa, predecir solo la hora siguiente y realimentar la predicción para llegar más lejos, acumula los errores de cada paso.</p>
+<p><strong>Ejemplo con horas concretas.</strong> El 12 de febrero a las 14:00 acaba de llegar la medida de esa hora. Con una ventana de <span class="math inline">\(L = 6\)</span> horas y horizonte <span class="math inline">\(H = 24\)</span>:</p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 50%">
+<col style="width: 50%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Papel</th>
+<th>Horas</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Entradas disponibles (ventana)</td>
+<td>del 12 de febrero a las 09:00 al 12 de febrero a las 14:00 (6 medidas)</td>
+</tr>
+<tr class="even">
+<td>Instante de pronóstico <span class="math inline">\(t\)</span></td>
+<td>12 de febrero, 14:00</td>
+</tr>
+<tr class="odd">
+<td>Valores que se quieren predecir</td>
+<td>del 12 de febrero a las 15:00 al 13 de febrero a las 14:00 (24 valores)</td>
+</tr>
+</tbody>
+</table>
+<p>La medida de las 15:00 todavía no existe a las 14:00: no puede ser una entrada. Si la ventana fuera de 48 horas, empezaría el 10 de febrero a las 15:00, pero se predecirían las mismas 24 horas. Por eso la longitud de la ventana y el horizonte se eligen por separado: la primera es una decisión sobre el modelo; el segundo viene dado por la pregunta.</p>
+<p><strong>Error frecuente.</strong> Calcular un predictor con datos de todo el día, como la media diaria de la temperatura, y usarlo para predecir horas de ese mismo día. Para pronosticar las 18:00 desde las 14:00, la media del día incluye horas que todavía no han ocurrido.</p>
+</section>
+<section id="referencias-sencillas" class="level2" data-number="8.3">
+<h2 data-number="8.3" class="anchored" data-anchor-id="referencias-sencillas"><span class="header-section-number">8.3</span> Referencias sencillas</h2>
+<p>Antes de entrenar una red conviene saber cuánto aciertan dos reglas que no aprenden nada:</p>
+<ul>
+<li><strong>Persistencia:</strong> el futuro será igual que el presente, <span class="math inline">\(\hat y_{t+h} = y_t\)</span>. Suele ser difícil de superar a una hora vista.</li>
+<li><strong>Estacional de 24 horas:</strong> cada hora será igual que la misma hora del día anterior, <span class="math inline">\(\hat y_{t+h} = y_{t+h-24}\)</span>. Para <span class="math inline">\(h = 1, \dots, 24\)</span>, la hora usada va de <span class="math inline">\(t - 23\)</span> a <span class="math inline">\(t\)</span>: siempre es pasado. Aprovecha el ciclo diario, pero copia también el ruido del día anterior.</li>
+</ul>
+<p>En el ejemplo anterior, la referencia estacional pronostica las 15:00 del 12 de febrero con la medida de las 15:00 del 11 de febrero, y las 14:00 del 13 de febrero con la de las 14:00 del 12, que es <span class="math inline">\(y_t\)</span>. En el horizonte 24, persistencia y estacional coinciden.</p>
+<p>Un modelo solo aporta lo que mejora sobre estas referencias. Si no las supera, su complejidad no está justificada.</p>
+</section>
+<section id="el-estado-recurrente" class="level2" data-number="8.4">
+<h2 data-number="8.4" class="anchored" data-anchor-id="el-estado-recurrente"><span class="header-section-number">8.4</span> El estado recurrente</h2>
+<p><strong>Intuición.</strong> Un perceptrón multicapa trataría la ventana como un vector de <span class="math inline">\(L \times 4\)</span> números, sin saber que la hora 3 va después de la 2. Una <strong>red recurrente</strong> (RNN) lee la ventana en orden, hora a hora, y mantiene un <strong>estado</strong> que resume lo leído hasta ese momento. En cada paso combina la entrada nueva con el estado anterior.</p>
+<p><strong>Formalización.</strong> Con una entrada <span class="math inline">\(x_k\)</span> en el paso <span class="math inline">\(k\)</span> y un estado <span class="math inline">\(h_{k-1}\)</span> del paso anterior, una RNN simple calcula</p>
+<p><span class="math display">\[
+h_k = \tanh\left(W_x x_k + W_h h_{k-1} + b\right),
+\]</span></p>
+<p>empezando con <span class="math inline">\(h_0 = 0\)</span>. Las matrices <span class="math inline">\(W_x\)</span> y <span class="math inline">\(W_h\)</span> y el sesgo <span class="math inline">\(b\)</span> son <strong>los mismos en todos los pasos</strong>: es el equivalente temporal de compartir los pesos de un filtro en todas las posiciones de una imagen. Por eso el número de parámetros no depende de la longitud de la ventana. Tras el último paso, una capa lineal transforma <span class="math inline">\(h_L\)</span> en las 24 predicciones.</p>
+<p><strong>Ejemplo a mano.</strong> Con un estado de un solo valor, <span class="math inline">\(W_x = 0{,}5\)</span>, <span class="math inline">\(W_h = 0{,}8\)</span>, <span class="math inline">\(b = 0\)</span>, y la entrada <span class="math inline">\(x = (1, 0, 0)\)</span>, un impulso en el primer paso:</p>
+<ul>
+<li><span class="math inline">\(h_1 = \tanh(0{,}5 \cdot 1 + 0{,}8 \cdot 0) = \tanh(0{,}5) \approx 0{,}462\)</span>;</li>
+<li><span class="math inline">\(h_2 = \tanh(0{,}5 \cdot 0 + 0{,}8 \cdot 0{,}462) = \tanh(0{,}370) \approx 0{,}354\)</span>;</li>
+<li><span class="math inline">\(h_3 = \tanh(0{,}8 \cdot 0{,}354) = \tanh(0{,}283) \approx 0{,}276\)</span>.</li>
+</ul>
+<p>El estado <strong>recuerda</strong> el impulso después de que la entrada vuelva a cero, pero el recuerdo se debilita en cada paso: se multiplica por 0,8 y pasa por la tangente hiperbólica, que lo encoge un poco más. Con un <span class="math inline">\(W_h\)</span> pequeño, la red olvida enseguida; con uno grande, el estado puede saturarse en <span class="math inline">\(\pm 1\)</span>.</p>
+<p><strong>Parámetros.</strong> Con 4 señales de entrada y un estado de 32 valores, <span class="math inline">\(W_x\)</span> tiene <span class="math inline">\(32 \times 4\)</span> pesos, <span class="math inline">\(W_h\)</span> tiene <span class="math inline">\(32 \times 32\)</span> y hay 32 sesgos (PyTorch usa dos vectores de sesgo, 64 valores). En total, 1216 parámetros en la capa recurrente, tanto para ventanas de 12 horas como de 1000.</p>
+</section>
+<section id="entrenar-a-través-del-tiempo" class="level2" data-number="8.5">
+<h2 data-number="8.5" class="anchored" data-anchor-id="entrenar-a-través-del-tiempo"><span class="header-section-number">8.5</span> Entrenar a través del tiempo</h2>
+<p><strong>Intuición.</strong> Para entrenar una RNN se <strong>despliega</strong> en el tiempo: la red con <span class="math inline">\(L\)</span> pasos se trata como una red de <span class="math inline">\(L\)</span> capas que comparten los pesos. La retropropagación recorre ese despliegue de la última hora a la primera, y el gradiente de cada peso compartido suma las contribuciones de todos los pasos. Este procedimiento se llama <strong>retropropagación a través del tiempo</strong>.</p>
+<p><strong>Por qué cuesta recordar lo lejano.</strong> El efecto de la entrada del paso <span class="math inline">\(k\)</span> sobre el último estado pasa por todos los pasos intermedios. En cada uno, el gradiente se multiplica por un factor que, en el ejemplo de un valor, es <span class="math inline">\(W_h \cdot (1 - h_j^2)\)</span>:</p>
+<ul>
+<li>si el factor es menor que 1, como <span class="math inline">\(0{,}8 \cdot (1 - 0{,}35^2) \approx 0{,}70\)</span>, después de 20 pasos queda <span class="math inline">\(0{,}70^{20} \approx 0{,}0008\)</span>: el gradiente <strong>se desvanece</strong>, y la red apenas aprende a usar la información de 20 horas atrás;</li>
+<li>si es mayor que 1, el gradiente <strong>explota</strong> y el entrenamiento se vuelve inestable. Recortar la norma del gradiente (<em>gradient clipping</em>) limita este segundo problema.</li>
+</ul>
+<p>Esto no significa que una RNN no pueda usar el pasado lejano, sino que le cuesta aprenderlo. Cuando la información útil está en las últimas horas, el problema apenas se nota.</p>
+</section>
+<section id="las-puertas-de-lstm-y-gru" class="level2" data-number="8.6">
+<h2 data-number="8.6" class="anchored" data-anchor-id="las-puertas-de-lstm-y-gru"><span class="header-section-number">8.6</span> Las puertas de LSTM y GRU</h2>
+<p><strong>Intuición.</strong> Las redes <strong>LSTM</strong> (<em>long short-term memory</em>) y <strong>GRU</strong> (<em>gated recurrent unit</em>) añaden <strong>puertas</strong>: valores entre 0 y 1, calculados en cada paso a partir de la entrada y el estado, que deciden cuánto se conserva, cuánto se escribe y cuánto se lee.</p>
+<ul>
+<li><strong>LSTM.</strong> Mantiene, además del estado, una <strong>celda</strong> de memoria. La <strong>puerta de olvido</strong> decide qué parte de la celda se conserva; la <strong>puerta de entrada</strong>, qué información nueva se añade; y la <strong>puerta de salida</strong>, qué parte de la celda pasa al estado. Como la celda se actualiza sumando, sin pasar por una tangente hiperbólica en cada paso, el gradiente puede recorrer muchos pasos sin desvanecerse si la puerta de olvido está cerca de 1.</li>
+<li><strong>GRU.</strong> Es una versión más compacta, sin celda separada: una <strong>puerta de actualización</strong> mezcla el estado anterior con un candidato nuevo, y una <strong>puerta de reinicio</strong> decide cuánto del estado anterior se usa para calcular ese candidato.</li>
+</ul>
+<p><strong>Lo que cuestan.</strong> Cada puerta tiene sus propias matrices. Con 4 entradas y un estado de 32, la capa LSTM tiene 4864 parámetros y la GRU, 3648, cuatro y tres veces más que la RNN simple.</p>
+<p><strong>Cuándo ayudan.</strong> Las puertas ayudan cuando la tarea depende de información lejana, por ejemplo, de un mantenimiento ocurrido muchas horas antes del final de la ventana. Si lo útil está en las últimas horas, sus parámetros extra pueden no aportar nada y, con pocos datos, hacer que la red sobreajuste antes. <strong>Ninguna de las tres arquitecturas es mejor en todos los casos:</strong> se comparan con la validación, con las mismas ventanas, las mismas entradas y el mismo procedimiento de entrenamiento.</p>
+</section>
+<section id="validación-cronológica" class="level2" data-number="8.7">
+<h2 data-number="8.7" class="anchored" data-anchor-id="validación-cronológica"><span class="header-section-number">8.7</span> Validación cronológica</h2>
+<p><strong>Por qué no repartir al azar.</strong> En los módulos anteriores, las filas eran máquinas o piezas independientes. En una serie, la medida de las 15:00 se parece mucho a la de las 14:00. Si se reparten las <strong>ventanas</strong> al azar, dos ventanas que empiezan con una hora de diferencia comparten casi todas sus horas, y es fácil que una caiga en entrenamiento y la otra en prueba. La prueba contendría temperaturas que el modelo ya vio como entrada o como objetivo. Además, el modelo usaría el futuro para predecir el pasado, algo imposible en la planta.</p>
+<p><strong>Partición por tramos de tiempo.</strong> La regla es ordenar el tiempo y cortarlo en tramos sucesivos: entrenamiento, validación y prueba. Una ventana pertenece a un tramo solo si <strong>todas</strong> sus medidas, desde la primera entrada hasta el último objetivo, están dentro de él; las que cruzan un corte se <strong>descartan</strong>.</p>
+<p><strong>El hueco.</strong> Entre tramos se deja un <strong>hueco</strong>, un periodo cuyas medidas no se usan. Así, el último objetivo del entrenamiento y la primera entrada de la validación quedan separados, y la evaluación no se beneficia de que dos horas contiguas se parezcan. Un hueco al menos igual al horizonte es una elección prudente.</p>
+<p><strong>Ejemplo.</strong> Con 60 días de datos, cortes el 10 y el 23 de febrero y un hueco de 24 horas: el entrenamiento usa medidas hasta el 9 de febrero a las 23:00; la validación, desde el 11 de febrero a las 00:00 hasta el 22 de febrero a las 23:00; y la prueba, desde el 24 de febrero a las 00:00. Las medidas del 10 y del 23 de febrero no se usan. En la práctica, eso supone descartar alrededor del 14 % de las ventanas posibles.</p>
+<p><strong>Dos preguntas distintas.</strong> Una partición cronológica con <strong>las mismas máquinas</strong> en los tres tramos mide cómo se pronostica el <strong>futuro de máquinas conocidas</strong>: el modelo ha visto el pasado de cada máquina. Para saber si el modelo sirve en <strong>máquinas nuevas</strong> hay que reservar máquinas enteras que no aparezcan en el entrenamiento. Las dos evaluaciones son legítimas, pero responden a preguntas diferentes, y la cifra de una no sustituye a la de la otra.</p>
+<p><strong>Error frecuente.</strong> Ajustar el escalado (medias y desviaciones típicas) con toda la serie antes de cortarla. El escalado debe calcularse solo con el tramo de entrenamiento y aplicarse después a los demás. Y las métricas se calculan en las unidades originales, en °C, devolviendo las predicciones a la escala de partida.</p>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Tip</span>Ideas clave
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<ul>
+<li>En el instante de pronóstico <span class="math inline">\(t\)</span> solo existe el pasado. La <strong>ventana</strong> es cuánto pasado se mira; el <strong>horizonte</strong>, cuánto futuro se predice.</li>
+<li>La persistencia y la referencia estacional son el listón mínimo: un modelo solo aporta lo que mejora sobre ellas.</li>
+<li>Una red recurrente actualiza un estado hora a hora con los mismos pesos en todos los pasos, así que su tamaño no depende de la longitud de la ventana.</li>
+<li>Se entrena desplegándola en el tiempo; el gradiente puede desvanecerse o explotar a lo largo de muchos pasos.</li>
+<li>Las puertas de LSTM y GRU facilitan conservar información lejana, a cambio de más parámetros. Que ayuden o no se comprueba con la validación.</li>
+<li>Las ventanas se reparten por tramos de tiempo, con hueco, y se descartan las que cruzan un corte. Repartirlas al azar contamina la evaluación.</li>
+<li>Pronosticar el futuro de máquinas conocidas y generalizar a máquinas nuevas son preguntas distintas.</li>
+</ul>
+</div>
+</div>
+</section>
+<section id="autoevaluación" class="level2" data-number="8.8">
+<h2 data-number="8.8" class="anchored" data-anchor-id="autoevaluación"><span class="header-section-number">8.8</span> Autoevaluación</h2>
+<div class="eb-cuestionario">
+<div class="eb-cuestionario-ayuda">
+<p>Intenta responder cada pregunta antes de desplegar la respuesta.</p>
+</div>
+<div class="eb-pregunta" data-correcta="b">
+<p><strong>1.</strong> Son las 20:00 del 3 de marzo y acaba de llegar la medida de esa hora. Usas una ventana de 12 horas y un horizonte de 6. ¿Qué horas son entradas y qué horas se predicen?</p>
+<ol type="a">
+<li>Entradas de 08:00 a 20:00; se predicen las horas de 21:00 a 02:00.</li>
+<li>Entradas de 09:00 a 20:00 del 3 de marzo; se predicen las horas de 21:00 del 3 de marzo a 02:00 del 4 de marzo.</li>
+<li>Entradas de 09:00 a 20:00; se predicen las horas de 20:00 a 01:00.</li>
+<li>Entradas de 15:00 a 02:00; se predicen las horas de 21:00 a 02:00.</li>
+</ol>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-3-contents" aria-controls="callout-3" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Tip</span>Respuesta
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-3" class="callout-3-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p><span class="eb-clave">Respuesta correcta: b.</span> La ventana de 12 horas termina en el instante de pronóstico e incluye la hora de las 20:00, así que empieza a las 09:00 (la opción a tiene 13 horas). Se predicen las 6 horas siguientes, de 21:00 a 02:00. La hora de las 20:00 ya se conoce y no se predice. La opción d usa como entradas horas futuras.</p>
+</div>
+</div>
+</div>
+</div>
+<div class="eb-pregunta" data-correcta="d">
+<p><strong>2.</strong> Pronosticas la temperatura de las próximas 24 horas desde el instante <span class="math inline">\(t\)</span>. ¿Cuál de estas reglas usa <strong>solo</strong> información disponible en <span class="math inline">\(t\)</span>?</p>
+<ol type="a">
+<li>Predecir cada hora con la media de la temperatura de ese mismo día.</li>
+<li>Predecir <span class="math inline">\(t + h\)</span> con la temperatura de la hora <span class="math inline">\(t + h + 1\)</span>.</li>
+<li>Predecir cada hora con la media de las 24 horas siguientes a <span class="math inline">\(t\)</span>.</li>
+<li>Predecir <span class="math inline">\(t + h\)</span> con la temperatura de la misma hora del día anterior, <span class="math inline">\(y_{t+h-24}\)</span>.</li>
+</ol>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-4-contents" aria-controls="callout-4" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Tip</span>Respuesta
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-4" class="callout-4-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p><span class="eb-clave">Respuesta correcta: d.</span> Para <span class="math inline">\(h\)</span> entre 1 y 24, la hora <span class="math inline">\(t + h - 24\)</span> va de <span class="math inline">\(t - 23\)</span> a <span class="math inline">\(t\)</span>: siempre es pasado. Es la referencia estacional. La media del día (a) incluye, salvo a medianoche, horas posteriores a <span class="math inline">\(t\)</span>; las opciones b y c usan directamente el futuro.</p>
+</div>
+</div>
+</div>
+</div>
+<div class="eb-pregunta" data-correcta="a">
+<p><strong>3.</strong> Una RNN simple con ventanas de 72 horas no aprende a usar un patrón que aparece al principio de la ventana, aunque ese patrón anuncia la temperatura futura. ¿Cuál es la explicación más probable?</p>
+<ol type="a">
+<li>Al retropropagar a través de muchos pasos, el gradiente se multiplica por factores menores que 1 y llega casi nulo a los primeros pasos.</li>
+<li>La RNN no ve las primeras horas, porque solo usa la última entrada.</li>
+<li>Los pesos de los primeros pasos son distintos y tienen menos datos para entrenarse.</li>
+<li>Las RNN solo pueden trabajar con ventanas de menos de 24 horas.</li>
+</ol>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-5-contents" aria-controls="callout-5" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Tip</span>Respuesta
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-5" class="callout-5-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p><span class="eb-clave">Respuesta correcta: a.</span> El último estado sí depende de todas las horas de la ventana, pero la señal de error que llega a los primeros pasos se desvanece. Los pesos son los mismos en todos los pasos (c es falsa), y no hay un límite fijo de longitud (d). Las puertas de LSTM y GRU, o una ventana más corta si lo útil está cerca, son alternativas razonables, que habría que comparar con la validación.</p>
+</div>
+</div>
+</div>
+</div>
+<div class="eb-pregunta" data-correcta="c">
+<p><strong>4.</strong> Con la misma ventana, las mismas entradas y el mismo entrenamiento, una LSTM obtiene en validación un error algo mayor que una RNN simple, y su curva de validación empeora tras pocas épocas. ¿Qué conclusión es razonable?</p>
+<ol type="a">
+<li>La LSTM está mal programada, porque siempre debe superar a la RNN.</li>
+<li>Hay que elegir la LSTM de todos modos, porque es la arquitectura más moderna.</li>
+<li>En esta tarea, las puertas no aportan lo bastante para compensar sus parámetros extra, y la LSTM sobreajusta antes; se elige con la validación, y con una sola semilla la diferencia debe leerse con cautela.</li>
+<li>La RNN ha visto los datos de validación durante el entrenamiento.</li>
+</ol>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-6-contents" aria-controls="callout-6" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Tip</span>Respuesta
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-6" class="callout-6-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p><span class="eb-clave">Respuesta correcta: c.</span> Las puertas ayudan a conservar información lejana, pero no garantizan un mejor resultado. Si lo útil está en las últimas horas, sus parámetros extra pueden servir sobre todo para memorizar el entrenamiento. La elección se hace con la validación, y una diferencia pequeña obtenida con una sola semilla puede cambiar con otra.</p>
+</div>
+</div>
+</div>
+</div>
+<div class="eb-pregunta" data-correcta="b">
+<p><strong>5.</strong> Tienes ventanas de 48 horas con un paso de una hora. Alguien reparte las ventanas al azar: 75 % para entrenar y 25 % para evaluar. ¿Qué problema tiene?</p>
+<ol type="a">
+<li>Ninguno, si las proporciones de cada partición son las correctas.</li>
+<li>Ventanas vecinas comparten casi todas sus horas, así que la evaluación contendrá temperaturas que el modelo ya vio en el entrenamiento, y además usará el futuro para predecir el pasado.</li>
+<li>Solo es un problema si las máquinas de entrenamiento y de evaluación son distintas.</li>
+<li>El problema es que el 25 % es poco; con un 50 % para evaluar desaparecería.</li>
+</ol>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-7-contents" aria-controls="callout-7" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Tip</span>Respuesta
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-7" class="callout-7-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p><span class="eb-clave">Respuesta correcta: b.</span> Dos ventanas que empiezan con una hora de diferencia comparten 47 horas de entrada. Al repartirlas al azar, casi todas las ventanas de evaluación tendrán horas en común con alguna de entrenamiento. La solución es una partición por tramos de tiempo, con hueco y descartando las ventanas que cruzan un corte. Cambiar las proporciones no resuelve nada.</p>
+</div>
+</div>
+</div>
+</div>
+</div>
+</section>
+<section id="cierre" class="level2" data-number="8.9">
+<h2 data-number="8.9" class="anchored" data-anchor-id="cierre"><span class="header-section-number">8.9</span> Cierre</h2>
+<p>Ya sabes qué datos puede usar un pronóstico, cómo resume una red recurrente una ventana y cómo evaluar sin mezclar el pasado con el futuro. En la <a href="../../notebooks/04_redes_recurrentes/practica.html">práctica</a> lo aplicarás a las series de los sensores de la planta:</p>
+<ul>
+<li>construirás las ventanas dentro de cada máquina y comprobarás su orden, su frecuencia y sus límites;</li>
+<li>repartirás las ventanas por tramos de tiempo, con hueco, y comprobarás que ninguna medida cruza particiones;</li>
+<li>compararás la persistencia y la referencia estacional con Ridge, un MLP, una RNN, una LSTM y una GRU;</li>
+<li>verás cómo crece el error con el horizonte y cuándo una referencia sencilla resulta competitiva.</li>
+</ul>
+<p>Una red recurrente resume toda la ventana en un estado que se actualiza paso a paso, y lo que no cabe en ese estado se pierde. El <a href="../../notebooks/05_transformadores/teoria.html">próximo módulo</a> presenta otra forma de leer secuencias: la <strong>atención</strong>, que permite a cada posición consultar directamente cualquier otra, sin depender de un estado que lo arrastre todo hasta el final.</p>
+
+
+</section>
+
+</main> <!-- /main -->
+<script>
+/* Navegación del libro (F5.2). Se carga al final de cada página desde
+   _quarto.yml (format.html.include-after-body). Solo complementa el menú
+   lateral nativo de Quarto; no cambia su estructura ni su plegado.
+
+   1. Teclado: Quarto genera las cabeceras de grupo («4 Inferencia») como
+      enlaces sin href, que no reciben el foco. Se convierten en botones
+      accesibles (tabindex, role, aria-controls) que se activan con Intro o
+      Espacio; el plegado lo sigue haciendo Bootstrap (data-bs-toggle). La
+      flecha duplicada queda fuera del orden de tabulación.
+   2. Pie de página «anterior / siguiente»: como el menú usa etiquetas cortas
+      («Práctica»), se les antepone el grupo: «4 Inferencia · Práctica». */
+function mejorarNavegacion() {
+  "use strict";
+  var sidebar = document.getElementById("quarto-sidebar");
+  if (!sidebar) return;
+
+  sidebar.querySelectorAll(".sidebar-item-section > .sidebar-item-container").forEach(function (box) {
+    var label = box.querySelector("a.sidebar-item-text[data-bs-toggle='collapse']");
+    var toggle = box.querySelector("a.sidebar-item-toggle");
+    if (!label) return;
+    var target = (label.getAttribute("data-bs-target") || "").replace("#", "");
+    label.setAttribute("role", "button");
+    label.setAttribute("tabindex", "0");
+    if (target) label.setAttribute("aria-controls", target);
+    label.addEventListener("keydown", function (event) {
+      if (event.key === "Enter" || event.key === " ") {
+        event.preventDefault();
+        label.click();
+      }
+    });
+    if (toggle) {
+      toggle.setAttribute("tabindex", "-1");
+      toggle.setAttribute("aria-hidden", "true");
+      toggle.removeAttribute("role");
+    }
+  });
+
+  document.querySelectorAll(".nav-page a.pagination-link").forEach(function (link) {
+    var match = Array.prototype.find.call(sidebar.querySelectorAll("a.sidebar-link[href]"), function (a) {
+      return a.href === link.href;
+    });
+    var section = match && match.closest(".sidebar-item-section");
+    var group = section && section.querySelector(":scope > .sidebar-item-container .menu-text");
+    var title = link.querySelector(".chapter-title");
+    if (!group || !title) return;
+    var nombre = group.cloneNode(true);
+    nombre.querySelectorAll(".eb-menu-count").forEach(function (n) { n.remove(); }); // contador de F5.3
+    var full = nombre.textContent.trim() + " · " + title.textContent.trim();
+    title.textContent = full;
+    link.setAttribute("aria-label", full);
+  });
+}
+
+// El pie «anterior / siguiente» se escribe después de este script: esperar al DOM completo.
+if (document.readyState === "loading") {
+  document.addEventListener("DOMContentLoaded", mejorarNavegacion);
+} else {
+  mejorarNavegacion();
+}
+
+/* F5.3: cuestionarios y progreso. Un único archivo compartido
+   (assets/curso.js, copiado como recurso en _quarto.yml) que se carga desde
+   la raíz del libro con la ruta relativa que Quarto publica en
+   <meta name="quarto:offset">. */
+(function () {
+  var meta = document.querySelector('meta[name="quarto:offset"]');
+  var script = document.createElement("script");
+  script.src = (meta ? meta.getAttribute("content") : "./") + "assets/curso.js";
+  document.body.appendChild(script);
+})();
+</script>
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "Copiado");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "Copiado");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp('/' + window.location.host + '/');
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+     var links = window.document.querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+        }
+      }
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          let top = null;
+          let height = null;
+          let parent = null;
+          if (lineIds.length > 0) {
+              //compute the position of the single el (top and bottom and make a div)
+              const el = window.document.getElementById(lineIds[0]);
+              top = el.offsetTop;
+              height = el.offsetHeight;
+              parent = el.parentElement.parentElement;
+            if (lineIds.length > 1) {
+              const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+              const bottom = lastEl.offsetTop + lastEl.offsetHeight;
+              height = bottom - top;
+            }
+            if (top !== null && height !== null && parent !== null) {
+              // cook up a div (if necessary) and position it 
+              let div = window.document.getElementById("code-annotation-line-highlight");
+              if (div === null) {
+                div = window.document.createElement("div");
+                div.setAttribute("id", "code-annotation-line-highlight");
+                div.style.position = 'absolute';
+                parent.appendChild(div);
+              }
+              div.style.top = top - 2 + "px";
+              div.style.height = height + 4 + "px";
+              div.style.left = 0;
+              let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+              if (gutterDiv === null) {
+                gutterDiv = window.document.createElement("div");
+                gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+                gutterDiv.style.position = 'absolute';
+                const codeCell = window.document.getElementById(targetCell);
+                const gutter = codeCell.querySelector('.code-annotation-gutter');
+                gutter.appendChild(gutterDiv);
+              }
+              gutterDiv.style.top = top - 2 + "px";
+              gutterDiv.style.height = height + 4 + "px";
+            }
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+<nav class="page-navigation">
+  <div class="nav-page nav-page-previous">
+      <a href="../../notebooks/03_redes_convolucionales/practica.html" class="pagination-link" aria-label="Práctica">
+        <i class="bi bi-arrow-left-short"></i> <span class="nav-page-text"><span class="chapter-number">7</span>&nbsp; <span class="chapter-title">Práctica</span></span>
+      </a>          
+  </div>
+  <div class="nav-page nav-page-next">
+      <a href="../../notebooks/04_redes_recurrentes/practica.html" class="pagination-link" aria-label="Práctica">
+        <span class="nav-page-text"><span class="chapter-number">9</span>&nbsp; <span class="chapter-title">Práctica</span></span> <i class="bi bi-arrow-right-short"></i>
+      </a>
+  </div>
+</nav>
+</div> <!-- /content -->
+
+
+
+
+<footer class="footer"><div class="nav-footer"><div class="nav-footer-center"><div class="toc-actions d-sm-block d-md-none"><ul><li><a href="https://github.com/JulioUQ/curso-deep-learning/issues/new" class="toc-action"><i class="bi bi-github"></i>Informar sobre problema</a></li></ul></div></div></div></footer></body></html>

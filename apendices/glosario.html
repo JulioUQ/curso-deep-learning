@@ -1,0 +1,1005 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="es" xml:lang="es"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.10.18">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+
+<title>Apéndice F — Glosario – Deep Learning con Python</title>
+<style>
+/* Default styles provided by pandoc.
+** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+*/
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: 1.5em;}
+div.column{flex: auto;}
+@media screen {
+div.columns{gap: min(4vw, 1.5em);}
+div.column{overflow-x: auto;}
+}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+/* CSS for citations */
+div.csl-bib-body { }
+div.csl-entry {
+  clear: both;
+}
+.hanging-indent div.csl-entry {
+  margin-left:2em;
+  text-indent:-2em;
+}
+div.csl-left-margin {
+  min-width:2em;
+  float:left;
+}
+div.csl-right-inline {
+  margin-left:2em;
+  padding-left:1em;
+}
+div.csl-indent {
+  margin-left: 2em;
+}</style>
+
+
+<script src="../site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="../site_libs/quarto-nav/headroom.min.js"></script>
+<script src="../site_libs/clipboard/clipboard.min.js"></script>
+<script src="../site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="../site_libs/quarto-search/fuse.min.js"></script>
+<script src="../site_libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="../">
+<link href="../apendices/notacion.html" rel="prev">
+<script src="../site_libs/quarto-html/quarto.js" type="module"></script>
+<script src="../site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="../site_libs/quarto-html/popper.min.js"></script>
+<script src="../site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="../site_libs/quarto-html/anchor.min.js"></script>
+<link href="../site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="../site_libs/quarto-html/quarto-syntax-highlighting-64a204ab8560d761af7679ceaba22944.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<script src="../site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="../site_libs/bootstrap/bootstrap-816dd27da671f9fba5c49f66be31298f.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<script id="quarto-search-options" type="application/json">{
+  "location": "sidebar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "start",
+  "type": "textbox",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "show-item-context": false,
+  "language": {
+    "search-no-results-text": "No se han encontrado resultados",
+    "search-matching-documents-text": "documentos encontrados",
+    "search-copy-link-title": "Copiar el enlace en la búsqueda",
+    "search-hide-matches-text": "Ocultar resultados adicionales",
+    "search-more-match-text": "resultado adicional en este documento",
+    "search-more-matches-text": "resultados adicionales en este documento",
+    "search-clear-button-title": "Borrar",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "Cancelar",
+    "search-submit-button-title": "Enviar",
+    "search-label": "Buscar"
+  }
+}</script>
+
+  <script src="https://cdnjs.cloudflare.com/polyfill/v3/polyfill.min.js?features=es6"></script>
+  <script defer="" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-chtml.js" type="text/javascript"></script>
+
+<script type="text/javascript">
+const typesetMath = (el) => {
+  if (window.MathJax) {
+    // MathJax Typeset
+    window.MathJax.typeset([el]);
+  } else if (window.katex) {
+    // KaTeX Render
+    var mathElements = el.getElementsByClassName("math");
+    var macros = [];
+    for (var i = 0; i < mathElements.length; i++) {
+      var texText = mathElements[i].firstChild;
+      if (mathElements[i].tagName == "SPAN" && texText && texText.data) {
+        window.katex.render(texText.data, mathElements[i], {
+          displayMode: mathElements[i].classList.contains('display'),
+          throwOnError: false,
+          macros: macros,
+          fleqn: false
+        });
+      }
+    }
+  }
+}
+window.Quarto = {
+  typesetMath
+};
+</script>
+
+<link rel="stylesheet" href="../styles.css">
+</head>
+
+<body class="nav-sidebar floating quarto-light">
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top">
+  <nav class="quarto-secondary-nav">
+    <div class="container-fluid d-flex">
+      <button type="button" class="quarto-btn-toggle btn" data-bs-toggle="collapse" role="button" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Alternar barra lateral" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+        <i class="bi bi-layout-text-sidebar-reverse"></i>
+      </button>
+        <nav class="quarto-page-breadcrumbs" aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="../apendices/que_arquitectura_usar.html">Apéndices</a></li><li class="breadcrumb-item"><a href="../apendices/glosario.html"><span class="chapter-number">F</span>&nbsp; <span class="chapter-title">Glosario</span></a></li></ol></nav>
+        <a class="flex-grow-1" role="navigation" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Alternar barra lateral" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">      
+        </a>
+      <button type="button" class="btn quarto-search-button" aria-label="Buscar" onclick="window.quartoOpenSearch();">
+        <i class="bi bi-search"></i>
+      </button>
+    </div>
+  </nav>
+</header>
+<!-- content -->
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article">
+<!-- sidebar -->
+  <nav id="quarto-sidebar" class="sidebar collapse collapse-horizontal quarto-sidebar-collapse-item sidebar-navigation floating overflow-auto">
+    <div class="pt-lg-2 mt-2 text-left sidebar-header sidebar-header-stacked">
+      <a href="../index.html" class="sidebar-logo-link">
+      <img src="../assets/logo.svg" alt="Logotipo del curso: una red neuronal de tres capas con un camino resaltado de la entrada a la salida" class="sidebar-logo light-content py-0 d-lg-inline d-none">
+      <img src="../assets/logo.svg" alt="Logotipo del curso: una red neuronal de tres capas con un camino resaltado de la entrada a la salida" class="sidebar-logo dark-content py-0 d-lg-inline d-none">
+      </a>
+    <div class="sidebar-title mb-0 py-0">
+      <a href="../">Deep Learning con Python</a> 
+        <div class="sidebar-tools-main">
+    <a href="https://github.com/JulioUQ/curso-deep-learning" title="Ejecutar el código" class="quarto-navigation-tool px-1" aria-label="Ejecutar el código"><i class="bi bi-github"></i></a>
+</div>
+    </div>
+      </div>
+        <div class="mt-2 flex-shrink-0 align-items-center">
+        <div class="sidebar-search">
+        <div id="quarto-search" class="" title="Buscar"></div>
+        </div>
+        </div>
+    <div class="sidebar-menu-container"> 
+    <ul class="list-unstyled mt-1">
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../index.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">1</span>&nbsp; <span class="chapter-title">Inicio</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-1" role="navigation" aria-expanded="false">
+ <span class="menu-text">1&nbsp;Fundamentos de las redes neuronales</span></a>
+          <a class="sidebar-item-toggle text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-1" role="navigation" aria-expanded="false" aria-label="Alternar sección">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-1" class="collapse list-unstyled sidebar-section depth1 ">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../notebooks/01_fundamentos_redes/teoria.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">2</span>&nbsp; <span class="chapter-title">Teoría</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../notebooks/01_fundamentos_redes/practica.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">3</span>&nbsp; <span class="chapter-title">Práctica</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-2" role="navigation" aria-expanded="false">
+ <span class="menu-text">2&nbsp;Entrenamiento y regularización</span></a>
+          <a class="sidebar-item-toggle text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-2" role="navigation" aria-expanded="false" aria-label="Alternar sección">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-2" class="collapse list-unstyled sidebar-section depth1 ">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../notebooks/02_entrenamiento_redes/teoria.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">4</span>&nbsp; <span class="chapter-title">Teoría</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../notebooks/02_entrenamiento_redes/practica.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">5</span>&nbsp; <span class="chapter-title">Práctica</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-3" role="navigation" aria-expanded="false">
+ <span class="menu-text">3&nbsp;Redes convolucionales</span></a>
+          <a class="sidebar-item-toggle text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-3" role="navigation" aria-expanded="false" aria-label="Alternar sección">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-3" class="collapse list-unstyled sidebar-section depth1 ">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../notebooks/03_redes_convolucionales/teoria.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">6</span>&nbsp; <span class="chapter-title">Teoría</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../notebooks/03_redes_convolucionales/practica.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">7</span>&nbsp; <span class="chapter-title">Práctica</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-4" role="navigation" aria-expanded="false">
+ <span class="menu-text">4&nbsp;Secuencias y redes recurrentes</span></a>
+          <a class="sidebar-item-toggle text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-4" role="navigation" aria-expanded="false" aria-label="Alternar sección">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-4" class="collapse list-unstyled sidebar-section depth1 ">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../notebooks/04_redes_recurrentes/teoria.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">8</span>&nbsp; <span class="chapter-title">Teoría</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../notebooks/04_redes_recurrentes/practica.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">9</span>&nbsp; <span class="chapter-title">Práctica</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-5" role="navigation" aria-expanded="false">
+ <span class="menu-text">5&nbsp;Atención y transformadores</span></a>
+          <a class="sidebar-item-toggle text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-5" role="navigation" aria-expanded="false" aria-label="Alternar sección">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-5" class="collapse list-unstyled sidebar-section depth1 ">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../notebooks/05_transformadores/teoria.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">10</span>&nbsp; <span class="chapter-title">Teoría</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../notebooks/05_transformadores/practica.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">11</span>&nbsp; <span class="chapter-title">Práctica</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-6" role="navigation" aria-expanded="false">
+ <span class="menu-text">6&nbsp;Modelos generativos</span></a>
+          <a class="sidebar-item-toggle text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-6" role="navigation" aria-expanded="false" aria-label="Alternar sección">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-6" class="collapse list-unstyled sidebar-section depth1 ">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../notebooks/06_modelos_generativos/teoria.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">12</span>&nbsp; <span class="chapter-title">Teoría</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../notebooks/06_modelos_generativos/practica.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">13</span>&nbsp; <span class="chapter-title">Práctica</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-7" role="navigation" aria-expanded="false">
+ <span class="menu-text">Proyecto integrador</span></a>
+          <a class="sidebar-item-toggle text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-7" role="navigation" aria-expanded="false" aria-label="Alternar sección">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-7" class="collapse list-unstyled sidebar-section depth1 ">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../notebooks/07_proyecto_integrador/practica.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">14</span>&nbsp; <span class="chapter-title">Mantenimiento correctivo en 24 horas</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-8" role="navigation" aria-expanded="true">
+ <span class="menu-text">Apéndices</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-8" role="navigation" aria-expanded="true" aria-label="Alternar sección">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-8" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../apendices/que_arquitectura_usar.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">A</span>&nbsp; <span class="chapter-title">¿Qué arquitectura usar?</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../apendices/lectura_critica.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">B</span>&nbsp; <span class="chapter-title">Lectura crítica</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../apendices/datos_planta.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">C</span>&nbsp; <span class="chapter-title">Datos de la planta</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../apendices/ampliaciones.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">D</span>&nbsp; <span class="chapter-title">Ampliaciones</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../apendices/notacion.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">E</span>&nbsp; <span class="chapter-title">Notación</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../apendices/glosario.html" class="sidebar-item-text sidebar-link active">
+ <span class="menu-text"><span class="chapter-number">F</span>&nbsp; <span class="chapter-title">Glosario</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+    </ul>
+    </div>
+</nav>
+<div id="quarto-sidebar-glass" class="quarto-sidebar-collapse-item" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item"></div>
+<!-- margin-sidebar -->
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <nav id="TOC" role="doc-toc" class="toc-active">
+    <h2 id="toc-title">Tabla de contenidos</h2>
+   
+  <ul>
+  <li><a href="#ab" id="toc-ab" class="nav-link active" data-scroll-target="#ab"><span class="header-section-number">F.1</span> A–B</a></li>
+  <li><a href="#cd" id="toc-cd" class="nav-link" data-scroll-target="#cd"><span class="header-section-number">F.2</span> C–D</a></li>
+  <li><a href="#eg" id="toc-eg" class="nav-link" data-scroll-target="#eg"><span class="header-section-number">F.3</span> E–G</a></li>
+  <li><a href="#hl" id="toc-hl" class="nav-link" data-scroll-target="#hl"><span class="header-section-number">F.4</span> H–L</a></li>
+  <li><a href="#mp" id="toc-mp" class="nav-link" data-scroll-target="#mp"><span class="header-section-number">F.5</span> M–P</a></li>
+  <li><a href="#rs" id="toc-rs" class="nav-link" data-scroll-target="#rs"><span class="header-section-number">F.6</span> R–S</a></li>
+  <li><a href="#tv" id="toc-tv" class="nav-link" data-scroll-target="#tv"><span class="header-section-number">F.7</span> T–V</a></li>
+  </ul>
+<div class="toc-actions"><ul><li><a href="https://github.com/JulioUQ/curso-deep-learning/issues/new" class="toc-action"><i class="bi bi-github"></i>Informar sobre problema</a></li></ul></div></nav>
+    </div>
+<!-- main -->
+<main class="content" id="quarto-document-content">
+
+<header id="title-block-header" class="quarto-title-block default"><nav class="quarto-page-breadcrumbs quarto-title-breadcrumbs d-none d-lg-block" aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="../apendices/que_arquitectura_usar.html">Apéndices</a></li><li class="breadcrumb-item"><a href="../apendices/glosario.html"><span class="chapter-number">F</span>&nbsp; <span class="chapter-title">Glosario</span></a></li></ol></nav>
+<div class="quarto-title">
+<h1 class="title">Apéndice F — Glosario</h1>
+</div>
+
+
+
+<div class="quarto-title-meta">
+
+    
+  
+    
+  </div>
+  
+
+
+</header>
+
+
+<p>Definiciones breves de los términos que se usan en más de un módulo. Entre paréntesis, el término inglés cuando es el que aparece en el código de PyTorch, en su documentación o en los artículos, y un enlace a la sección donde el concepto se explica con detalle. Los módulos son <a href="../notebooks/01_fundamentos_redes/teoria.html">M1</a> Fundamentos, <a href="../notebooks/02_entrenamiento_redes/teoria.html">M2</a> Entrenamiento, <a href="../notebooks/03_redes_convolucionales/teoria.html">M3</a> Redes convolucionales, <a href="../notebooks/04_redes_recurrentes/teoria.html">M4</a> Redes recurrentes, <a href="../notebooks/05_transformadores/teoria.html">M5</a> Transformadores y <a href="../notebooks/06_modelos_generativos/teoria.html">M6</a> Modelos generativos. Los símbolos están en el apéndice de <a href="../apendices/notacion.html">notación</a>.</p>
+<div class="callout callout-style-simple callout-note callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Nota</span>Precisión no es exactitud
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>Como en la Parte 2, <strong>precisión</strong> traduce <em>precision</em> (la proporción de alertas que son positivos reales) y <strong>exactitud</strong> traduce <em>accuracy</em> (la proporción de aciertos). <strong>Sensibilidad</strong> traduce <em>recall</em>. La <strong>precisión media</strong> (AP) resume la precisión para todos los umbrales.</p>
+</div>
+</div>
+<section id="ab" class="level2" data-number="F.1">
+<h2 data-number="F.1" class="anchored" data-anchor-id="ab"><span class="header-section-number">F.1</span> A–B</h2>
+<p><strong>Activación</strong> (<em>activation</em>). Función no lineal que una neurona aplica a su parte afín, como ReLU o la logística. Sin ella, encadenar capas equivale a una sola transformación lineal. (<a href="../notebooks/01_fundamentos_redes/teoria.html#de-la-neurona-a-la-red">M1</a>)</p>
+<p><strong>Adam.</strong> Optimizador que adapta el tamaño del paso de cada parámetro con medias móviles del gradiente y de su cuadrado. Su tasa por defecto es 0,001. Con penalización de los pesos se usa su variante AdamW. (<a href="../notebooks/02_entrenamiento_redes/teoria.html#adam">M2</a>)</p>
+<p><strong>AP, precisión media</strong> (<em>average precision</em>). Resumen de la curva de precisión y sensibilidad. Un modelo sin capacidad para ordenar los casos obtiene una AP igual a la <strong>prevalencia</strong>, que es su referencia. (<a href="../notebooks/01_fundamentos_redes/teoria.html#cómo-medir-un-clasificador-probabilístico">M1</a>)</p>
+<p><strong>Atención</strong> (<em>attention</em>). Mecanismo que calcula, para cada posición de una secuencia, una media ponderada de los <strong>valores</strong> de todas las posiciones. Los pesos salen de comparar su <strong>consulta</strong> con las <strong>claves</strong> de las demás y aplicar una softmax. En la <strong>autoatención</strong> (<em>self-attention</em>), consultas, claves y valores salen de la misma secuencia. Los pesos de atención muestran de dónde copia información cada posición, no por qué el modelo decide. (<a href="../notebooks/05_transformadores/teoria.html#consultas-claves-y-valores">M5</a>)</p>
+<p><strong>Atención multicabeza</strong> (<em>multi-head attention</em>). Varias atenciones en paralelo, cada una con sus propias proyecciones, cuyas salidas se concatenan y se proyectan de nuevo. (<a href="../notebooks/05_transformadores/teoria.html#atención-multicabeza">M5</a>)</p>
+<p><strong>Aumento de datos</strong> (<em>data augmentation</em>). Generar variantes de los ejemplos de entrenamiento (giros, reflejos, cambios de brillo) que no cambian la etiqueta. Las variantes de un ejemplo van siempre a la misma partición que el original. (<a href="../notebooks/03_redes_convolucionales/teoria.html#piezas-variantes-y-aumento-de-datos">M3</a>)</p>
+<p><strong>Autoencoder.</strong> Red que comprime cada dato en un <strong>código latente</strong> con un codificador y lo reconstruye con un decodificador, entrenada para que la salida se parezca a la entrada. Reconstruir bien no garantiza generar bien. (<a href="../notebooks/06_modelos_generativos/teoria.html#de-pca-al-autoencoder">M6</a>)</p>
+<p><strong>Autograd, diferenciación automática</strong> (<em>automatic differentiation</em>). Sistema de PyTorch que registra las operaciones hechas con los tensores y calcula, con la regla de la cadena, el gradiente exacto de la pérdida respecto de cada parámetro al llamar a <code>backward()</code>. No es una aproximación numérica, como las diferencias finitas. (<a href="../notebooks/01_fundamentos_redes/teoria.html#la-regla-de-la-cadena-y-la-diferenciación-automática">M1</a>)</p>
+<p><strong>BatchNorm</strong>, normalización por lotes (<em>batch normalization</em>). Capa que, en entrenamiento, normaliza cada neurona con la media y la varianza del lote y aplica una escala y un desplazamiento aprendidos. En evaluación usa medias móviles guardadas, así que la red debe cambiarse de modo con <code>model.train()</code> y <code>model.eval()</code>. (<a href="../notebooks/02_entrenamiento_redes/teoria.html#batchnorm">M2</a>)</p>
+<p><strong><em>Broadcasting</em></strong>. Regla por la que una operación entre tensores de formas distintas extiende el más pequeño. Es cómoda, pero no avisa si el resultado tiene una forma inesperada. (<a href="../notebooks/01_fundamentos_redes/teoria.html#broadcasting">M1</a>)</p>
+</section>
+<section id="cd" class="level2" data-number="F.2">
+<h2 data-number="F.2" class="anchored" data-anchor-id="cd"><span class="header-section-number">F.2</span> C–D</h2>
+<p><strong>Codificación posicional</strong> (<em>positional encoding</em>). Vector que se suma al <em>embedding</em> de cada token según su posición, para que la atención pueda usar el orden. Sin ella, un Transformer seguido de una media es invariante al orden de los tokens. (<a href="../notebooks/05_transformadores/teoria.html#codificación-posicional">M5</a>)</p>
+<p><strong>Colapso de modos</strong> (<em>mode collapse</em>). Fallo de una GAN en el que el generador produce solo unos pocos tipos de datos, sea cual sea el ruido de entrada. Se detecta mirando muchas muestras y midiendo su diversidad. (<a href="../notebooks/06_modelos_generativos/teoria.html#redes-generativas-antagónicas-gan">M6</a>)</p>
+<p><strong>Conexión residual</strong> (<em>residual connection</em>). Suma de la entrada de una subcapa a su salida. Deja pasar la información sin cambios y facilita entrenar redes con muchos bloques. (<a href="../notebooks/05_transformadores/teoria.html#el-bloque-transformer-y-la-clasificación">M5</a>)</p>
+<p><strong>Convolución</strong> (<em>convolution</em>). Operación que desliza un <strong>filtro</strong> pequeño sobre una imagen y calcula, en cada posición, una suma ponderada de los píxeles de la ventana más un sesgo. El mismo filtro se aplica en todas las posiciones: comparte los pesos, y por eso una capa convolucional tiene muchos menos parámetros que una densa. En sentido estricto es una correlación cruzada. (<a href="../notebooks/03_redes_convolucionales/teoria.html#qué-hace-un-filtro">M3</a>)</p>
+<p><strong>Difusión, modelo de</strong> (<em>diffusion model</em>). Modelo generativo con dos procesos: uno <strong>fijo</strong>, que mezcla los datos con ruido gaussiano en muchos pasos según un calendario, y una <strong>red</strong> que aprende a retirar ese ruido. Generar es aplicar la red paso a paso a partir de ruido puro. (<a href="../notebooks/06_modelos_generativos/teoria.html#modelos-de-difusión">M6</a>)</p>
+<p><strong><em>Dropout</em></strong>. Regularización que, en entrenamiento, pone a cero cada activación con probabilidad <span class="math inline">\(p\)</span> y reescala las demás por <span class="math inline">\(1/(1-p)\)</span>. En evaluación no hace nada. (<a href="../notebooks/02_entrenamiento_redes/teoria.html#dropout">M2</a>)</p>
+</section>
+<section id="eg" class="level2" data-number="F.3">
+<h2 data-number="F.3" class="anchored" data-anchor-id="eg"><span class="header-section-number">F.3</span> E–G</h2>
+<p><strong><em>Embedding</em></strong>. Vector aprendido que representa un token, el mismo en cualquier frase. Las capas de atención lo transforman en una representación que depende del contexto. (<a href="../notebooks/05_transformadores/teoria.html#lo-que-tf-idf-no-ve">M5</a>)</p>
+<p><strong>Entrenamiento, validación y prueba</strong> (<em>training, validation, test</em>). Tres particiones disjuntas: con la primera se ajustan los pesos; con la segunda se toman las decisiones (época, arquitectura, hiperparámetros); con la tercera se estima el resultado del procedimiento elegido, una sola vez, al final. (<a href="../notebooks/01_fundamentos_redes/teoria.html#entrenamiento-validación-y-prueba">M1</a>)</p>
+<p><strong>Época</strong> (<em>epoch</em>). Una pasada completa por todos los ejemplos de entrenamiento, dividida en lotes. La época con la que se queda la red se elige con la validación. (<a href="../notebooks/01_fundamentos_redes/teoria.html#lotes-y-épocas">M1</a>)</p>
+<p><strong>Espacio latente</strong> (<em>latent space</em>). Espacio de los <strong>códigos latentes</strong>: unos pocos números que resumen cada dato. En un autoencoder, los códigos de los datos reales ocupan solo una región de ese espacio, y un código sorteado fuera de ella no tiene por qué decodificarse en algo plausible. (<a href="../notebooks/06_modelos_generativos/teoria.html#por-qué-reconstruir-bien-no-basta-para-generar">M6</a>)</p>
+<p><strong>Estado</strong> (<em>hidden state</em>). Vector con el que una red recurrente resume lo leído hasta cada paso; se actualiza combinando la entrada nueva con el estado anterior. (<a href="../notebooks/04_redes_recurrentes/teoria.html#el-estado-recurrente">M4</a>)</p>
+<p><strong>Fuera de pliegue, predicciones</strong> (<em>out-of-fold predictions</em>). Predicciones de cada fila hechas por un modelo que no la vio al entrenar, repartiendo el entrenamiento en pliegues. Sirven para entrenar un metamodelo sin fuga de información. (<a href="../notebooks/07_proyecto_integrador/practica.html#tarea-7.-combinar-las-modalidades-y-fijar-el-procedimiento">Proyecto</a>)</p>
+<p><strong>Fuga de información</strong> (<em>data leakage</em>). Uso, al entrenar o al construir las variables, de información que no estaría disponible en el momento de predecir: el futuro, la etiqueta o datos de la partición de evaluación. Infla los resultados. (<a href="../notebooks/04_redes_recurrentes/teoria.html#validación-cronológica">M4</a>, <a href="../notebooks/07_proyecto_integrador/practica.html#tarea-2.-protocolo-de-entrenamiento-y-controles-contra-fugas-módulos-2-y-4">proyecto</a>)</p>
+<p><strong>GAN, red generativa antagónica</strong> (<em>generative adversarial network</em>). Dos redes que se entrenan una contra otra: un <strong>generador</strong> que convierte ruido en datos y un <strong>discriminador</strong> que intenta distinguir los datos reales de los generados. Sus pérdidas se miden frente a un rival que cambia y se leen junto con muestras fijas. (<a href="../notebooks/06_modelos_generativos/teoria.html#redes-generativas-antagónicas-gan">M6</a>)</p>
+<p><strong>Gradiente</strong> (<em>gradient</em>). Vector de derivadas de la pérdida respecto de los parámetros. Indica en qué dirección crece la pérdida; el descenso de gradiente da un paso en la dirección contraria. (<a href="../notebooks/01_fundamentos_redes/teoria.html#el-ciclo-de-entrenamiento">M1</a>)</p>
+</section>
+<section id="hl" class="level2" data-number="F.4">
+<h2 data-number="F.4" class="anchored" data-anchor-id="hl"><span class="header-section-number">F.4</span> H–L</h2>
+<p><strong>Horizonte</strong> (<em>horizon</em>). Cuántos pasos después del instante de pronóstico está el valor que se predice. Lo fija la pregunta, no el modelo. (<a href="../notebooks/04_redes_recurrentes/teoria.html#ventana-horizonte-e-instante-de-pronóstico">M4</a>)</p>
+<p><strong>Hueco</strong> (<em>gap</em>). Periodo sin usar entre dos tramos de una partición cronológica, para que la evaluación no se beneficie de que dos horas contiguas se parezcan. (<a href="../notebooks/04_redes_recurrentes/teoria.html#validación-cronológica">M4</a>)</p>
+<p><strong>Instante de pronóstico</strong> (<em>forecast origin</em>). Último momento cuya información se conoce al predecir. Todo lo posterior queda fuera de las variables. En el proyecto, las 06:00 de cada día. (<a href="../notebooks/04_redes_recurrentes/teoria.html#ventana-horizonte-e-instante-de-pronóstico">M4</a>)</p>
+<p><strong><em>Logit</em></strong>. Salida de la última capa antes de la función logística: el logaritmo de la razón de probabilidades. En PyTorch se pasa directamente a <code>BCEWithLogitsLoss</code>. (<a href="../notebooks/01_fundamentos_redes/teoria.html#pérdidas">M1</a>)</p>
+<p><strong>Lote</strong> (<em>batch</em>). Grupo de ejemplos que se procesan juntos para calcular un gradiente y dar un paso del optimizador. Su tamaño influye en el ruido del gradiente y en el número de pasos por época. (<a href="../notebooks/01_fundamentos_redes/teoria.html#lotes-y-épocas">M1</a>, <a href="../notebooks/02_entrenamiento_redes/teoria.html#el-tamaño-de-lote">M2</a>)</p>
+<p><strong>LSTM y GRU</strong> (<em>long short-term memory</em>, <em>gated recurrent unit</em>). Redes recurrentes con <strong>puertas</strong>, valores entre 0 y 1 que deciden cuánto se conserva, se escribe y se lee del estado. Ayudan cuando la tarea depende de información lejana; no son mejores en todos los casos. (<a href="../notebooks/04_redes_recurrentes/teoria.html#las-puertas-de-lstm-y-gru">M4</a>)</p>
+</section>
+<section id="mp" class="level2" data-number="F.5">
+<h2 data-number="F.5" class="anchored" data-anchor-id="mp"><span class="header-section-number">F.5</span> M–P</h2>
+<p><strong>Mapa de activación</strong> (<em>feature map</em>). Salida de un filtro sobre toda la imagen. Una capa con 8 filtros produce 8 mapas, que hacen de canales para la capa siguiente. (<a href="../notebooks/03_redes_convolucionales/teoria.html#las-imágenes-como-tensores">M3</a>)</p>
+<p><strong>Máscara</strong> (<em>mask</em>). Matriz que pone <span class="math inline">\(-\infty\)</span> en algunas puntuaciones de la atención para que su peso sea 0. La <strong>máscara de relleno</strong> anula las posiciones <code>&lt;pad&gt;</code>, que no son texto; la <strong>máscara causal</strong> impide que una posición vea las siguientes, y es necesaria para generar texto, no para clasificar un texto completo. (<a href="../notebooks/05_transformadores/teoria.html#máscaras-relleno-y-causal">M5</a>)</p>
+<p><strong>MLP, perceptrón multicapa</strong> (<em>multilayer perceptron</em>). Red de capas densas encadenadas, con activaciones no lineales entre ellas. Trata la entrada como un vector, sin aprovechar su estructura espacial ni temporal. (<a href="../notebooks/01_fundamentos_redes/teoria.html#de-la-neurona-a-la-red">M1</a>)</p>
+<p><strong>Parada temprana</strong> (<em>early stopping</em>). Detener el entrenamiento cuando la pérdida de validación no mejora durante varias épocas seguidas (la <strong>paciencia</strong>) y restaurar los pesos de la mejor época. (<a href="../notebooks/02_entrenamiento_redes/teoria.html#parada-temprana">M2</a>)</p>
+<p><strong>Penalización de los pesos</strong> (<em>weight decay</em>). Regularización que encoge los pesos en cada paso. Con Adam conviene usar AdamW, porque el mismo valor no significa lo mismo en cada optimizador. (<a href="../notebooks/02_entrenamiento_redes/teoria.html#penalización-de-los-pesos">M2</a>)</p>
+<p><strong>Pérdida</strong> (<em>loss</em>). Función que mide cuánto se equivoca la red en un lote y que el entrenamiento minimiza: el error cuadrático medio en regresión, la entropía cruzada en clasificación. (<a href="../notebooks/01_fundamentos_redes/teoria.html#pérdidas">M1</a>)</p>
+<p><strong>Persistencia</strong> (<em>persistence</em>). Referencia de pronóstico que predice que el futuro será igual que el presente. A una hora vista es difícil de superar. (<a href="../notebooks/04_redes_recurrentes/teoria.html#referencias-sencillas">M4</a>)</p>
+<p><strong><em>Pooling</em></strong>. Reducción de la resolución de un mapa de activación tomando, por ejemplo, el máximo de cada bloque de 2 × 2. (<a href="../notebooks/03_redes_convolucionales/teoria.html#formas-tamaño-del-filtro-paso-relleno-y-pooling">M3</a>)</p>
+<p><strong>Prevalencia</strong> (<em>prevalence</em>). Proporción de casos positivos. Es la AP de un modelo que no sabe ordenar y la referencia mínima de cualquier clasificador. (<a href="../notebooks/01_fundamentos_redes/teoria.html#cómo-medir-un-clasificador-probabilístico">M1</a>)</p>
+</section>
+<section id="rs" class="level2" data-number="F.6">
+<h2 data-number="F.6" class="anchored" data-anchor-id="rs"><span class="header-section-number">F.6</span> R–S</h2>
+<p><strong>Red recurrente, RNN</strong> (<em>recurrent neural network</em>). Red que lee una secuencia paso a paso y mantiene un estado, con los mismos pesos en todos los pasos. (<a href="../notebooks/04_redes_recurrentes/teoria.html#el-estado-recurrente">M4</a>)</p>
+<p><strong>Referencia sencilla</strong> (<em>baseline</em>). Regla o modelo simple con el que se compara cualquier modelo más complejo: la prevalencia, una regresión logística, la persistencia, TF-IDF, PCA. Si un modelo no la supera, su complejidad no está justificada. (<a href="../apendices/que_arquitectura_usar.html">Qué arquitectura usar</a>)</p>
+<p><strong>Relleno y paso</strong> (<em>padding</em>, <em>stride</em>). En una convolución, el relleno añade ceros alrededor de la imagen y el paso indica cuántos píxeles avanza el filtro. En un texto, el relleno son tokens <code>&lt;pad&gt;</code> que igualan la longitud de las frases de un lote. (<a href="../notebooks/03_redes_convolucionales/teoria.html#formas-tamaño-del-filtro-paso-relleno-y-pooling">M3</a>, <a href="../notebooks/05_transformadores/teoria.html#máscaras-relleno-y-causal">M5</a>)</p>
+<p><strong>Retropropagación</strong> (<em>backpropagation</em>). Cálculo del gradiente recorriendo la red de la salida a la entrada con la regla de la cadena. En una red recurrente se aplica sobre la red desplegada en el tiempo (<strong>retropropagación a través del tiempo</strong>), donde el gradiente puede desvanecerse o explotar. (<a href="../notebooks/01_fundamentos_redes/teoria.html#el-ciclo-de-entrenamiento">M1</a>, <a href="../notebooks/04_redes_recurrentes/teoria.html#entrenar-a-través-del-tiempo">M4</a>)</p>
+<p><strong>Semilla</strong> (<em>seed</em>). Número que fija los sorteos de un cálculo: datos simulados, inicialización, orden de los lotes, <em>dropout</em>. Con redes pequeñas, el resultado puede cambiar mucho de una semilla a otra, y conviene repetir con varias. (<a href="../notebooks/05_transformadores/practica.html#entrenamiento-y-criterios-de-selección">M5</a>)</p>
+<p><strong>Sobreajuste</strong> (<em>overfitting</em>). Situación en la que la red sigue mejorando en el entrenamiento mientras empeora en validación: memoriza el ruido de los ejemplos. (<a href="../notebooks/02_entrenamiento_redes/teoria.html#leer-las-curvas-de-entrenamiento-y-validación">M2</a>)</p>
+<p><strong>Softmax.</strong> Función que convierte un vector de puntuaciones en pesos positivos que suman 1. Se usa en la atención y para obtener probabilidades de varias clases. (<a href="../notebooks/05_transformadores/teoria.html#consultas-claves-y-valores">M5</a>)</p>
+</section>
+<section id="tv" class="level2" data-number="F.7">
+<h2 data-number="F.7" class="anchored" data-anchor-id="tv"><span class="header-section-number">F.7</span> T–V</h2>
+<p><strong>Tasa de aprendizaje</strong> (<em>learning rate</em>). Tamaño del paso en la dirección contraria al gradiente. Si es demasiado grande, el entrenamiento diverge; si es demasiado pequeña, avanza muy despacio. (<a href="../notebooks/02_entrenamiento_redes/teoria.html#la-tasa-de-aprendizaje">M2</a>)</p>
+<p><strong>Tensor.</strong> Colección de números del mismo tipo organizada en una cuadrícula de varias dimensiones, descrita por su forma, su tipo y su dispositivo. (<a href="../notebooks/01_fundamentos_redes/teoria.html#tensores">M1</a>)</p>
+<p><strong>TF-IDF.</strong> Representación de un texto por el peso de cada palabra del vocabulario: cuántas veces aparece, ponderada por lo rara que es. Conserva qué palabras hay, no su orden. (<a href="../notebooks/05_transformadores/teoria.html#lo-que-tf-idf-no-ve">M5</a>)</p>
+<p><strong>Token.</strong> Unidad en la que se divide un texto antes de pasarlo a una red; en el curso, palabras y signos de puntuación. El vocabulario se construye solo con el entrenamiento, y los tokens que no aparecen en él se sustituyen por <code>&lt;unk&gt;</code>. (<a href="../notebooks/05_transformadores/practica.html#bloque-2.-del-texto-a-los-números">M5</a>)</p>
+<p><strong>Transformer.</strong> Arquitectura construida con bloques de autoatención multicabeza y una red interna por posición, con conexiones residuales y normalización <span class="citation" data-cites="vaswani2017attention">(<a href="#ref-vaswani2017attention" role="doc-biblioref">Vaswani et&nbsp;al. 2017</a>)</span>. Para clasificar, se agrega la frase en un vector y se aplica una capa lineal. (<a href="../notebooks/05_transformadores/teoria.html#el-bloque-transformer-y-la-clasificación">M5</a>, <a href="../apendices/lectura_critica.html">lectura crítica</a>)</p>
+<p><strong>Validación cronológica</strong> (<em>time-based split</em>). Partición de una serie en tramos de tiempo sucesivos, con un hueco entre ellos, descartando las ventanas que cruzan un corte. Mide cómo se pronostica el futuro de las mismas máquinas, no el de máquinas nuevas. (<a href="../notebooks/04_redes_recurrentes/teoria.html#validación-cronológica">M4</a>)</p>
+<p><strong>Ventana</strong> (<em>window</em>). Tiene dos sentidos en el curso. En una serie, el tramo de pasado que el modelo recibe como entrada, hasta el instante de pronóstico incluido; su longitud es una decisión sobre el modelo. En una convolución, la región de la imagen que cubre el filtro en cada posición. (<a href="../notebooks/04_redes_recurrentes/teoria.html#ventana-horizonte-e-instante-de-pronóstico">M4</a>, <a href="../notebooks/03_redes_convolucionales/teoria.html#qué-hace-un-filtro">M3</a>)</p>
+
+
+<div id="refs" class="references csl-bib-body hanging-indent" role="list">
+<div id="ref-vaswani2017attention" class="csl-entry" role="listitem">
+Vaswani, Ashish, Noam Shazeer, Niki Parmar, et&nbsp;al. 2017. <span>«Attention Is All You Need»</span>. <em>Advances in Neural Information Processing Systems 30 (NIPS 2017)</em>, 5998-6008. <a href="https://papers.nips.cc/paper/2017/hash/3f5ee243547dee91fbd053c1c4a845aa-Abstract.html">https://papers.nips.cc/paper/2017/hash/3f5ee243547dee91fbd053c1c4a845aa-Abstract.html</a>.
+</div>
+</div>
+</section>
+
+</main> <!-- /main -->
+<script>
+/* Navegación del libro (F5.2). Se carga al final de cada página desde
+   _quarto.yml (format.html.include-after-body). Solo complementa el menú
+   lateral nativo de Quarto; no cambia su estructura ni su plegado.
+
+   1. Teclado: Quarto genera las cabeceras de grupo («4 Inferencia») como
+      enlaces sin href, que no reciben el foco. Se convierten en botones
+      accesibles (tabindex, role, aria-controls) que se activan con Intro o
+      Espacio; el plegado lo sigue haciendo Bootstrap (data-bs-toggle). La
+      flecha duplicada queda fuera del orden de tabulación.
+   2. Pie de página «anterior / siguiente»: como el menú usa etiquetas cortas
+      («Práctica»), se les antepone el grupo: «4 Inferencia · Práctica». */
+function mejorarNavegacion() {
+  "use strict";
+  var sidebar = document.getElementById("quarto-sidebar");
+  if (!sidebar) return;
+
+  sidebar.querySelectorAll(".sidebar-item-section > .sidebar-item-container").forEach(function (box) {
+    var label = box.querySelector("a.sidebar-item-text[data-bs-toggle='collapse']");
+    var toggle = box.querySelector("a.sidebar-item-toggle");
+    if (!label) return;
+    var target = (label.getAttribute("data-bs-target") || "").replace("#", "");
+    label.setAttribute("role", "button");
+    label.setAttribute("tabindex", "0");
+    if (target) label.setAttribute("aria-controls", target);
+    label.addEventListener("keydown", function (event) {
+      if (event.key === "Enter" || event.key === " ") {
+        event.preventDefault();
+        label.click();
+      }
+    });
+    if (toggle) {
+      toggle.setAttribute("tabindex", "-1");
+      toggle.setAttribute("aria-hidden", "true");
+      toggle.removeAttribute("role");
+    }
+  });
+
+  document.querySelectorAll(".nav-page a.pagination-link").forEach(function (link) {
+    var match = Array.prototype.find.call(sidebar.querySelectorAll("a.sidebar-link[href]"), function (a) {
+      return a.href === link.href;
+    });
+    var section = match && match.closest(".sidebar-item-section");
+    var group = section && section.querySelector(":scope > .sidebar-item-container .menu-text");
+    var title = link.querySelector(".chapter-title");
+    if (!group || !title) return;
+    var nombre = group.cloneNode(true);
+    nombre.querySelectorAll(".eb-menu-count").forEach(function (n) { n.remove(); }); // contador de F5.3
+    var full = nombre.textContent.trim() + " · " + title.textContent.trim();
+    title.textContent = full;
+    link.setAttribute("aria-label", full);
+  });
+}
+
+// El pie «anterior / siguiente» se escribe después de este script: esperar al DOM completo.
+if (document.readyState === "loading") {
+  document.addEventListener("DOMContentLoaded", mejorarNavegacion);
+} else {
+  mejorarNavegacion();
+}
+
+/* F5.3: cuestionarios y progreso. Un único archivo compartido
+   (assets/curso.js, copiado como recurso en _quarto.yml) que se carga desde
+   la raíz del libro con la ruta relativa que Quarto publica en
+   <meta name="quarto:offset">. */
+(function () {
+  var meta = document.querySelector('meta[name="quarto:offset"]');
+  var script = document.createElement("script");
+  script.src = (meta ? meta.getAttribute("content") : "./") + "assets/curso.js";
+  document.body.appendChild(script);
+})();
+</script>
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "Copiado");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "Copiado");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp('/' + window.location.host + '/');
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+     var links = window.document.querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+        }
+      }
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          let top = null;
+          let height = null;
+          let parent = null;
+          if (lineIds.length > 0) {
+              //compute the position of the single el (top and bottom and make a div)
+              const el = window.document.getElementById(lineIds[0]);
+              top = el.offsetTop;
+              height = el.offsetHeight;
+              parent = el.parentElement.parentElement;
+            if (lineIds.length > 1) {
+              const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+              const bottom = lastEl.offsetTop + lastEl.offsetHeight;
+              height = bottom - top;
+            }
+            if (top !== null && height !== null && parent !== null) {
+              // cook up a div (if necessary) and position it 
+              let div = window.document.getElementById("code-annotation-line-highlight");
+              if (div === null) {
+                div = window.document.createElement("div");
+                div.setAttribute("id", "code-annotation-line-highlight");
+                div.style.position = 'absolute';
+                parent.appendChild(div);
+              }
+              div.style.top = top - 2 + "px";
+              div.style.height = height + 4 + "px";
+              div.style.left = 0;
+              let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+              if (gutterDiv === null) {
+                gutterDiv = window.document.createElement("div");
+                gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+                gutterDiv.style.position = 'absolute';
+                const codeCell = window.document.getElementById(targetCell);
+                const gutter = codeCell.querySelector('.code-annotation-gutter');
+                gutter.appendChild(gutterDiv);
+              }
+              gutterDiv.style.top = top - 2 + "px";
+              gutterDiv.style.height = height + 4 + "px";
+            }
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+<nav class="page-navigation">
+  <div class="nav-page nav-page-previous">
+      <a href="../apendices/notacion.html" class="pagination-link" aria-label="Notación">
+        <i class="bi bi-arrow-left-short"></i> <span class="nav-page-text"><span class="chapter-number">E</span>&nbsp; <span class="chapter-title">Notación</span></span>
+      </a>          
+  </div>
+  <div class="nav-page nav-page-next">
+  </div>
+</nav>
+</div> <!-- /content -->
+
+
+
+
+<footer class="footer"><div class="nav-footer"><div class="nav-footer-center"><div class="toc-actions d-sm-block d-md-none"><ul><li><a href="https://github.com/JulioUQ/curso-deep-learning/issues/new" class="toc-action"><i class="bi bi-github"></i>Informar sobre problema</a></li></ul></div></div></div></footer></body></html>

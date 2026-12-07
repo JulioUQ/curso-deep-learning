@@ -1,0 +1,2043 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="es" xml:lang="es"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.10.18">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+
+<title>7&nbsp; Práctica: Redes convolucionales – Deep Learning con Python</title>
+<style>
+/* Default styles provided by pandoc.
+** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+*/
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: 1.5em;}
+div.column{flex: auto;}
+@media screen {
+div.columns{gap: min(4vw, 1.5em);}
+div.column{overflow-x: auto;}
+}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+/* CSS for syntax highlighting */
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+  }
+pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+</style>
+
+
+<script src="https://cdn.jsdelivr.net/npm/jquery@3.5.1/dist/jquery.min.js" integrity="sha384-ZvpUoO/+PpLXR1lu4jmpXWu80pZlYUAfxl5NsBMWOEPSjUn/6Z/hRTt8+pR6L4N2" crossorigin="anonymous"></script><script src="../../site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="../../site_libs/quarto-nav/headroom.min.js"></script>
+<script src="../../site_libs/clipboard/clipboard.min.js"></script>
+<script src="../../site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="../../site_libs/quarto-search/fuse.min.js"></script>
+<script src="../../site_libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="../../">
+<link href="../../notebooks/04_redes_recurrentes/teoria.html" rel="next">
+<link href="../../notebooks/03_redes_convolucionales/teoria.html" rel="prev">
+<script src="../../site_libs/quarto-html/quarto.js" type="module"></script>
+<script src="../../site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="../../site_libs/quarto-html/popper.min.js"></script>
+<script src="../../site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="../../site_libs/quarto-html/anchor.min.js"></script>
+<link href="../../site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="../../site_libs/quarto-html/quarto-syntax-highlighting-64a204ab8560d761af7679ceaba22944.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<script src="../../site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="../../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="../../site_libs/bootstrap/bootstrap-816dd27da671f9fba5c49f66be31298f.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<script id="quarto-search-options" type="application/json">{
+  "location": "sidebar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "start",
+  "type": "textbox",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "show-item-context": false,
+  "language": {
+    "search-no-results-text": "No se han encontrado resultados",
+    "search-matching-documents-text": "documentos encontrados",
+    "search-copy-link-title": "Copiar el enlace en la búsqueda",
+    "search-hide-matches-text": "Ocultar resultados adicionales",
+    "search-more-match-text": "resultado adicional en este documento",
+    "search-more-matches-text": "resultados adicionales en este documento",
+    "search-clear-button-title": "Borrar",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "Cancelar",
+    "search-submit-button-title": "Enviar",
+    "search-label": "Buscar"
+  }
+}</script>
+<script src="https://cdn.jsdelivr.net/npm/requirejs@2.3.6/require.min.js" integrity="sha384-c9c+LnTbwQ3aujuU7ULEPVvgLs+Fn6fJUvIGTsuu1ZcCf11fiEubah0ttpca4ntM sha384-6V1/AdqZRWk1KAlWbKBlGhN7VG4iE/yAZcO6NZPMF8od0vukrvr0tg4qY6NSrItx" crossorigin="anonymous"></script>
+
+<script type="application/javascript">define('jquery', [],function() {return window.jQuery;})</script>
+
+  <script src="https://cdnjs.cloudflare.com/polyfill/v3/polyfill.min.js?features=es6"></script>
+  <script defer="" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-chtml.js" type="text/javascript"></script>
+
+<script type="text/javascript">
+const typesetMath = (el) => {
+  if (window.MathJax) {
+    // MathJax Typeset
+    window.MathJax.typeset([el]);
+  } else if (window.katex) {
+    // KaTeX Render
+    var mathElements = el.getElementsByClassName("math");
+    var macros = [];
+    for (var i = 0; i < mathElements.length; i++) {
+      var texText = mathElements[i].firstChild;
+      if (mathElements[i].tagName == "SPAN" && texText && texText.data) {
+        window.katex.render(texText.data, mathElements[i], {
+          displayMode: mathElements[i].classList.contains('display'),
+          throwOnError: false,
+          macros: macros,
+          fleqn: false
+        });
+      }
+    }
+  }
+}
+window.Quarto = {
+  typesetMath
+};
+</script>
+
+<link rel="stylesheet" href="../../styles.css">
+</head>
+
+<body class="nav-sidebar floating quarto-light">
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top">
+  <nav class="quarto-secondary-nav">
+    <div class="container-fluid d-flex">
+      <button type="button" class="quarto-btn-toggle btn" data-bs-toggle="collapse" role="button" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Alternar barra lateral" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+        <i class="bi bi-layout-text-sidebar-reverse"></i>
+      </button>
+        <nav class="quarto-page-breadcrumbs" aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="../../notebooks/03_redes_convolucionales/teoria.html">3&nbsp;Redes convolucionales</a></li><li class="breadcrumb-item"><a href="../../notebooks/03_redes_convolucionales/practica.html"><span class="chapter-number">7</span>&nbsp; <span class="chapter-title">Práctica</span></a></li></ol></nav>
+        <a class="flex-grow-1" role="navigation" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Alternar barra lateral" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">      
+        </a>
+      <button type="button" class="btn quarto-search-button" aria-label="Buscar" onclick="window.quartoOpenSearch();">
+        <i class="bi bi-search"></i>
+      </button>
+    </div>
+  </nav>
+</header>
+<!-- content -->
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article">
+<!-- sidebar -->
+  <nav id="quarto-sidebar" class="sidebar collapse collapse-horizontal quarto-sidebar-collapse-item sidebar-navigation floating overflow-auto">
+    <div class="pt-lg-2 mt-2 text-left sidebar-header sidebar-header-stacked">
+      <a href="../../index.html" class="sidebar-logo-link">
+      <img src="../../assets/logo.svg" alt="Logotipo del curso: una red neuronal de tres capas con un camino resaltado de la entrada a la salida" class="sidebar-logo light-content py-0 d-lg-inline d-none">
+      <img src="../../assets/logo.svg" alt="Logotipo del curso: una red neuronal de tres capas con un camino resaltado de la entrada a la salida" class="sidebar-logo dark-content py-0 d-lg-inline d-none">
+      </a>
+    <div class="sidebar-title mb-0 py-0">
+      <a href="../../">Deep Learning con Python</a> 
+        <div class="sidebar-tools-main">
+    <a href="https://github.com/JulioUQ/curso-deep-learning" title="Ejecutar el código" class="quarto-navigation-tool px-1" aria-label="Ejecutar el código"><i class="bi bi-github"></i></a>
+</div>
+    </div>
+      </div>
+        <div class="mt-2 flex-shrink-0 align-items-center">
+        <div class="sidebar-search">
+        <div id="quarto-search" class="" title="Buscar"></div>
+        </div>
+        </div>
+    <div class="sidebar-menu-container"> 
+    <ul class="list-unstyled mt-1">
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../index.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">1</span>&nbsp; <span class="chapter-title">Inicio</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-1" role="navigation" aria-expanded="false">
+ <span class="menu-text">1&nbsp;Fundamentos de las redes neuronales</span></a>
+          <a class="sidebar-item-toggle text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-1" role="navigation" aria-expanded="false" aria-label="Alternar sección">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-1" class="collapse list-unstyled sidebar-section depth1 ">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../notebooks/01_fundamentos_redes/teoria.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">2</span>&nbsp; <span class="chapter-title">Teoría</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../notebooks/01_fundamentos_redes/practica.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">3</span>&nbsp; <span class="chapter-title">Práctica</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-2" role="navigation" aria-expanded="false">
+ <span class="menu-text">2&nbsp;Entrenamiento y regularización</span></a>
+          <a class="sidebar-item-toggle text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-2" role="navigation" aria-expanded="false" aria-label="Alternar sección">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-2" class="collapse list-unstyled sidebar-section depth1 ">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../notebooks/02_entrenamiento_redes/teoria.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">4</span>&nbsp; <span class="chapter-title">Teoría</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../notebooks/02_entrenamiento_redes/practica.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">5</span>&nbsp; <span class="chapter-title">Práctica</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-3" role="navigation" aria-expanded="true">
+ <span class="menu-text">3&nbsp;Redes convolucionales</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-3" role="navigation" aria-expanded="true" aria-label="Alternar sección">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-3" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../notebooks/03_redes_convolucionales/teoria.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">6</span>&nbsp; <span class="chapter-title">Teoría</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../notebooks/03_redes_convolucionales/practica.html" class="sidebar-item-text sidebar-link active">
+ <span class="menu-text"><span class="chapter-number">7</span>&nbsp; <span class="chapter-title">Práctica</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-4" role="navigation" aria-expanded="false">
+ <span class="menu-text">4&nbsp;Secuencias y redes recurrentes</span></a>
+          <a class="sidebar-item-toggle text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-4" role="navigation" aria-expanded="false" aria-label="Alternar sección">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-4" class="collapse list-unstyled sidebar-section depth1 ">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../notebooks/04_redes_recurrentes/teoria.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">8</span>&nbsp; <span class="chapter-title">Teoría</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../notebooks/04_redes_recurrentes/practica.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">9</span>&nbsp; <span class="chapter-title">Práctica</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-5" role="navigation" aria-expanded="false">
+ <span class="menu-text">5&nbsp;Atención y transformadores</span></a>
+          <a class="sidebar-item-toggle text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-5" role="navigation" aria-expanded="false" aria-label="Alternar sección">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-5" class="collapse list-unstyled sidebar-section depth1 ">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../notebooks/05_transformadores/teoria.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">10</span>&nbsp; <span class="chapter-title">Teoría</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../notebooks/05_transformadores/practica.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">11</span>&nbsp; <span class="chapter-title">Práctica</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-6" role="navigation" aria-expanded="false">
+ <span class="menu-text">6&nbsp;Modelos generativos</span></a>
+          <a class="sidebar-item-toggle text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-6" role="navigation" aria-expanded="false" aria-label="Alternar sección">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-6" class="collapse list-unstyled sidebar-section depth1 ">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../notebooks/06_modelos_generativos/teoria.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">12</span>&nbsp; <span class="chapter-title">Teoría</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../notebooks/06_modelos_generativos/practica.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">13</span>&nbsp; <span class="chapter-title">Práctica</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-7" role="navigation" aria-expanded="false">
+ <span class="menu-text">Proyecto integrador</span></a>
+          <a class="sidebar-item-toggle text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-7" role="navigation" aria-expanded="false" aria-label="Alternar sección">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-7" class="collapse list-unstyled sidebar-section depth1 ">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../notebooks/07_proyecto_integrador/practica.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">14</span>&nbsp; <span class="chapter-title">Mantenimiento correctivo en 24 horas</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-8" role="navigation" aria-expanded="false">
+ <span class="menu-text">Apéndices</span></a>
+          <a class="sidebar-item-toggle text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-8" role="navigation" aria-expanded="false" aria-label="Alternar sección">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-8" class="collapse list-unstyled sidebar-section depth1 ">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../apendices/que_arquitectura_usar.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">A</span>&nbsp; <span class="chapter-title">¿Qué arquitectura usar?</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../apendices/lectura_critica.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">B</span>&nbsp; <span class="chapter-title">Lectura crítica</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../apendices/datos_planta.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">C</span>&nbsp; <span class="chapter-title">Datos de la planta</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../apendices/ampliaciones.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">D</span>&nbsp; <span class="chapter-title">Ampliaciones</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../apendices/notacion.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">E</span>&nbsp; <span class="chapter-title">Notación</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../apendices/glosario.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">F</span>&nbsp; <span class="chapter-title">Glosario</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+    </ul>
+    </div>
+</nav>
+<div id="quarto-sidebar-glass" class="quarto-sidebar-collapse-item" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item"></div>
+<!-- margin-sidebar -->
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <nav id="TOC" role="doc-toc" class="toc-active">
+    <h2 id="toc-title">Tabla de contenidos</h2>
+   
+  <ul>
+  <li><a href="#bloque-1.-la-convolución-a-mano" id="toc-bloque-1.-la-convolución-a-mano" class="nav-link active" data-scroll-target="#bloque-1.-la-convolución-a-mano"><span class="header-section-number">7.1</span> Bloque 1. La convolución a mano</a>
+  <ul class="collapse">
+  <li><a href="#las-formas-a-través-de-una-red-convolucional" id="toc-las-formas-a-través-de-una-red-convolucional" class="nav-link" data-scroll-target="#las-formas-a-través-de-una-red-convolucional"><span class="header-section-number">7.1.1</span> Las formas a través de una red convolucional</a></li>
+  </ul></li>
+  <li><a href="#bloque-2.-imágenes-y-partición-por-pieza" id="toc-bloque-2.-imágenes-y-partición-por-pieza" class="nav-link" data-scroll-target="#bloque-2.-imágenes-y-partición-por-pieza"><span class="header-section-number">7.2</span> Bloque 2. Imágenes y partición por pieza</a>
+  <ul class="collapse">
+  <li><a href="#partición-por-pieza" id="toc-partición-por-pieza" class="nav-link" data-scroll-target="#partición-por-pieza"><span class="header-section-number">7.2.1</span> Partición por pieza</a></li>
+  <li><a href="#normalización-y-tensores" id="toc-normalización-y-tensores" class="nav-link" data-scroll-target="#normalización-y-tensores"><span class="header-section-number">7.2.2</span> Normalización y tensores</a></li>
+  </ul></li>
+  <li><a href="#bloque-3.-partición-por-imagen-frente-a-partición-por-pieza" id="toc-bloque-3.-partición-por-imagen-frente-a-partición-por-pieza" class="nav-link" data-scroll-target="#bloque-3.-partición-por-imagen-frente-a-partición-por-pieza"><span class="header-section-number">7.3</span> Bloque 3. Partición por imagen frente a partición por pieza</a></li>
+  <li><a href="#bloque-4.-cuatro-modelos-con-las-mismas-particiones" id="toc-bloque-4.-cuatro-modelos-con-las-mismas-particiones" class="nav-link" data-scroll-target="#bloque-4.-cuatro-modelos-con-las-mismas-particiones"><span class="header-section-number">7.4</span> Bloque 4. Cuatro modelos con las mismas particiones</a>
+  <ul class="collapse">
+  <li><a href="#comparación-en-validación" id="toc-comparación-en-validación" class="nav-link" data-scroll-target="#comparación-en-validación"><span class="header-section-number">7.4.1</span> Comparación en validación</a></li>
+  <li><a href="#qué-ha-aprendido-la-primera-capa" id="toc-qué-ha-aprendido-la-primera-capa" class="nav-link" data-scroll-target="#qué-ha-aprendido-la-primera-capa"><span class="header-section-number">7.4.2</span> Qué ha aprendido la primera capa</a></li>
+  </ul></li>
+  <li><a href="#bloque-5.-evaluación-final-en-la-prueba" id="toc-bloque-5.-evaluación-final-en-la-prueba" class="nav-link" data-scroll-target="#bloque-5.-evaluación-final-en-la-prueba"><span class="header-section-number">7.5</span> Bloque 5. Evaluación final en la prueba</a></li>
+  <li><a href="#conclusiones" id="toc-conclusiones" class="nav-link" data-scroll-target="#conclusiones"><span class="header-section-number">7.6</span> Conclusiones</a></li>
+  <li><a href="#ejercicios-propuestos" id="toc-ejercicios-propuestos" class="nav-link" data-scroll-target="#ejercicios-propuestos"><span class="header-section-number">7.7</span> Ejercicios propuestos</a></li>
+  <li><a href="#soluciones" id="toc-soluciones" class="nav-link" data-scroll-target="#soluciones"><span class="header-section-number">7.8</span> Soluciones</a></li>
+  <li><a href="#tiempo-de-ejecución" id="toc-tiempo-de-ejecución" class="nav-link" data-scroll-target="#tiempo-de-ejecución"><span class="header-section-number">7.9</span> Tiempo de ejecución</a></li>
+  </ul>
+<div class="toc-actions"><ul><li><a href="https://github.com/JulioUQ/curso-deep-learning/issues/new" class="toc-action"><i class="bi bi-github"></i>Informar sobre problema</a></li></ul></div></nav>
+    </div>
+<!-- main -->
+<main class="content" id="quarto-document-content">
+
+<header id="title-block-header" class="quarto-title-block default"><nav class="quarto-page-breadcrumbs quarto-title-breadcrumbs d-none d-lg-block" aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="../../notebooks/03_redes_convolucionales/teoria.html">3&nbsp;Redes convolucionales</a></li><li class="breadcrumb-item"><a href="../../notebooks/03_redes_convolucionales/practica.html"><span class="chapter-number">7</span>&nbsp; <span class="chapter-title">Práctica</span></a></li></ol></nav>
+<div class="quarto-title">
+<h1 class="title"><span class="chapter-number">7</span>&nbsp; <span class="chapter-title">Práctica: Redes convolucionales</span></h1>
+</div>
+
+
+
+<div class="quarto-title-meta">
+
+    
+  
+    
+  </div>
+  
+
+
+</header>
+
+
+<p>Aplicamos los conceptos de la <a href="../../notebooks/03_redes_convolucionales/teoria.html">teoría del módulo</a> a las imágenes de inspección de la planta, en cinco bloques:</p>
+<ol type="1">
+<li><strong>La convolución a mano.</strong> Comprobamos con PyTorch el ejemplo de la teoría y seguimos las formas de un lote a través de una red convolucional.</li>
+<li><strong>Imágenes y partición por pieza.</strong> Generamos las imágenes, las repartimos por pieza y comprobamos que ninguna pieza cruza particiones.</li>
+<li><strong>Partición por imagen frente a partición por pieza.</strong> Una demostración, solo con datos de desarrollo, de lo que cambia al repartir mal.</li>
+<li><strong>Cuatro modelos.</strong> Una referencia, una regresión logística sobre los píxeles, un perceptrón multicapa y una red convolucional, con las mismas particiones y el mismo ciclo de entrenamiento.</li>
+<li><strong>Evaluación final.</strong> Exactitud, F1 macro y matrices de confusión en la prueba, consultada una sola vez.</li>
+</ol>
+<div class="callout callout-style-simple callout-warning callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Advertencia</span>Datos sintéticos
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>Todas las imágenes de esta práctica son <strong>sintéticas</strong>: las dibuja en memoria el simulador de la planta del curso (<code>dl_toolkit.synthetic_plant</code>), con la semilla de desarrollo 2026, sin descargas ni archivos. Son piezas circulares de 32 × 32 píxeles en escala de grises, sin defecto, con una grieta o con una mancha. Los resultados ilustran cómo se entrena y se evalúa una red convolucional, <strong>no</strong> cómo funcionaría una inspección real. El apéndice <a href="../../apendices/datos_planta.html">Datos de la planta sintética</a> describe el contrato de las imágenes y sus limitaciones.</p>
+</div>
+</div>
+<div class="callout callout-style-simple callout-note callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Nota</span>Ejecutar este cuaderno
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>El cuaderno funciona sin conexión y solo con CPU: no descarga imágenes ni pesos. Entrena cuatro redes pequeñas y tarda unos minutos. Necesita PyTorch, scikit-learn y el paquete del curso, <code>dl_toolkit</code>, que está en la carpeta <code>src/</code> de la raíz del repositorio y que el cuaderno importa con una ruta relativa.</p>
+<ul>
+<li><strong>En tu ordenador:</strong> con una copia local del repositorio, crea el entorno virtual e instala las dependencias desde la raíz siguiendo el orden de <code>CLAUDE.md</code>: primero PyTorch para CPU (<code>python -m pip install -r requirements-cpu.txt</code>) y después el resto (<code>python -m pip install -r requirements.txt</code>). Abre este cuaderno con Jupyter <strong>desde su carpeta</strong>, <code>notebooks/03_redes_convolucionales/</code>. Si lo copias a otro sitio, conserva la estructura: dos niveles por encima del cuaderno debe estar la carpeta <code>src/</code> con <code>dl_toolkit/</code> dentro.</li>
+<li><strong>En Google Colab (copia manual):</strong> Colab trae PyTorch y scikit-learn instalados, pero no el paquete del curso. Sube este cuaderno con <em>Archivo › Subir cuaderno</em> y, en el panel <em>Archivos</em>, crea en la carpeta de trabajo (<code>/content</code>) una carpeta <code>src/dl_toolkit/</code> con los archivos <code>__init__.py</code>, <code>synthetic_plant.py</code>, <code>splits.py</code> y <code>training.py</code> del repositorio. La celda siguiente busca el paquete primero en <code>../../src</code> y después en <code>src/</code>, junto al cuaderno. Esta vía no se ha probado en Colab y las cifras pueden variar ligeramente con otras versiones de las librerías o con otro número de hilos.</li>
+</ul>
+<p>Si la celda no encuentra el paquete, se detiene con un mensaje que explica dónde lo busca.</p>
+</div>
+</div>
+<div id="560c9fc0" class="cell" data-execution_count="1">
+<details class="code-fold">
+<summary>Código</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb1"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> sys</span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> pathlib <span class="im">import</span> Path</span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a><span class="co"># dl_toolkit está en la carpeta src/ de la raíz del repositorio: desde la carpeta de</span></span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a><span class="co"># este cuaderno, ../../src. En una copia manual en Colab, src/ junto al cuaderno.</span></span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> candidata <span class="kw">in</span> (Path(<span class="st">"../../src"</span>), Path(<span class="st">"src"</span>)):</span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> (candidata <span class="op">/</span> <span class="st">"dl_toolkit"</span> <span class="op">/</span> <span class="st">"training.py"</span>).is_file():</span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a>        <span class="cf">if</span> <span class="bu">str</span>(candidata) <span class="kw">not</span> <span class="kw">in</span> sys.path:</span>
+<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a>            sys.path.append(<span class="bu">str</span>(candidata))</span>
+<span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a>        <span class="cf">break</span></span>
+<span id="cb1-11"><a href="#cb1-11" aria-hidden="true" tabindex="-1"></a><span class="cf">else</span>:</span>
+<span id="cb1-12"><a href="#cb1-12" aria-hidden="true" tabindex="-1"></a>    <span class="cf">raise</span> <span class="pp">FileNotFoundError</span>(</span>
+<span id="cb1-13"><a href="#cb1-13" aria-hidden="true" tabindex="-1"></a>        <span class="st">"No se encuentra el paquete dl_toolkit. Ejecuta el cuaderno desde su carpeta del "</span></span>
+<span id="cb1-14"><a href="#cb1-14" aria-hidden="true" tabindex="-1"></a>        <span class="st">"repositorio o copia src/dl_toolkit/ junto al cuaderno (ver «Ejecutar este cuaderno»)."</span></span>
+<span id="cb1-15"><a href="#cb1-15" aria-hidden="true" tabindex="-1"></a>    )</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+</div>
+<div id="a3685088" class="cell" data-execution_count="2">
+<details class="code-fold">
+<summary>Código</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb2"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> time</span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> numpy <span class="im">as</span> np</span>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> pandas <span class="im">as</span> pd</span>
+<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> matplotlib.pyplot <span class="im">as</span> plt</span>
+<span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> torch</span>
+<span id="cb2-7"><a href="#cb2-7" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> torch <span class="im">import</span> nn</span>
+<span id="cb2-8"><a href="#cb2-8" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> torch.nn.functional <span class="im">as</span> F</span>
+<span id="cb2-9"><a href="#cb2-9" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-10"><a href="#cb2-10" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> sklearn.dummy <span class="im">import</span> DummyClassifier</span>
+<span id="cb2-11"><a href="#cb2-11" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> sklearn.linear_model <span class="im">import</span> LogisticRegression</span>
+<span id="cb2-12"><a href="#cb2-12" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> sklearn.metrics <span class="im">import</span> accuracy_score, confusion_matrix, f1_score</span>
+<span id="cb2-13"><a href="#cb2-13" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> sklearn.preprocessing <span class="im">import</span> StandardScaler</span>
+<span id="cb2-14"><a href="#cb2-14" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-15"><a href="#cb2-15" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> dl_toolkit.synthetic_plant <span class="im">import</span> CLASES_DEFECTO, SEMILLA_DESARROLLO, generar_imagenes</span>
+<span id="cb2-16"><a href="#cb2-16" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> dl_toolkit.splits <span class="im">import</span> comprobar_grupos_disjuntos, particion_por_grupos</span>
+<span id="cb2-17"><a href="#cb2-17" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> dl_toolkit.training <span class="im">import</span> entrenar, entrenar_epoca, predecir</span>
+<span id="cb2-18"><a href="#cb2-18" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-19"><a href="#cb2-19" aria-hidden="true" tabindex="-1"></a>SEMILLA <span class="op">=</span> SEMILLA_DESARROLLO  <span class="co"># 2026: imágenes, partición por pieza y demostración de la fuga</span></span>
+<span id="cb2-20"><a href="#cb2-20" aria-hidden="true" tabindex="-1"></a>HILOS <span class="op">=</span> <span class="dv">2</span>                     <span class="co"># fijado tras medir en CPU; otro número puede cambiar los últimos decimales</span></span>
+<span id="cb2-21"><a href="#cb2-21" aria-hidden="true" tabindex="-1"></a>torch.set_num_threads(HILOS)</span>
+<span id="cb2-22"><a href="#cb2-22" aria-hidden="true" tabindex="-1"></a>inicio_cuaderno <span class="op">=</span> time.perf_counter()</span>
+<span id="cb2-23"><a href="#cb2-23" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"PyTorch </span><span class="sc">{</span>torch<span class="sc">.</span>__version__<span class="sc">}</span><span class="ss">; dispositivo: CPU; hilos: </span><span class="sc">{</span>torch<span class="sc">.</span>get_num_threads()<span class="sc">}</span><span class="ss">"</span>)</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output cell-output-stdout">
+<pre><code>PyTorch 2.15.0+cpu; dispositivo: CPU; hilos: 2</code></pre>
+</div>
+</div>
+<section id="bloque-1.-la-convolución-a-mano" class="level2" data-number="7.1">
+<h2 data-number="7.1" class="anchored" data-anchor-id="bloque-1.-la-convolución-a-mano"><span class="header-section-number">7.1</span> Bloque 1. La convolución a mano</h2>
+<p>En la teoría seguimos a mano un filtro de bordes verticales sobre una imagen de 5 × 5 con una línea oscura en la columna central. PyTorch guarda las imágenes con forma <code>(lote, canales, alto, ancho)</code> y <code>F.conv2d</code> aplica el filtro como en la teoría: sin voltearlo, multiplicando cada ventana por el filtro y sumando.</p>
+<div id="1622da75" class="cell" data-execution_count="3">
+<details class="code-fold">
+<summary>Código</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb4"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a>imagen <span class="op">=</span> torch.tensor([[<span class="fl">1.</span>, <span class="fl">1.</span>, <span class="fl">0.</span>, <span class="fl">1.</span>, <span class="fl">1.</span>]] <span class="op">*</span> <span class="dv">5</span>).reshape(<span class="dv">1</span>, <span class="dv">1</span>, <span class="dv">5</span>, <span class="dv">5</span>)  <span class="co"># línea oscura en la columna 2</span></span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a>filtro <span class="op">=</span> torch.tensor([[<span class="op">-</span><span class="fl">1.</span>, <span class="fl">0.</span>, <span class="fl">1.</span>]] <span class="op">*</span> <span class="dv">3</span>).reshape(<span class="dv">1</span>, <span class="dv">1</span>, <span class="dv">3</span>, <span class="dv">3</span>)          <span class="co"># borde vertical</span></span>
+<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">"Imagen de entrada (5 × 5):"</span>)</span>
+<span id="cb4-5"><a href="#cb4-5" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(imagen[<span class="dv">0</span>, <span class="dv">0</span>].<span class="bu">int</span>().numpy())</span>
+<span id="cb4-6"><a href="#cb4-6" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> nombre, opciones <span class="kw">in</span> [(<span class="st">"sin relleno, paso 1"</span>, <span class="bu">dict</span>(padding<span class="op">=</span><span class="dv">0</span>, stride<span class="op">=</span><span class="dv">1</span>)),</span>
+<span id="cb4-7"><a href="#cb4-7" aria-hidden="true" tabindex="-1"></a>                         (<span class="st">"relleno 1, paso 1"</span>, <span class="bu">dict</span>(padding<span class="op">=</span><span class="dv">1</span>, stride<span class="op">=</span><span class="dv">1</span>)),</span>
+<span id="cb4-8"><a href="#cb4-8" aria-hidden="true" tabindex="-1"></a>                         (<span class="st">"relleno 1, paso 2"</span>, <span class="bu">dict</span>(padding<span class="op">=</span><span class="dv">1</span>, stride<span class="op">=</span><span class="dv">2</span>))]:</span>
+<span id="cb4-9"><a href="#cb4-9" aria-hidden="true" tabindex="-1"></a>    salida <span class="op">=</span> F.conv2d(imagen, filtro, <span class="op">**</span>opciones)</span>
+<span id="cb4-10"><a href="#cb4-10" aria-hidden="true" tabindex="-1"></a>    <span class="bu">print</span>(<span class="ss">f"</span><span class="ch">\n</span><span class="sc">{</span>nombre<span class="sc">}</span><span class="ss">: forma </span><span class="sc">{</span><span class="bu">tuple</span>(salida.shape)<span class="sc">}</span><span class="ss">"</span>)</span>
+<span id="cb4-11"><a href="#cb4-11" aria-hidden="true" tabindex="-1"></a>    <span class="bu">print</span>(salida[<span class="dv">0</span>, <span class="dv">0</span>].<span class="bu">int</span>().numpy())</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output cell-output-stdout">
+<pre><code>Imagen de entrada (5 × 5):
+[[1 1 0 1 1]
+ [1 1 0 1 1]
+ [1 1 0 1 1]
+ [1 1 0 1 1]
+ [1 1 0 1 1]]
+
+sin relleno, paso 1: forma (1, 1, 3, 3)
+[[-3  0  3]
+ [-3  0  3]
+ [-3  0  3]]
+
+relleno 1, paso 1: forma (1, 1, 5, 5)
+[[ 2 -2  0  2 -2]
+ [ 3 -3  0  3 -3]
+ [ 3 -3  0  3 -3]
+ [ 3 -3  0  3 -3]
+ [ 2 -2  0  2 -2]]
+
+relleno 1, paso 2: forma (1, 1, 3, 3)
+[[ 2  0 -2]
+ [ 3  0 -3]
+ [ 2  0 -2]]</code></pre>
+</div>
+</div>
+<p>Sin relleno, cada fila de la salida vale <span class="math inline">\((-3, 0, 3)\)</span>, como en la teoría: el filtro responde con signo negativo cuando la ventana tiene la zona oscura a la derecha, con 0 cuando la línea queda centrada y con signo positivo cuando la tiene a la izquierda. Con relleno de ceros la salida conserva el tamaño 5 × 5, pero los bordes de la imagen también dan respuesta, porque el relleno con ceros es más oscuro que la pieza. Con paso 2 se calcula una de cada dos posiciones y la salida baja a 3 × 3.</p>
+<section id="las-formas-a-través-de-una-red-convolucional" class="level3" data-number="7.1.1">
+<h3 data-number="7.1.1" class="anchored" data-anchor-id="las-formas-a-través-de-una-red-convolucional"><span class="header-section-number">7.1.1</span> Las formas a través de una red convolucional</h3>
+<p>La red convolucional del bloque 4 tiene <strong>dos bloques</strong> de convolución 3 × 3 con relleno 1, ReLU y <em>max pooling</em> 2 × 2, y una capa lineal final que da una puntuación (<em>logit</em>) por clase. Seguimos un lote de 64 imágenes capa a capa.</p>
+<div id="13990f90" class="cell" data-execution_count="4">
+<details class="code-fold">
+<summary>Código</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb6"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> crear_cnn(semilla<span class="op">=</span><span class="dv">0</span>):</span>
+<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a>    torch.manual_seed(semilla)</span>
+<span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> nn.Sequential(</span>
+<span id="cb6-4"><a href="#cb6-4" aria-hidden="true" tabindex="-1"></a>        nn.Conv2d(<span class="dv">1</span>, <span class="dv">8</span>, kernel_size<span class="op">=</span><span class="dv">3</span>, padding<span class="op">=</span><span class="dv">1</span>), nn.ReLU(), nn.MaxPool2d(<span class="dv">2</span>),   <span class="co"># bloque 1</span></span>
+<span id="cb6-5"><a href="#cb6-5" aria-hidden="true" tabindex="-1"></a>        nn.Conv2d(<span class="dv">8</span>, <span class="dv">16</span>, kernel_size<span class="op">=</span><span class="dv">3</span>, padding<span class="op">=</span><span class="dv">1</span>), nn.ReLU(), nn.MaxPool2d(<span class="dv">2</span>),  <span class="co"># bloque 2</span></span>
+<span id="cb6-6"><a href="#cb6-6" aria-hidden="true" tabindex="-1"></a>        nn.Flatten(),</span>
+<span id="cb6-7"><a href="#cb6-7" aria-hidden="true" tabindex="-1"></a>        nn.Linear(<span class="dv">16</span> <span class="op">*</span> <span class="dv">8</span> <span class="op">*</span> <span class="dv">8</span>, <span class="bu">len</span>(CLASES_DEFECTO)),                              <span class="co"># un logit por clase</span></span>
+<span id="cb6-8"><a href="#cb6-8" aria-hidden="true" tabindex="-1"></a>    )</span>
+<span id="cb6-9"><a href="#cb6-9" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb6-10"><a href="#cb6-10" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb6-11"><a href="#cb6-11" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> crear_mlp(semilla<span class="op">=</span><span class="dv">0</span>):</span>
+<span id="cb6-12"><a href="#cb6-12" aria-hidden="true" tabindex="-1"></a>    torch.manual_seed(semilla)</span>
+<span id="cb6-13"><a href="#cb6-13" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> nn.Sequential(nn.Flatten(), nn.Linear(<span class="dv">32</span> <span class="op">*</span> <span class="dv">32</span>, <span class="dv">64</span>), nn.ReLU(), nn.Linear(<span class="dv">64</span>, <span class="bu">len</span>(CLASES_DEFECTO)))</span>
+<span id="cb6-14"><a href="#cb6-14" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb6-15"><a href="#cb6-15" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb6-16"><a href="#cb6-16" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> parametros(red):</span>
+<span id="cb6-17"><a href="#cb6-17" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> <span class="bu">sum</span>(p.numel() <span class="cf">for</span> p <span class="kw">in</span> red.parameters())</span>
+<span id="cb6-18"><a href="#cb6-18" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb6-19"><a href="#cb6-19" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb6-20"><a href="#cb6-20" aria-hidden="true" tabindex="-1"></a>x <span class="op">=</span> torch.zeros(<span class="dv">64</span>, <span class="dv">1</span>, <span class="dv">32</span>, <span class="dv">32</span>)</span>
+<span id="cb6-21"><a href="#cb6-21" aria-hidden="true" tabindex="-1"></a>filas <span class="op">=</span> [{<span class="st">"capa"</span>: <span class="st">"entrada"</span>, <span class="st">"forma de la salida"</span>: <span class="bu">tuple</span>(x.shape), <span class="st">"parámetros"</span>: <span class="dv">0</span>}]</span>
+<span id="cb6-22"><a href="#cb6-22" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> capa <span class="kw">in</span> crear_cnn():</span>
+<span id="cb6-23"><a href="#cb6-23" aria-hidden="true" tabindex="-1"></a>    x <span class="op">=</span> capa(x)</span>
+<span id="cb6-24"><a href="#cb6-24" aria-hidden="true" tabindex="-1"></a>    filas.append({<span class="st">"capa"</span>: capa.<span class="va">__class__</span>.<span class="va">__name__</span>, <span class="st">"forma de la salida"</span>: <span class="bu">tuple</span>(x.shape),</span>
+<span id="cb6-25"><a href="#cb6-25" aria-hidden="true" tabindex="-1"></a>                  <span class="st">"parámetros"</span>: <span class="bu">sum</span>(p.numel() <span class="cf">for</span> p <span class="kw">in</span> capa.parameters())})</span>
+<span id="cb6-26"><a href="#cb6-26" aria-hidden="true" tabindex="-1"></a>pd.DataFrame(filas)</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output cell-output-display" data-execution_count="4">
+<div>
+
+
+<table class="dataframe caption-top table table-sm table-striped small" data-border="1">
+<thead>
+<tr class="header">
+<th data-quarto-table-cell-role="th"></th>
+<th data-quarto-table-cell-role="th">capa</th>
+<th data-quarto-table-cell-role="th">forma de la salida</th>
+<th data-quarto-table-cell-role="th">parámetros</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">0</th>
+<td>entrada</td>
+<td>(64, 1, 32, 32)</td>
+<td>0</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">1</th>
+<td>Conv2d</td>
+<td>(64, 8, 32, 32)</td>
+<td>80</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">2</th>
+<td>ReLU</td>
+<td>(64, 8, 32, 32)</td>
+<td>0</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">3</th>
+<td>MaxPool2d</td>
+<td>(64, 8, 16, 16)</td>
+<td>0</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">4</th>
+<td>Conv2d</td>
+<td>(64, 16, 16, 16)</td>
+<td>1168</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">5</th>
+<td>ReLU</td>
+<td>(64, 16, 16, 16)</td>
+<td>0</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">6</th>
+<td>MaxPool2d</td>
+<td>(64, 16, 8, 8)</td>
+<td>0</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">7</th>
+<td>Flatten</td>
+<td>(64, 1024)</td>
+<td>0</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">8</th>
+<td>Linear</td>
+<td>(64, 3)</td>
+<td>3075</td>
+</tr>
+</tbody>
+</table>
+
+</div>
+</div>
+</div>
+<p>Cada convolución con relleno 1 conserva el alto y el ancho; cada <em>pooling</em> los divide por dos. Tras los dos bloques quedan 16 mapas de 8 × 8, que se aplanan en 1024 valores para la capa lineal.</p>
+<p>La mayor parte de los parámetros está en la capa lineal final (3075). Las dos convoluciones suman solo 1248, porque cada filtro de 3 × 3 se <strong>comparte</strong> en todas las posiciones de la imagen.</p>
+</section>
+</section>
+<section id="bloque-2.-imágenes-y-partición-por-pieza" class="level2" data-number="7.2">
+<h2 data-number="7.2" class="anchored" data-anchor-id="bloque-2.-imágenes-y-partición-por-pieza"><span class="header-section-number">7.2</span> Bloque 2. Imágenes y partición por pieza</h2>
+<p>Generamos 600 piezas con dos variantes cada una (1800 imágenes), con la semilla de desarrollo 2026. Cada pieza tiene una imagen <strong>original</strong> y dos <strong>variantes</strong>: la misma pieza girada, reflejada, desplazada y con otro brillo y otro ruido. Los metadatos identifican la pieza (<code>pieza_id</code>), la variante y el defecto. <strong>Ninguno de ellos se usa como predictor</strong>: los modelos solo ven los píxeles.</p>
+<div id="9fc23341" class="cell" data-execution_count="5">
+<details class="code-fold">
+<summary>Código</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb7"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a>lote <span class="op">=</span> generar_imagenes(n_piezas<span class="op">=</span><span class="dv">600</span>, variantes_por_pieza<span class="op">=</span><span class="dv">2</span>, semilla<span class="op">=</span>SEMILLA)</span>
+<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a>X_img <span class="op">=</span> lote.imagenes                       <span class="co"># float32, forma (1800, 1, 32, 32), valores en [0, 1]</span></span>
+<span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a>meta <span class="op">=</span> lote.metadatos.copy()</span>
+<span id="cb7-4"><a href="#cb7-4" aria-hidden="true" tabindex="-1"></a>codigo <span class="op">=</span> {clase: i <span class="cf">for</span> i, clase <span class="kw">in</span> <span class="bu">enumerate</span>(CLASES_DEFECTO)}</span>
+<span id="cb7-5"><a href="#cb7-5" aria-hidden="true" tabindex="-1"></a>y_img <span class="op">=</span> meta[<span class="st">"defecto"</span>].<span class="bu">map</span>(codigo).to_numpy()</span>
+<span id="cb7-6"><a href="#cb7-6" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">"Forma de las imágenes:"</span>, X_img.shape, X_img.dtype)</span>
+<span id="cb7-7"><a href="#cb7-7" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">"Clases (código):"</span>, codigo)</span>
+<span id="cb7-8"><a href="#cb7-8" aria-hidden="true" tabindex="-1"></a>meta.head(<span class="dv">6</span>)</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output cell-output-stdout">
+<pre><code>Forma de las imágenes: (1800, 1, 32, 32) float32
+Clases (código): {'sin_defecto': 0, 'grieta': 1, 'mancha': 2}</code></pre>
+</div>
+<div class="cell-output cell-output-display" data-execution_count="5">
+<div>
+
+
+<table class="dataframe caption-top table table-sm table-striped small" data-border="1">
+<thead>
+<tr class="header">
+<th data-quarto-table-cell-role="th"></th>
+<th data-quarto-table-cell-role="th">imagen_id</th>
+<th data-quarto-table-cell-role="th">pieza_id</th>
+<th data-quarto-table-cell-role="th">variante</th>
+<th data-quarto-table-cell-role="th">es_original</th>
+<th data-quarto-table-cell-role="th">defecto</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">0</th>
+<td>PZ00001-v0</td>
+<td>PZ00001</td>
+<td>0</td>
+<td>True</td>
+<td>mancha</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">1</th>
+<td>PZ00001-v1</td>
+<td>PZ00001</td>
+<td>1</td>
+<td>False</td>
+<td>mancha</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">2</th>
+<td>PZ00001-v2</td>
+<td>PZ00001</td>
+<td>2</td>
+<td>False</td>
+<td>mancha</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">3</th>
+<td>PZ00002-v0</td>
+<td>PZ00002</td>
+<td>0</td>
+<td>True</td>
+<td>sin_defecto</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">4</th>
+<td>PZ00002-v1</td>
+<td>PZ00002</td>
+<td>1</td>
+<td>False</td>
+<td>sin_defecto</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">5</th>
+<td>PZ00002-v2</td>
+<td>PZ00002</td>
+<td>2</td>
+<td>False</td>
+<td>sin_defecto</td>
+</tr>
+</tbody>
+</table>
+
+</div>
+</div>
+</div>
+<div id="8472186a" class="cell" data-execution_count="6">
+<details class="code-fold">
+<summary>Código</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb9"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a>fig, ejes <span class="op">=</span> plt.subplots(<span class="dv">3</span>, <span class="dv">5</span>, figsize<span class="op">=</span>(<span class="dv">9</span>, <span class="fl">5.8</span>))</span>
+<span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a>originales <span class="op">=</span> meta[meta[<span class="st">"es_original"</span>]]</span>
+<span id="cb9-3"><a href="#cb9-3" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> fila, clase <span class="kw">in</span> <span class="bu">enumerate</span>(CLASES_DEFECTO):</span>
+<span id="cb9-4"><a href="#cb9-4" aria-hidden="true" tabindex="-1"></a>    piezas <span class="op">=</span> originales[originales[<span class="st">"defecto"</span>] <span class="op">==</span> clase][<span class="st">"pieza_id"</span>].iloc[:<span class="dv">2</span>]</span>
+<span id="cb9-5"><a href="#cb9-5" aria-hidden="true" tabindex="-1"></a>    <span class="co"># Dos piezas distintas (originales) y las dos variantes de la primera.</span></span>
+<span id="cb9-6"><a href="#cb9-6" aria-hidden="true" tabindex="-1"></a>    indices <span class="op">=</span> <span class="bu">list</span>(originales.index[originales[<span class="st">"pieza_id"</span>].isin(piezas)])</span>
+<span id="cb9-7"><a href="#cb9-7" aria-hidden="true" tabindex="-1"></a>    indices <span class="op">+=</span> <span class="bu">list</span>(meta.index[(meta[<span class="st">"pieza_id"</span>] <span class="op">==</span> piezas.iloc[<span class="dv">0</span>]) <span class="op">&amp;</span> <span class="op">~</span>meta[<span class="st">"es_original"</span>]])</span>
+<span id="cb9-8"><a href="#cb9-8" aria-hidden="true" tabindex="-1"></a>    rotulos <span class="op">=</span> [<span class="st">"original, pieza A"</span>, <span class="st">"original, pieza B"</span>, <span class="st">"pieza A, variante 1"</span>, <span class="st">"pieza A, variante 2"</span>]</span>
+<span id="cb9-9"><a href="#cb9-9" aria-hidden="true" tabindex="-1"></a>    ejes[fila, <span class="dv">0</span>].text(<span class="fl">0.5</span>, <span class="fl">0.5</span>, clase.replace(<span class="st">"_"</span>, <span class="st">" "</span>), ha<span class="op">=</span><span class="st">"center"</span>, va<span class="op">=</span><span class="st">"center"</span>, fontsize<span class="op">=</span><span class="dv">12</span>)</span>
+<span id="cb9-10"><a href="#cb9-10" aria-hidden="true" tabindex="-1"></a>    ejes[fila, <span class="dv">0</span>].axis(<span class="st">"off"</span>)</span>
+<span id="cb9-11"><a href="#cb9-11" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> col, (i, rotulo) <span class="kw">in</span> <span class="bu">enumerate</span>(<span class="bu">zip</span>(indices, rotulos), start<span class="op">=</span><span class="dv">1</span>):</span>
+<span id="cb9-12"><a href="#cb9-12" aria-hidden="true" tabindex="-1"></a>        ejes[fila, col].imshow(X_img[i, <span class="dv">0</span>], cmap<span class="op">=</span><span class="st">"gray"</span>, vmin<span class="op">=</span><span class="dv">0</span>, vmax<span class="op">=</span><span class="dv">1</span>)</span>
+<span id="cb9-13"><a href="#cb9-13" aria-hidden="true" tabindex="-1"></a>        ejes[fila, col].set_title(rotulo, fontsize<span class="op">=</span><span class="dv">8</span>)</span>
+<span id="cb9-14"><a href="#cb9-14" aria-hidden="true" tabindex="-1"></a>        ejes[fila, col].axis(<span class="st">"off"</span>)</span>
+<span id="cb9-15"><a href="#cb9-15" aria-hidden="true" tabindex="-1"></a>fig.tight_layout()</span>
+<span id="cb9-16"><a href="#cb9-16" aria-hidden="true" tabindex="-1"></a>plt.show()</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="practica_files/figure-html/cell-7-output-1.png" class="img-fluid figure-img" alt="Cuadrícula de tres filas, una por clase: sin defecto, grieta y mancha. Cada fila muestra en gris dos piezas circulares originales distintas, A y B, y las dos variantes de la pieza A. Las grietas son trazos oscuros y finos que cruzan la pieza; las manchas son zonas pequeñas y difusas dentro de ella, más claras en estas muestras. En las variantes, la misma pieza aparece girada o reflejada, algo desplazada y con otro brillo, y el defecto cambia de orientación y de posición con ella."></p>
+</figure>
+</div>
+</div>
+</div>
+<p>Las tres clases se distinguen por un detalle <strong>local</strong>: una grieta es un trazo oscuro de uno o dos píxeles de grosor y una mancha, una zona difusa de pocos píxeles, más clara o más oscura que su entorno (en estas muestras, más clara). Algunas manchas son tenues y se confunden con el brillo desigual de la pieza (la pieza B de la última fila). Las variantes de la pieza A muestran por qué no pueden separarse de su original: el defecto es el mismo, solo girado, reflejado o desplazado. Un modelo que viera una variante en el entrenamiento y la original en la evaluación estaría reconociendo una pieza que ya conoce.</p>
+<section id="partición-por-pieza" class="level3" data-number="7.2.1">
+<h3 data-number="7.2.1" class="anchored" data-anchor-id="partición-por-pieza"><span class="header-section-number">7.2.1</span> Partición por pieza</h3>
+<p><code>particion_por_grupos</code> reparte las <strong>piezas</strong> (no las imágenes) en entrenamiento, validación y prueba (60/20/20), con la semilla 2026, y <code>comprobar_grupos_disjuntos</code> detiene el cuaderno con un error si alguna pieza aparece en dos particiones. Después aplicamos la regla de las variantes:</p>
+<ul>
+<li>en <strong>entrenamiento</strong> usamos la original y las dos variantes de cada pieza: las variantes funcionan como aumento de datos;</li>
+<li>en <strong>validación y prueba</strong> usamos solo las imágenes <strong>originales</strong>, una por pieza, para medir piezas nuevas tal como llegan.</li>
+</ul>
+<p>La misma regla vale para los cuatro modelos.</p>
+<div id="8969b5b5" class="cell" data-execution_count="7">
+<details class="code-fold">
+<summary>Código</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb10"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a>meta[<span class="st">"particion"</span>] <span class="op">=</span> particion_por_grupos(meta[<span class="st">"pieza_id"</span>], fracciones<span class="op">=</span>(<span class="fl">0.6</span>, <span class="fl">0.2</span>, <span class="fl">0.2</span>), semilla<span class="op">=</span>SEMILLA)</span>
+<span id="cb10-2"><a href="#cb10-2" aria-hidden="true" tabindex="-1"></a>comprobar_grupos_disjuntos(meta[<span class="st">"pieza_id"</span>], meta[<span class="st">"particion"</span>], nombre<span class="op">=</span><span class="st">"pieza_id"</span>)</span>
+<span id="cb10-3"><a href="#cb10-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-4"><a href="#cb10-4" aria-hidden="true" tabindex="-1"></a>es_ent <span class="op">=</span> (meta[<span class="st">"particion"</span>] <span class="op">==</span> <span class="st">"entrenamiento"</span>).to_numpy()</span>
+<span id="cb10-5"><a href="#cb10-5" aria-hidden="true" tabindex="-1"></a>es_val <span class="op">=</span> ((meta[<span class="st">"particion"</span>] <span class="op">==</span> <span class="st">"validacion"</span>) <span class="op">&amp;</span> meta[<span class="st">"es_original"</span>]).to_numpy()</span>
+<span id="cb10-6"><a href="#cb10-6" aria-hidden="true" tabindex="-1"></a>es_prueba <span class="op">=</span> ((meta[<span class="st">"particion"</span>] <span class="op">==</span> <span class="st">"prueba"</span>) <span class="op">&amp;</span> meta[<span class="st">"es_original"</span>]).to_numpy()</span>
+<span id="cb10-7"><a href="#cb10-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-8"><a href="#cb10-8" aria-hidden="true" tabindex="-1"></a>piezas <span class="op">=</span> meta[meta[<span class="st">"es_original"</span>]].pivot_table(index<span class="op">=</span><span class="st">"particion"</span>, columns<span class="op">=</span><span class="st">"defecto"</span>, values<span class="op">=</span><span class="st">"pieza_id"</span>,</span>
+<span id="cb10-9"><a href="#cb10-9" aria-hidden="true" tabindex="-1"></a>                                                 aggfunc<span class="op">=</span><span class="st">"count"</span>).reindex([<span class="st">"entrenamiento"</span>, <span class="st">"validacion"</span>, <span class="st">"prueba"</span>])</span>
+<span id="cb10-10"><a href="#cb10-10" aria-hidden="true" tabindex="-1"></a>piezas <span class="op">=</span> piezas[<span class="bu">list</span>(CLASES_DEFECTO)]</span>
+<span id="cb10-11"><a href="#cb10-11" aria-hidden="true" tabindex="-1"></a><span class="cf">assert</span> (piezas <span class="op">&gt;</span> <span class="dv">0</span>).<span class="bu">all</span>().<span class="bu">all</span>(), <span class="st">"alguna clase no tiene piezas en alguna partición"</span></span>
+<span id="cb10-12"><a href="#cb10-12" aria-hidden="true" tabindex="-1"></a>piezas[<span class="st">"total"</span>] <span class="op">=</span> piezas.<span class="bu">sum</span>(axis<span class="op">=</span><span class="dv">1</span>)</span>
+<span id="cb10-13"><a href="#cb10-13" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">"Piezas por clase y partición:"</span>)</span>
+<span id="cb10-14"><a href="#cb10-14" aria-hidden="true" tabindex="-1"></a>piezas</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output cell-output-stdout">
+<pre><code>Piezas por clase y partición:</code></pre>
+</div>
+<div class="cell-output cell-output-display" data-execution_count="7">
+<div>
+
+
+<table class="dataframe caption-top table table-sm table-striped small" data-border="1">
+<thead>
+<tr class="header">
+<th data-quarto-table-cell-role="th">defecto</th>
+<th data-quarto-table-cell-role="th">sin_defecto</th>
+<th data-quarto-table-cell-role="th">grieta</th>
+<th data-quarto-table-cell-role="th">mancha</th>
+<th data-quarto-table-cell-role="th">total</th>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">particion</th>
+<th data-quarto-table-cell-role="th"></th>
+<th data-quarto-table-cell-role="th"></th>
+<th data-quarto-table-cell-role="th"></th>
+<th data-quarto-table-cell-role="th"></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">entrenamiento</th>
+<td>112</td>
+<td>116</td>
+<td>132</td>
+<td>360</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">validacion</th>
+<td>43</td>
+<td>40</td>
+<td>37</td>
+<td>120</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">prueba</th>
+<td>45</td>
+<td>44</td>
+<td>31</td>
+<td>120</td>
+</tr>
+</tbody>
+</table>
+
+</div>
+</div>
+</div>
+<div id="99e4a949" class="cell" data-execution_count="8">
+<details class="code-fold">
+<summary>Código</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb12"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a>usadas <span class="op">=</span> pd.DataFrame({</span>
+<span id="cb12-2"><a href="#cb12-2" aria-hidden="true" tabindex="-1"></a>    nombre: meta.loc[mascara, <span class="st">"defecto"</span>].value_counts().reindex(CLASES_DEFECTO)</span>
+<span id="cb12-3"><a href="#cb12-3" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> nombre, mascara <span class="kw">in</span> [(<span class="st">"entrenamiento (original + 2 variantes)"</span>, es_ent),</span>
+<span id="cb12-4"><a href="#cb12-4" aria-hidden="true" tabindex="-1"></a>                            (<span class="st">"validación (solo originales)"</span>, es_val),</span>
+<span id="cb12-5"><a href="#cb12-5" aria-hidden="true" tabindex="-1"></a>                            (<span class="st">"prueba (solo originales)"</span>, es_prueba)]</span>
+<span id="cb12-6"><a href="#cb12-6" aria-hidden="true" tabindex="-1"></a>}).T</span>
+<span id="cb12-7"><a href="#cb12-7" aria-hidden="true" tabindex="-1"></a>usadas[<span class="st">"total"</span>] <span class="op">=</span> usadas.<span class="bu">sum</span>(axis<span class="op">=</span><span class="dv">1</span>)</span>
+<span id="cb12-8"><a href="#cb12-8" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">"Imágenes usadas por clase y partición:"</span>)</span>
+<span id="cb12-9"><a href="#cb12-9" aria-hidden="true" tabindex="-1"></a>usadas</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output cell-output-stdout">
+<pre><code>Imágenes usadas por clase y partición:</code></pre>
+</div>
+<div class="cell-output cell-output-display" data-execution_count="8">
+<div>
+
+
+<table class="dataframe caption-top table table-sm table-striped small" data-border="1">
+<thead>
+<tr class="header">
+<th data-quarto-table-cell-role="th">defecto</th>
+<th data-quarto-table-cell-role="th">sin_defecto</th>
+<th data-quarto-table-cell-role="th">grieta</th>
+<th data-quarto-table-cell-role="th">mancha</th>
+<th data-quarto-table-cell-role="th">total</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">entrenamiento (original + 2 variantes)</th>
+<td>336</td>
+<td>348</td>
+<td>396</td>
+<td>1080</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">validación (solo originales)</th>
+<td>43</td>
+<td>40</td>
+<td>37</td>
+<td>120</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">prueba (solo originales)</th>
+<td>45</td>
+<td>44</td>
+<td>31</td>
+<td>120</td>
+</tr>
+</tbody>
+</table>
+
+</div>
+</div>
+</div>
+<p>Las 600 piezas se reparten en 360, 120 y 120, y las tres clases tienen piezas en las tres particiones. La partición por grupos no está estratificada, así que las proporciones de clase varían algo: la mancha es la clase más frecuente en entrenamiento (132 piezas), pero la menos frecuente en prueba (31). Con 120 piezas por partición, una diferencia así es normal y conviene tenerla en cuenta al leer las métricas por clase.</p>
+<p>El entrenamiento usa 1080 imágenes, el triple de sus piezas, porque incluye las variantes. Validación y prueba usan 120 imágenes cada una, una por pieza.</p>
+</section>
+<section id="normalización-y-tensores" class="level3" data-number="7.2.2">
+<h3 data-number="7.2.2" class="anchored" data-anchor-id="normalización-y-tensores"><span class="header-section-number">7.2.2</span> Normalización y tensores</h3>
+<p>Para las redes, restamos la media y dividimos por la desviación típica de <strong>todos los píxeles de entrenamiento</strong>: dos números calculados solo con las imágenes de entrenamiento y aplicados a las tres particiones. La regresión logística, como en la Parte 2, estandariza cada píxel por separado con un <code>StandardScaler</code> ajustado también solo con el entrenamiento.</p>
+<div id="97144b52" class="cell" data-execution_count="9">
+<details class="code-fold">
+<summary>Código</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb14"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb14-1"><a href="#cb14-1" aria-hidden="true" tabindex="-1"></a>media_px, dt_px <span class="op">=</span> <span class="bu">float</span>(X_img[es_ent].mean()), <span class="bu">float</span>(X_img[es_ent].std())</span>
+<span id="cb14-2"><a href="#cb14-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb14-3"><a href="#cb14-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb14-4"><a href="#cb14-4" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> a_tensor(mascara):</span>
+<span id="cb14-5"><a href="#cb14-5" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> torch.tensor((X_img[mascara] <span class="op">-</span> media_px) <span class="op">/</span> dt_px), torch.tensor(y_img[mascara])</span>
+<span id="cb14-6"><a href="#cb14-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb14-7"><a href="#cb14-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb14-8"><a href="#cb14-8" aria-hidden="true" tabindex="-1"></a>X_ent, y_ent <span class="op">=</span> a_tensor(es_ent)</span>
+<span id="cb14-9"><a href="#cb14-9" aria-hidden="true" tabindex="-1"></a>X_val, y_val <span class="op">=</span> a_tensor(es_val)</span>
+<span id="cb14-10"><a href="#cb14-10" aria-hidden="true" tabindex="-1"></a>X_prueba, y_prueba <span class="op">=</span> a_tensor(es_prueba)  <span class="co"># no se usa hasta el bloque 5</span></span>
+<span id="cb14-11"><a href="#cb14-11" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"Media y desviación típica de los píxeles de entrenamiento: </span><span class="sc">{</span>media_px<span class="sc">:.4f}</span><span class="ss"> y </span><span class="sc">{</span>dt_px<span class="sc">:.4f}</span><span class="ss">"</span>)</span>
+<span id="cb14-12"><a href="#cb14-12" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">"Formas:"</span>, <span class="bu">tuple</span>(X_ent.shape), <span class="bu">tuple</span>(X_val.shape), <span class="bu">tuple</span>(X_prueba.shape))</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output cell-output-stdout">
+<pre><code>Media y desviación típica de los píxeles de entrenamiento: 0.4076 y 0.2829
+Formas: (1080, 1, 32, 32) (120, 1, 32, 32) (120, 1, 32, 32)</code></pre>
+</div>
+</div>
+</section>
+</section>
+<section id="bloque-3.-partición-por-imagen-frente-a-partición-por-pieza" class="level2" data-number="7.3">
+<h2 data-number="7.3" class="anchored" data-anchor-id="bloque-3.-partición-por-imagen-frente-a-partición-por-pieza"><span class="header-section-number">7.3</span> Bloque 3. Partición por imagen frente a partición por pieza</h2>
+<p>¿Qué cambia si repartimos las <strong>imágenes</strong> al azar, sin mirar a qué pieza pertenecen? Lo comprobamos <strong>solo con datos de desarrollo</strong>: las 480 piezas de entrenamiento y validación, con todas sus imágenes. La prueba no interviene.</p>
+<p>Dividimos esas 1440 imágenes de dos formas, en ambos casos con un 75 % para entrenar y un 25 % para evaluar:</p>
+<ul>
+<li><strong>por imagen:</strong> un 25 % de las imágenes al azar;</li>
+<li><strong>por pieza:</strong> un 25 % de las piezas al azar, con todas sus imágenes.</li>
+</ul>
+<p>Entrenamos la misma red convolucional (semilla 0, Adam con tasa 0,001, lotes de 64) durante 60 épocas fijas, sin elegir época, y la evaluamos con todas las imágenes de la parte de evaluación. Solo cambia la forma de repartir.</p>
+<div id="e52b1b66" class="cell" data-execution_count="10">
+<details class="code-fold">
+<summary>Código</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb16"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb16-1"><a href="#cb16-1" aria-hidden="true" tabindex="-1"></a>desarrollo <span class="op">=</span> (meta[<span class="st">"particion"</span>] <span class="op">!=</span> <span class="st">"prueba"</span>).to_numpy()</span>
+<span id="cb16-2"><a href="#cb16-2" aria-hidden="true" tabindex="-1"></a>rng <span class="op">=</span> np.random.default_rng(SEMILLA)</span>
+<span id="cb16-3"><a href="#cb16-3" aria-hidden="true" tabindex="-1"></a>indices_dev <span class="op">=</span> np.flatnonzero(desarrollo)</span>
+<span id="cb16-4"><a href="#cb16-4" aria-hidden="true" tabindex="-1"></a>eval_por_imagen <span class="op">=</span> np.zeros(<span class="bu">len</span>(meta), dtype<span class="op">=</span><span class="bu">bool</span>)</span>
+<span id="cb16-5"><a href="#cb16-5" aria-hidden="true" tabindex="-1"></a>eval_por_imagen[rng.choice(indices_dev, size<span class="op">=</span><span class="bu">len</span>(indices_dev) <span class="op">//</span> <span class="dv">4</span>, replace<span class="op">=</span><span class="va">False</span>)] <span class="op">=</span> <span class="va">True</span></span>
+<span id="cb16-6"><a href="#cb16-6" aria-hidden="true" tabindex="-1"></a>piezas_dev <span class="op">=</span> meta.loc[desarrollo, <span class="st">"pieza_id"</span>].unique()</span>
+<span id="cb16-7"><a href="#cb16-7" aria-hidden="true" tabindex="-1"></a>eval_por_pieza <span class="op">=</span> desarrollo <span class="op">&amp;</span> meta[<span class="st">"pieza_id"</span>].isin(rng.choice(piezas_dev, size<span class="op">=</span><span class="bu">len</span>(piezas_dev) <span class="op">//</span> <span class="dv">4</span>, replace<span class="op">=</span><span class="va">False</span>)).to_numpy()</span>
+<span id="cb16-8"><a href="#cb16-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb16-9"><a href="#cb16-9" aria-hidden="true" tabindex="-1"></a>filas <span class="op">=</span> {}</span>
+<span id="cb16-10"><a href="#cb16-10" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> nombre, evaluacion <span class="kw">in</span> [(<span class="st">"por imagen"</span>, eval_por_imagen), (<span class="st">"por pieza"</span>, eval_por_pieza)]:</span>
+<span id="cb16-11"><a href="#cb16-11" aria-hidden="true" tabindex="-1"></a>    entrena <span class="op">=</span> desarrollo <span class="op">&amp;</span> <span class="op">~</span>evaluacion</span>
+<span id="cb16-12"><a href="#cb16-12" aria-hidden="true" tabindex="-1"></a>    cruzan <span class="op">=</span> <span class="bu">len</span>(<span class="bu">set</span>(meta.loc[entrena, <span class="st">"pieza_id"</span>]) <span class="op">&amp;</span> <span class="bu">set</span>(meta.loc[evaluacion, <span class="st">"pieza_id"</span>]))</span>
+<span id="cb16-13"><a href="#cb16-13" aria-hidden="true" tabindex="-1"></a>    m, s <span class="op">=</span> X_img[entrena].mean(), X_img[entrena].std()   <span class="co"># normalización con su propio entrenamiento</span></span>
+<span id="cb16-14"><a href="#cb16-14" aria-hidden="true" tabindex="-1"></a>    Xe, Xv <span class="op">=</span> torch.tensor((X_img[entrena] <span class="op">-</span> m) <span class="op">/</span> s), torch.tensor((X_img[evaluacion] <span class="op">-</span> m) <span class="op">/</span> s)</span>
+<span id="cb16-15"><a href="#cb16-15" aria-hidden="true" tabindex="-1"></a>    red <span class="op">=</span> crear_cnn(semilla<span class="op">=</span><span class="dv">0</span>)</span>
+<span id="cb16-16"><a href="#cb16-16" aria-hidden="true" tabindex="-1"></a>    optimizador <span class="op">=</span> torch.optim.Adam(red.parameters(), lr<span class="op">=</span><span class="fl">1e-3</span>)</span>
+<span id="cb16-17"><a href="#cb16-17" aria-hidden="true" tabindex="-1"></a>    generador <span class="op">=</span> torch.Generator().manual_seed(<span class="dv">0</span>)</span>
+<span id="cb16-18"><a href="#cb16-18" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> epoca <span class="kw">in</span> <span class="bu">range</span>(<span class="dv">60</span>):</span>
+<span id="cb16-19"><a href="#cb16-19" aria-hidden="true" tabindex="-1"></a>        entrenar_epoca(red, Xe, torch.tensor(y_img[entrena]), optimizador, nn.CrossEntropyLoss(), <span class="dv">64</span>, generador)</span>
+<span id="cb16-20"><a href="#cb16-20" aria-hidden="true" tabindex="-1"></a>    pred <span class="op">=</span> predecir(red, Xv).argmax(<span class="dv">1</span>).numpy()</span>
+<span id="cb16-21"><a href="#cb16-21" aria-hidden="true" tabindex="-1"></a>    filas[nombre] <span class="op">=</span> {<span class="st">"imágenes de entrenamiento"</span>: <span class="bu">int</span>(entrena.<span class="bu">sum</span>()), <span class="st">"imágenes de evaluación"</span>: <span class="bu">int</span>(evaluacion.<span class="bu">sum</span>()),</span>
+<span id="cb16-22"><a href="#cb16-22" aria-hidden="true" tabindex="-1"></a>                     <span class="st">"piezas de evaluación"</span>: meta.loc[evaluacion, <span class="st">"pieza_id"</span>].nunique(),</span>
+<span id="cb16-23"><a href="#cb16-23" aria-hidden="true" tabindex="-1"></a>                     <span class="st">"piezas que cruzan"</span>: cruzan,</span>
+<span id="cb16-24"><a href="#cb16-24" aria-hidden="true" tabindex="-1"></a>                     <span class="st">"exactitud"</span>: accuracy_score(y_img[evaluacion], pred),</span>
+<span id="cb16-25"><a href="#cb16-25" aria-hidden="true" tabindex="-1"></a>                     <span class="st">"F1 macro"</span>: f1_score(y_img[evaluacion], pred, average<span class="op">=</span><span class="st">"macro"</span>)}</span>
+<span id="cb16-26"><a href="#cb16-26" aria-hidden="true" tabindex="-1"></a>pd.DataFrame(filas).T.<span class="bu">round</span>(<span class="dv">3</span>)</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output cell-output-display" data-execution_count="10">
+<div>
+
+
+<table class="dataframe caption-top table table-sm table-striped small" data-border="1">
+<thead>
+<tr class="header">
+<th data-quarto-table-cell-role="th"></th>
+<th data-quarto-table-cell-role="th">imágenes de entrenamiento</th>
+<th data-quarto-table-cell-role="th">imágenes de evaluación</th>
+<th data-quarto-table-cell-role="th">piezas de evaluación</th>
+<th data-quarto-table-cell-role="th">piezas que cruzan</th>
+<th data-quarto-table-cell-role="th">exactitud</th>
+<th data-quarto-table-cell-role="th">F1 macro</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">por imagen</th>
+<td>1080.0</td>
+<td>360.0</td>
+<td>266.0</td>
+<td>255.0</td>
+<td>0.933</td>
+<td>0.935</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">por pieza</th>
+<td>1080.0</td>
+<td>360.0</td>
+<td>120.0</td>
+<td>0.0</td>
+<td>0.911</td>
+<td>0.913</td>
+</tr>
+</tbody>
+</table>
+
+</div>
+</div>
+</div>
+<p>Con la partición <strong>por imagen</strong>, 255 de las 266 piezas de evaluación tienen alguna otra imagen suya (la original o una variante) en el entrenamiento; con la partición <strong>por pieza</strong>, ninguna. La red evaluada por imagen obtiene una exactitud de 0,933 y una F1 macro de 0,935; la evaluada por pieza, 0,911 y 0,913.</p>
+<p>En esta ejecución la partición por imagen da una cifra algo más optimista, unos dos puntos, pero la diferencia es pequeña: equivale a unas pocas imágenes y las dos partes de evaluación no contienen las mismas piezas, así que con otra semilla podría reducirse o invertirse. <strong>No podemos concluir que la fuga infle siempre las métricas, ni cuánto.</strong> Lo que sí podemos afirmar sin entrenar nada es lo que miden las dos cifras: la partición por imagen evalúa casi solo piezas que la red ya ha visto con otra orientación, mientras que la partición por pieza evalúa piezas nuevas, que es lo que encontrará el modelo en la línea de inspección. Por eso el resto de la práctica reparte por pieza.</p>
+</section>
+<section id="bloque-4.-cuatro-modelos-con-las-mismas-particiones" class="level2" data-number="7.4">
+<h2 data-number="7.4" class="anchored" data-anchor-id="bloque-4.-cuatro-modelos-con-las-mismas-particiones"><span class="header-section-number">7.4</span> Bloque 4. Cuatro modelos con las mismas particiones</h2>
+<p>Los cuatro modelos se entrenan con las <strong>mismas 1080 imágenes</strong> de entrenamiento (360 piezas con sus variantes) y se evalúan con las <strong>mismas 120 originales</strong> de validación:</p>
+<ul>
+<li><strong>referencia:</strong> predice siempre la clase más frecuente en el entrenamiento;</li>
+<li><strong>regresión logística</strong> sobre los 1024 píxeles estandarizados, con las opciones por defecto de scikit-learn salvo más iteraciones;</li>
+<li><strong>perceptrón multicapa (MLP):</strong> una capa oculta de 64 neuronas sobre los píxeles aplanados;</li>
+<li><strong>red convolucional (CNN):</strong> la de dos bloques del bloque 1.</li>
+</ul>
+<p><strong>Para comparar la arquitectura</strong>, MLP y CNN comparten todo lo demás: las imágenes de entrenamiento, la normalización, la semilla de inicialización y de los lotes (0), el optimizador Adam con tasa 0,001, lotes de 64, 60 épocas y la pérdida de entropía cruzada (<code>CrossEntropyLoss</code>, que recibe un <em>logit</em> por clase).</p>
+<p><strong>Criterio de selección de la época</strong>, fijado de antemano: la de <strong>menor entropía cruzada de validación</strong>, cuyos pesos restaura <code>entrenar</code> antes de evaluar. Preferimos la entropía cruzada a la F1 macro para elegir la época porque es continua: con 120 imágenes, la F1 cambia a saltos y tiene muchos empates entre épocas. La F1 macro y la exactitud se informan después, para la época elegida.</p>
+<div id="aa5f3394" class="cell" data-execution_count="11">
+<details class="code-fold">
+<summary>Código</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb17"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb17-1"><a href="#cb17-1" aria-hidden="true" tabindex="-1"></a>X_ent_plano <span class="op">=</span> X_img[es_ent].reshape(es_ent.<span class="bu">sum</span>(), <span class="op">-</span><span class="dv">1</span>)</span>
+<span id="cb17-2"><a href="#cb17-2" aria-hidden="true" tabindex="-1"></a>escalador <span class="op">=</span> StandardScaler().fit(X_ent_plano)            <span class="co"># ajustado solo con entrenamiento</span></span>
+<span id="cb17-3"><a href="#cb17-3" aria-hidden="true" tabindex="-1"></a>plano <span class="op">=</span> <span class="kw">lambda</span> mascara: escalador.transform(X_img[mascara].reshape(mascara.<span class="bu">sum</span>(), <span class="op">-</span><span class="dv">1</span>))</span>
+<span id="cb17-4"><a href="#cb17-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb17-5"><a href="#cb17-5" aria-hidden="true" tabindex="-1"></a>referencia <span class="op">=</span> DummyClassifier(strategy<span class="op">=</span><span class="st">"most_frequent"</span>).fit(X_ent_plano, y_img[es_ent])</span>
+<span id="cb17-6"><a href="#cb17-6" aria-hidden="true" tabindex="-1"></a>logistica <span class="op">=</span> LogisticRegression(max_iter<span class="op">=</span><span class="dv">3000</span>).fit(plano(es_ent), y_img[es_ent])</span>
+<span id="cb17-7"><a href="#cb17-7" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">"Clase más frecuente en entrenamiento:"</span>, CLASES_DEFECTO[referencia.predict(X_ent_plano[:<span class="dv">1</span>])[<span class="dv">0</span>]])</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output cell-output-stdout">
+<pre><code>Clase más frecuente en entrenamiento: mancha</code></pre>
+</div>
+</div>
+<div id="4800c32d" class="cell" data-execution_count="12">
+<details class="code-fold">
+<summary>Código</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb19"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb19-1"><a href="#cb19-1" aria-hidden="true" tabindex="-1"></a>EPOCAS, LOTE, TASA <span class="op">=</span> <span class="dv">60</span>, <span class="dv">64</span>, <span class="fl">1e-3</span></span>
+<span id="cb19-2"><a href="#cb19-2" aria-hidden="true" tabindex="-1"></a>redes, resultados <span class="op">=</span> {}, {}</span>
+<span id="cb19-3"><a href="#cb19-3" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> nombre, crear <span class="kw">in</span> [(<span class="st">"MLP"</span>, crear_mlp), (<span class="st">"CNN"</span>, crear_cnn)]:</span>
+<span id="cb19-4"><a href="#cb19-4" aria-hidden="true" tabindex="-1"></a>    red <span class="op">=</span> crear(semilla<span class="op">=</span><span class="dv">0</span>)</span>
+<span id="cb19-5"><a href="#cb19-5" aria-hidden="true" tabindex="-1"></a>    inicio <span class="op">=</span> time.perf_counter()</span>
+<span id="cb19-6"><a href="#cb19-6" aria-hidden="true" tabindex="-1"></a>    resultados[nombre] <span class="op">=</span> entrenar(red, X_ent, y_ent, X_val, y_val, torch.optim.Adam(red.parameters(), lr<span class="op">=</span>TASA),</span>
+<span id="cb19-7"><a href="#cb19-7" aria-hidden="true" tabindex="-1"></a>                                  funcion_perdida<span class="op">=</span>nn.CrossEntropyLoss(), epocas<span class="op">=</span>EPOCAS, tam_lote<span class="op">=</span>LOTE, semilla<span class="op">=</span><span class="dv">0</span>)</span>
+<span id="cb19-8"><a href="#cb19-8" aria-hidden="true" tabindex="-1"></a>    redes[nombre] <span class="op">=</span> red</span>
+<span id="cb19-9"><a href="#cb19-9" aria-hidden="true" tabindex="-1"></a>    <span class="bu">print</span>(<span class="ss">f"</span><span class="sc">{</span>nombre<span class="sc">}</span><span class="ss">: </span><span class="sc">{</span>parametros(red)<span class="sc">}</span><span class="ss"> parámetros, entrenada en </span><span class="sc">{</span>time<span class="sc">.</span>perf_counter() <span class="op">-</span> inicio<span class="sc">:.0f}</span><span class="ss"> s"</span>)</span>
+<span id="cb19-10"><a href="#cb19-10" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb19-11"><a href="#cb19-11" aria-hidden="true" tabindex="-1"></a>pd.DataFrame({nombre: {<span class="st">"mejor época"</span>: r.mejor_epoca, <span class="st">"entropía cruzada de validación (mejor época)"</span>: r.mejor_perdida,</span>
+<span id="cb19-12"><a href="#cb19-12" aria-hidden="true" tabindex="-1"></a>                       <span class="st">"validación (última época)"</span>: r.historial[<span class="st">"validacion"</span>].iloc[<span class="op">-</span><span class="dv">1</span>],</span>
+<span id="cb19-13"><a href="#cb19-13" aria-hidden="true" tabindex="-1"></a>                       <span class="st">"entrenamiento (última época)"</span>: r.historial[<span class="st">"entrenamiento"</span>].iloc[<span class="op">-</span><span class="dv">1</span>]}</span>
+<span id="cb19-14"><a href="#cb19-14" aria-hidden="true" tabindex="-1"></a>              <span class="cf">for</span> nombre, r <span class="kw">in</span> resultados.items()}).T.<span class="bu">round</span>(<span class="dv">3</span>)</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output cell-output-stdout">
+<pre><code>MLP: 65795 parámetros, entrenada en 7 s
+CNN: 4323 parámetros, entrenada en 37 s</code></pre>
+</div>
+<div class="cell-output cell-output-display" data-execution_count="12">
+<div>
+
+
+<table class="dataframe caption-top table table-sm table-striped small" data-border="1">
+<thead>
+<tr class="header">
+<th data-quarto-table-cell-role="th"></th>
+<th data-quarto-table-cell-role="th">mejor época</th>
+<th data-quarto-table-cell-role="th">entropía cruzada de validación (mejor época)</th>
+<th data-quarto-table-cell-role="th">validación (última época)</th>
+<th data-quarto-table-cell-role="th">entrenamiento (última época)</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">MLP</th>
+<td>49.0</td>
+<td>0.923</td>
+<td>0.942</td>
+<td>0.766</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">CNN</th>
+<td>59.0</td>
+<td>0.142</td>
+<td>0.148</td>
+<td>0.153</td>
+</tr>
+</tbody>
+</table>
+
+</div>
+</div>
+</div>
+<div id="f872cd2e" class="cell" data-execution_count="13">
+<details class="code-fold">
+<summary>Código</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb21"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb21-1"><a href="#cb21-1" aria-hidden="true" tabindex="-1"></a>fig, ejes <span class="op">=</span> plt.subplots(<span class="dv">1</span>, <span class="dv">2</span>, figsize<span class="op">=</span>(<span class="dv">10</span>, <span class="fl">3.8</span>), sharey<span class="op">=</span><span class="va">True</span>)</span>
+<span id="cb21-2"><a href="#cb21-2" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> ax, (nombre, r) <span class="kw">in</span> <span class="bu">zip</span>(ejes, resultados.items()):</span>
+<span id="cb21-3"><a href="#cb21-3" aria-hidden="true" tabindex="-1"></a>    h <span class="op">=</span> r.historial</span>
+<span id="cb21-4"><a href="#cb21-4" aria-hidden="true" tabindex="-1"></a>    ax.plot(h.index, h[<span class="st">"entrenamiento"</span>], color<span class="op">=</span><span class="st">"tab:blue"</span>, label<span class="op">=</span><span class="st">"entrenamiento"</span>)</span>
+<span id="cb21-5"><a href="#cb21-5" aria-hidden="true" tabindex="-1"></a>    ax.plot(h.index, h[<span class="st">"validacion"</span>], color<span class="op">=</span><span class="st">"tab:orange"</span>, label<span class="op">=</span><span class="st">"validación"</span>)</span>
+<span id="cb21-6"><a href="#cb21-6" aria-hidden="true" tabindex="-1"></a>    ax.axvline(r.mejor_epoca, color<span class="op">=</span><span class="st">"black"</span>, ls<span class="op">=</span><span class="st">"--"</span>, lw<span class="op">=</span><span class="dv">1</span>, label<span class="op">=</span><span class="st">"mejor época"</span>)</span>
+<span id="cb21-7"><a href="#cb21-7" aria-hidden="true" tabindex="-1"></a>    ax.<span class="bu">set</span>(title<span class="op">=</span><span class="ss">f"</span><span class="sc">{</span>nombre<span class="sc">}</span><span class="ss"> (</span><span class="sc">{</span>parametros(redes[nombre])<span class="sc">}</span><span class="ss"> parámetros)"</span>, xlabel<span class="op">=</span><span class="st">"Época"</span>)</span>
+<span id="cb21-8"><a href="#cb21-8" aria-hidden="true" tabindex="-1"></a>ejes[<span class="dv">0</span>].set_ylabel(<span class="st">"Entropía cruzada"</span>)</span>
+<span id="cb21-9"><a href="#cb21-9" aria-hidden="true" tabindex="-1"></a>ejes[<span class="dv">0</span>].legend(fontsize<span class="op">=</span><span class="dv">8</span>)</span>
+<span id="cb21-10"><a href="#cb21-10" aria-hidden="true" tabindex="-1"></a>fig.tight_layout()</span>
+<span id="cb21-11"><a href="#cb21-11" aria-hidden="true" tabindex="-1"></a>plt.show()</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="practica_files/figure-html/cell-14-output-1.png" class="img-fluid figure-img" alt="Dos gráficos de líneas con el mismo eje vertical, la entropía cruzada, frente a la época, de 1 a 60. A la izquierda, el MLP con 65795 parámetros: el entrenamiento baja despacio de 1,1 a unos 0,77 y la validación se estanca en torno a 0,93 a 0,95 desde la época 40, con un pico aislado cerca de 1,1 en la época 38; la línea discontinua de la mejor época está en la 49. A la derecha, la CNN con 4323 parámetros: entrenamiento y validación bajan juntas de 1,1 a unos 0,15, casi superpuestas; la mejor época es la 59."></p>
+</figure>
+</div>
+</div>
+</div>
+<p>Las curvas cuentan dos historias distintas:</p>
+<ul>
+<li><strong>MLP.</strong> La pérdida de entrenamiento baja despacio y la de validación se estanca alrededor de 0,93 desde la época 40, ya por encima de la de entrenamiento. La mejor época es la 49, con una entropía cruzada de validación de 0,923. El MLP tiene 65 795 parámetros, quince veces más que la CNN, y aun así no encuentra una regla que generalice: memoriza algo del entrenamiento, pero no reconoce el defecto en piezas nuevas.</li>
+<li><strong>CNN.</strong> Las dos curvas bajan juntas hasta el final, de 1,1 a unos 0,15. La mejor época es la 59, con 0,142 en validación, y la curva aún desciende: con más épocas probablemente mejoraría algo. Mantenemos las 60 épocas fijadas antes de ver los resultados.</li>
+</ul>
+<p>Con la configuración ensayada, la CNN obtiene una F1 mucho mejor con muchos menos parámetros. Las dos redes comparten los datos, el optimizador, la tasa, los lotes, el número de épocas y la regla para elegir la época, así que la comparación es justa <strong>para esa configuración</strong>. No demuestra que la capacidad o el ajuste no influyan: solo hemos probado un tamaño de MLP, una tasa (y otra en las pruebas de desarrollo, 0,003, que se quedó en la misma zona) y 60 épocas, y otro MLP más grande, más regularizado o entrenado de otra forma podría acercarse. Lo que sí encaja con lo observado es la explicación de la teoría: la CNN aplica los mismos filtros pequeños en todas las posiciones, y un defecto se reconoce igual esté donde esté; el MLP tiene que aprender un peso por píxel y por neurona, y una grieta en otra posición o con otra orientación es, para él, un patrón distinto.</p>
+<section id="comparación-en-validación" class="level3" data-number="7.4.1">
+<h3 data-number="7.4.1" class="anchored" data-anchor-id="comparación-en-validación"><span class="header-section-number">7.4.1</span> Comparación en validación</h3>
+<div id="642e840a" class="cell" data-execution_count="14">
+<details class="code-fold">
+<summary>Código</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb22"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb22-1"><a href="#cb22-1" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> predicciones(nombre, mascara, X_t):</span>
+<span id="cb22-2"><a href="#cb22-2" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> nombre <span class="op">==</span> <span class="st">"referencia"</span>:</span>
+<span id="cb22-3"><a href="#cb22-3" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span> referencia.predict(plano(mascara))</span>
+<span id="cb22-4"><a href="#cb22-4" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> nombre <span class="op">==</span> <span class="st">"regresión logística"</span>:</span>
+<span id="cb22-5"><a href="#cb22-5" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span> logistica.predict(plano(mascara))</span>
+<span id="cb22-6"><a href="#cb22-6" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> predecir(redes[nombre], X_t).argmax(<span class="dv">1</span>).numpy()</span>
+<span id="cb22-7"><a href="#cb22-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb22-8"><a href="#cb22-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb22-9"><a href="#cb22-9" aria-hidden="true" tabindex="-1"></a>MODELOS <span class="op">=</span> [<span class="st">"referencia"</span>, <span class="st">"regresión logística"</span>, <span class="st">"MLP"</span>, <span class="st">"CNN"</span>]</span>
+<span id="cb22-10"><a href="#cb22-10" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb22-11"><a href="#cb22-11" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb22-12"><a href="#cb22-12" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> tabla_metricas(mascara, X_t, y):</span>
+<span id="cb22-13"><a href="#cb22-13" aria-hidden="true" tabindex="-1"></a>    filas <span class="op">=</span> {}</span>
+<span id="cb22-14"><a href="#cb22-14" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> nombre <span class="kw">in</span> MODELOS:</span>
+<span id="cb22-15"><a href="#cb22-15" aria-hidden="true" tabindex="-1"></a>        prediccion <span class="op">=</span> predicciones(nombre, mascara, X_t)</span>
+<span id="cb22-16"><a href="#cb22-16" aria-hidden="true" tabindex="-1"></a>        filas[nombre] <span class="op">=</span> {<span class="st">"exactitud"</span>: accuracy_score(y, prediccion), <span class="st">"F1 macro"</span>: f1_score(y, prediccion, average<span class="op">=</span><span class="st">"macro"</span>)}</span>
+<span id="cb22-17"><a href="#cb22-17" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> pd.DataFrame(filas).T</span>
+<span id="cb22-18"><a href="#cb22-18" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb22-19"><a href="#cb22-19" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb22-20"><a href="#cb22-20" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"Validación: </span><span class="sc">{</span>es_val<span class="sc">.</span><span class="bu">sum</span>()<span class="sc">}</span><span class="ss"> imágenes originales"</span>)</span>
+<span id="cb22-21"><a href="#cb22-21" aria-hidden="true" tabindex="-1"></a>tabla_metricas(es_val, X_val, y_val.numpy()).<span class="bu">round</span>(<span class="dv">3</span>)</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output cell-output-stdout">
+<pre><code>Validación: 120 imágenes originales</code></pre>
+</div>
+<div class="cell-output cell-output-display" data-execution_count="14">
+<div>
+
+
+<table class="dataframe caption-top table table-sm table-striped small" data-border="1">
+<thead>
+<tr class="header">
+<th data-quarto-table-cell-role="th"></th>
+<th data-quarto-table-cell-role="th">exactitud</th>
+<th data-quarto-table-cell-role="th">F1 macro</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">referencia</th>
+<td>0.308</td>
+<td>0.157</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">regresión logística</th>
+<td>0.517</td>
+<td>0.515</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">MLP</th>
+<td>0.517</td>
+<td>0.510</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">CNN</th>
+<td>0.967</td>
+<td>0.966</td>
+</tr>
+</tbody>
+</table>
+
+</div>
+</div>
+</div>
+<p>En validación, la referencia acierta un 30,8 % (predice siempre mancha) y su F1 macro, 0,157, es la de un modelo que ignora dos clases. La regresión logística y el MLP quedan muy cerca, con una exactitud de 0,517 y una F1 macro de 0,515 y 0,510: mejoran la referencia, pero fallan casi la mitad de las piezas. La CNN llega a 0,967 de exactitud y 0,966 de F1 macro.</p>
+<p>Que el MLP no supere a la regresión logística encaja con la lectura de las curvas: en esta configuración, añadir una capa oculta sobre los píxeles aplanados no ha bastado para reconocer un defecto que cambia de posición y de orientación.</p>
+</section>
+<section id="qué-ha-aprendido-la-primera-capa" class="level3" data-number="7.4.2">
+<h3 data-number="7.4.2" class="anchored" data-anchor-id="qué-ha-aprendido-la-primera-capa"><span class="header-section-number">7.4.2</span> Qué ha aprendido la primera capa</h3>
+<p>Los 8 filtros de la primera convolución de la CNN son matrices de 3 × 3 aprendidas. Debajo de cada filtro se muestra su <strong>mapa de activación</strong>: la salida del filtro, tras la ReLU, para una imagen de validación con una grieta.</p>
+<div id="ec828921" class="cell" data-execution_count="15">
+<details class="code-fold">
+<summary>Código</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb24"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb24-1"><a href="#cb24-1" aria-hidden="true" tabindex="-1"></a>cnn <span class="op">=</span> redes[<span class="st">"CNN"</span>]</span>
+<span id="cb24-2"><a href="#cb24-2" aria-hidden="true" tabindex="-1"></a>indice <span class="op">=</span> np.flatnonzero(es_val <span class="op">&amp;</span> (meta[<span class="st">"defecto"</span>] <span class="op">==</span> <span class="st">"grieta"</span>).to_numpy())[<span class="dv">0</span>]</span>
+<span id="cb24-3"><a href="#cb24-3" aria-hidden="true" tabindex="-1"></a>x <span class="op">=</span> torch.tensor((X_img[indice:indice <span class="op">+</span> <span class="dv">1</span>] <span class="op">-</span> media_px) <span class="op">/</span> dt_px)</span>
+<span id="cb24-4"><a href="#cb24-4" aria-hidden="true" tabindex="-1"></a><span class="cf">with</span> torch.no_grad():</span>
+<span id="cb24-5"><a href="#cb24-5" aria-hidden="true" tabindex="-1"></a>    mapas <span class="op">=</span> torch.relu(cnn[<span class="dv">0</span>](x))[<span class="dv">0</span>]</span>
+<span id="cb24-6"><a href="#cb24-6" aria-hidden="true" tabindex="-1"></a>filtros <span class="op">=</span> cnn[<span class="dv">0</span>].weight.detach()[:, <span class="dv">0</span>]</span>
+<span id="cb24-7"><a href="#cb24-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb24-8"><a href="#cb24-8" aria-hidden="true" tabindex="-1"></a>fig, ejes <span class="op">=</span> plt.subplots(<span class="dv">2</span>, <span class="dv">9</span>, figsize<span class="op">=</span>(<span class="dv">12</span>, <span class="fl">3.2</span>))</span>
+<span id="cb24-9"><a href="#cb24-9" aria-hidden="true" tabindex="-1"></a>ejes[<span class="dv">0</span>, <span class="dv">0</span>].imshow(X_img[indice, <span class="dv">0</span>], cmap<span class="op">=</span><span class="st">"gray"</span>, vmin<span class="op">=</span><span class="dv">0</span>, vmax<span class="op">=</span><span class="dv">1</span>)</span>
+<span id="cb24-10"><a href="#cb24-10" aria-hidden="true" tabindex="-1"></a>ejes[<span class="dv">0</span>, <span class="dv">0</span>].set_title(<span class="st">"imagen"</span>, fontsize<span class="op">=</span><span class="dv">9</span>)</span>
+<span id="cb24-11"><a href="#cb24-11" aria-hidden="true" tabindex="-1"></a>ejes[<span class="dv">1</span>, <span class="dv">0</span>].axis(<span class="st">"off"</span>)</span>
+<span id="cb24-12"><a href="#cb24-12" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> k <span class="kw">in</span> <span class="bu">range</span>(<span class="dv">8</span>):</span>
+<span id="cb24-13"><a href="#cb24-13" aria-hidden="true" tabindex="-1"></a>    ejes[<span class="dv">0</span>, k <span class="op">+</span> <span class="dv">1</span>].imshow(filtros[k], cmap<span class="op">=</span><span class="st">"RdBu_r"</span>, vmin<span class="op">=-</span>filtros.<span class="bu">abs</span>().<span class="bu">max</span>(), vmax<span class="op">=</span>filtros.<span class="bu">abs</span>().<span class="bu">max</span>())</span>
+<span id="cb24-14"><a href="#cb24-14" aria-hidden="true" tabindex="-1"></a>    ejes[<span class="dv">0</span>, k <span class="op">+</span> <span class="dv">1</span>].set_title(<span class="ss">f"filtro </span><span class="sc">{</span>k <span class="op">+</span> <span class="dv">1</span><span class="sc">}</span><span class="ss">"</span>, fontsize<span class="op">=</span><span class="dv">9</span>)</span>
+<span id="cb24-15"><a href="#cb24-15" aria-hidden="true" tabindex="-1"></a>    ejes[<span class="dv">1</span>, k <span class="op">+</span> <span class="dv">1</span>].imshow(mapas[k], cmap<span class="op">=</span><span class="st">"magma"</span>)</span>
+<span id="cb24-16"><a href="#cb24-16" aria-hidden="true" tabindex="-1"></a>    ejes[<span class="dv">1</span>, k <span class="op">+</span> <span class="dv">1</span>].set_title(<span class="ss">f"mapa </span><span class="sc">{</span>k <span class="op">+</span> <span class="dv">1</span><span class="sc">}</span><span class="ss">"</span>, fontsize<span class="op">=</span><span class="dv">9</span>)</span>
+<span id="cb24-17"><a href="#cb24-17" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> ax <span class="kw">in</span> ejes.ravel():</span>
+<span id="cb24-18"><a href="#cb24-18" aria-hidden="true" tabindex="-1"></a>    ax.set_xticks([])</span>
+<span id="cb24-19"><a href="#cb24-19" aria-hidden="true" tabindex="-1"></a>    ax.set_yticks([])</span>
+<span id="cb24-20"><a href="#cb24-20" aria-hidden="true" tabindex="-1"></a>fig.tight_layout()</span>
+<span id="cb24-21"><a href="#cb24-21" aria-hidden="true" tabindex="-1"></a>plt.show()</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="practica_files/figure-html/cell-16-output-1.png" class="img-fluid figure-img" alt="Arriba, una imagen de validación con una grieta diagonal oscura y los 8 filtros de 3 × 3 de la primera capa, coloreados de azul (pesos negativos) a rojo (positivos). Abajo, el mapa de activación de cada filtro para esa imagen. Varios mapas resaltan el borde circular de la pieza, por dentro o por fuera; otros, como los mapas 3 y 6, el interior claro de la pieza; y los mapas 5, 7 y 8 resaltan sobre todo la grieta como una línea brillante, junto con parte del borde."></p>
+</figure>
+</div>
+</div>
+</div>
+<p>Ningún filtro se ha programado a mano y, sin embargo, varios hacen tareas reconocibles. Algunos detectan <strong>bordes</strong> (el contorno circular de la pieza, por dentro o por fuera); otros responden al <strong>brillo</strong> del interior; y varios, como los de los mapas 5, 7 y 8, resaltan la <strong>grieta</strong> como una línea brillante. Son detectores locales: cada uno mira solo una ventana de 3 × 3 y responde allí donde encuentra su patrón. La segunda convolución combina estos mapas, y la capa lineal decide la clase a partir de lo que queda después de los dos <em>pooling</em>.</p>
+<p>No hay que sobreinterpretar la figura: es una sola imagen y una sola semilla, y los filtros de otra ejecución serían distintos aunque cumplieran funciones parecidas.</p>
+</section>
+</section>
+<section id="bloque-5.-evaluación-final-en-la-prueba" class="level2" data-number="7.5">
+<h2 data-number="7.5" class="anchored" data-anchor-id="bloque-5.-evaluación-final-en-la-prueba"><span class="header-section-number">7.5</span> Bloque 5. Evaluación final en la prueba</h2>
+<p>Los cuatro modelos, sus hiperparámetros y las épocas elegidas están fijados. Consultamos ahora la prueba, <strong>una sola vez</strong>: 120 imágenes originales de piezas que ningún modelo ha visto, ni siquiera como variantes.</p>
+<div id="62641cb9" class="cell" data-execution_count="16">
+<details class="code-fold">
+<summary>Código</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb25"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb25-1"><a href="#cb25-1" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"Prueba: </span><span class="sc">{</span>es_prueba<span class="sc">.</span><span class="bu">sum</span>()<span class="sc">}</span><span class="ss"> imágenes originales"</span>)</span>
+<span id="cb25-2"><a href="#cb25-2" aria-hidden="true" tabindex="-1"></a>tabla_metricas(es_prueba, X_prueba, y_prueba.numpy()).<span class="bu">round</span>(<span class="dv">3</span>)</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output cell-output-stdout">
+<pre><code>Prueba: 120 imágenes originales</code></pre>
+</div>
+<div class="cell-output cell-output-display" data-execution_count="16">
+<div>
+
+
+<table class="dataframe caption-top table table-sm table-striped small" data-border="1">
+<thead>
+<tr class="header">
+<th data-quarto-table-cell-role="th"></th>
+<th data-quarto-table-cell-role="th">exactitud</th>
+<th data-quarto-table-cell-role="th">F1 macro</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">referencia</th>
+<td>0.258</td>
+<td>0.137</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">regresión logística</th>
+<td>0.450</td>
+<td>0.448</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">MLP</th>
+<td>0.525</td>
+<td>0.519</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">CNN</th>
+<td>0.933</td>
+<td>0.924</td>
+</tr>
+</tbody>
+</table>
+
+</div>
+</div>
+</div>
+<p>Las matrices de confusión de la prueba. Cada fila es la clase real y cada columna, la predicha; la diagonal son los aciertos.</p>
+<div id="661244d3" class="cell" data-execution_count="17">
+<details class="code-fold">
+<summary>Código</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb27"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb27-1"><a href="#cb27-1" aria-hidden="true" tabindex="-1"></a>etiquetas <span class="op">=</span> [c.replace(<span class="st">"_"</span>, <span class="st">" "</span>) <span class="cf">for</span> c <span class="kw">in</span> CLASES_DEFECTO]</span>
+<span id="cb27-2"><a href="#cb27-2" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> nombre <span class="kw">in</span> MODELOS:</span>
+<span id="cb27-3"><a href="#cb27-3" aria-hidden="true" tabindex="-1"></a>    matriz <span class="op">=</span> confusion_matrix(y_prueba.numpy(), predicciones(nombre, es_prueba, X_prueba), labels<span class="op">=</span>[<span class="dv">0</span>, <span class="dv">1</span>, <span class="dv">2</span>])</span>
+<span id="cb27-4"><a href="#cb27-4" aria-hidden="true" tabindex="-1"></a>    <span class="bu">print</span>(<span class="ss">f"</span><span class="ch">\n</span><span class="sc">{</span>nombre<span class="sc">}</span><span class="ss"> (filas: real; columnas: predicha)"</span>)</span>
+<span id="cb27-5"><a href="#cb27-5" aria-hidden="true" tabindex="-1"></a>    <span class="bu">print</span>(pd.DataFrame(matriz, index<span class="op">=</span>etiquetas, columns<span class="op">=</span>etiquetas).to_string())</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output cell-output-stdout">
+<pre><code>
+referencia (filas: real; columnas: predicha)
+             sin defecto  grieta  mancha
+sin defecto            0       0      45
+grieta                 0       0      44
+mancha                 0       0      31
+
+regresión logística (filas: real; columnas: predicha)
+             sin defecto  grieta  mancha
+sin defecto           17       9      19
+grieta                 7      23      14
+mancha                11       6      14
+
+MLP (filas: real; columnas: predicha)
+             sin defecto  grieta  mancha
+sin defecto           16       1      28
+grieta                 3      33       8
+mancha                11       6      14
+
+CNN (filas: real; columnas: predicha)
+             sin defecto  grieta  mancha
+sin defecto           45       0       0
+grieta                 0      43       1
+mancha                 7       0      24</code></pre>
+</div>
+</div>
+<p>En la prueba se mantiene el orden de la validación. La referencia acierta un 25,8 % (la mancha es la clase menos frecuente en prueba, con 31 piezas de 120) y la regresión logística y el MLP se quedan en 0,450 y 0,525 de exactitud, con una F1 macro de 0,448 y 0,519. La CNN obtiene una exactitud de 0,933 y una F1 macro de 0,924, algo por debajo de su validación (0,967 y 0,966), que es lo esperable: la época se eligió con la validación y 120 piezas dan cifras con un margen de varios puntos.</p>
+<p>Las matrices de confusión dicen dónde falla cada modelo. La CNN clasifica bien todas las piezas sin defecto y 43 de las 44 grietas, pero confunde 7 de las 31 manchas con piezas sin defecto: las manchas tenues, como algunas de las que vimos en el bloque 2, son su punto débil. El MLP y la regresión logística reparten errores por toda la matriz, y el MLP clasifica como mancha 28 de las 45 piezas sin defecto.</p>
+<p>Estas cifras corresponden a imágenes sintéticas de una sola semilla de datos y de inicialización. No dicen qué exactitud tendría una red así en una inspección real.</p>
+</section>
+<section id="conclusiones" class="level2" data-number="7.6">
+<h2 data-number="7.6" class="anchored" data-anchor-id="conclusiones"><span class="header-section-number">7.6</span> Conclusiones</h2>
+<ul>
+<li><strong>Más parámetros no garantizan un mejor resultado.</strong> Con las mismas imágenes y el mismo procedimiento de entrenamiento, una CNN de 4323 parámetros obtuvo una F1 macro mucho mayor que un MLP de 65 795, que no mejoró a la regresión logística. Es el resultado de la configuración ensayada, no una prueba de que la capacidad o el ajuste no influyan.</li>
+<li><strong>La convolución comparte pesos.</strong> Un filtro de 3 × 3 tiene 10 parámetros y se aplica en todas las posiciones; una capa densa que hiciera la misma transformación necesitaría millones.</li>
+<li><strong>Repartir por pieza.</strong> Las variantes de una pieza son casi la misma imagen. Si cruzan particiones, la evaluación mide piezas ya vistas. En esta ejecución la diferencia fue pequeña, pero solo la partición por pieza responde a la pregunta correcta.</li>
+<li><strong>Las variantes, solo para entrenar.</strong> Validación y prueba usan las originales, una por pieza, con la misma regla para todos los modelos.</li>
+<li><strong>La época se elige con la validación</strong>, con un criterio fijado de antemano, y la prueba se consulta una sola vez al final.</li>
+</ul>
+</section>
+<section id="ejercicios-propuestos" class="level2" data-number="7.7">
+<h2 data-number="7.7" class="anchored" data-anchor-id="ejercicios-propuestos"><span class="header-section-number">7.7</span> Ejercicios propuestos</h2>
+<ol type="1">
+<li><strong>Formas a mano.</strong> Una imagen de forma <code>(1, 1, 32, 32)</code> pasa por una convolución con 4 filtros de 5 × 5 sin relleno y paso 1, después por un <em>max pooling</em> de 2 × 2 y después por una convolución con 8 filtros de 3 × 3, relleno 1 y paso 2. Calcula a mano la forma de cada salida y el número de parámetros de cada convolución. Compruébalo con PyTorch.</li>
+<li><strong>Densa frente a convolución.</strong> ¿Cuántos parámetros necesitaría una capa densa que transformara una imagen de 32 × 32 en 8 mapas de 32 × 32, como la primera convolución de la CNN? Compáralo con los de esa convolución.</li>
+<li><strong>Desplazar las piezas.</strong> Desplaza las imágenes <strong>de validación</strong> 0, 2 y 4 píxeles hacia la derecha (por ejemplo, con <code>np.roll</code> sobre el último eje) y mide la exactitud del MLP y de la CNN ya entrenados. ¿Cuál es más sensible al desplazamiento? ¿Por qué?</li>
+</ol>
+</section>
+<section id="soluciones" class="level2" data-number="7.8">
+<h2 data-number="7.8" class="anchored" data-anchor-id="soluciones"><span class="header-section-number">7.8</span> Soluciones</h2>
+<p>Intenta resolver los ejercicios antes de desplegar cada solución. Las soluciones usan los modelos ya entrenados y la validación; ninguna consulta la prueba.</p>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-3-contents" aria-controls="callout-3" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Tip</span>Solución del ejercicio 1
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-3" class="callout-3-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p>Con la fórmula <span class="math inline">\(\lfloor (n + 2p - k)/s \rfloor + 1\)</span>:</p>
+<ul>
+<li>convolución de 5 × 5 sin relleno: <span class="math inline">\(32 - 5 + 1 = 28\)</span>, así que la forma es <span class="math inline">\((1, 4, 28, 28)\)</span>, con <span class="math inline">\(4 \cdot (1 \cdot 5 \cdot 5) + 4 = 104\)</span> parámetros;</li>
+<li><em>pooling</em> de 2 × 2: <span class="math inline">\((1, 4, 14, 14)\)</span>, sin parámetros;</li>
+<li>convolución de 3 × 3 con relleno 1 y paso 2: <span class="math inline">\(\lfloor (14 + 2 - 3)/2 \rfloor + 1 = 7\)</span>, así que <span class="math inline">\((1, 8, 7, 7)\)</span>, con <span class="math inline">\(8 \cdot (4 \cdot 3 \cdot 3) + 8 = 296\)</span> parámetros.</li>
+</ul>
+<div id="0a370003" class="cell" data-execution_count="18">
+<details class="code-fold">
+<summary>Código</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb29"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb29-1"><a href="#cb29-1" aria-hidden="true" tabindex="-1"></a>capas <span class="op">=</span> [nn.Conv2d(<span class="dv">1</span>, <span class="dv">4</span>, kernel_size<span class="op">=</span><span class="dv">5</span>), nn.MaxPool2d(<span class="dv">2</span>), nn.Conv2d(<span class="dv">4</span>, <span class="dv">8</span>, kernel_size<span class="op">=</span><span class="dv">3</span>, padding<span class="op">=</span><span class="dv">1</span>, stride<span class="op">=</span><span class="dv">2</span>)]</span>
+<span id="cb29-2"><a href="#cb29-2" aria-hidden="true" tabindex="-1"></a>x <span class="op">=</span> torch.zeros(<span class="dv">1</span>, <span class="dv">1</span>, <span class="dv">32</span>, <span class="dv">32</span>)</span>
+<span id="cb29-3"><a href="#cb29-3" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> capa <span class="kw">in</span> capas:</span>
+<span id="cb29-4"><a href="#cb29-4" aria-hidden="true" tabindex="-1"></a>    x <span class="op">=</span> capa(x)</span>
+<span id="cb29-5"><a href="#cb29-5" aria-hidden="true" tabindex="-1"></a>    <span class="bu">print</span>(<span class="ss">f"</span><span class="sc">{</span>capa<span class="sc">.</span><span class="va">__class__</span><span class="sc">.</span><span class="va">__name__</span><span class="sc">:10s}</span><span class="ss"> -&gt; forma </span><span class="sc">{</span><span class="bu">tuple</span>(x.shape)<span class="sc">}</span><span class="ss">, parámetros </span><span class="sc">{</span><span class="bu">sum</span>(p.numel() <span class="cf">for</span> p <span class="kw">in</span> capa.parameters())<span class="sc">}</span><span class="ss">"</span>)</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output cell-output-stdout">
+<pre><code>Conv2d     -&gt; forma (1, 4, 28, 28), parámetros 104
+MaxPool2d  -&gt; forma (1, 4, 14, 14), parámetros 0
+Conv2d     -&gt; forma (1, 8, 7, 7), parámetros 296</code></pre>
+</div>
+</div>
+</div>
+</div>
+</div>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-4-contents" aria-controls="callout-4" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Tip</span>Solución del ejercicio 2
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-4" class="callout-4-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<div id="44ce8513" class="cell" data-execution_count="19">
+<details class="code-fold">
+<summary>Código</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb31"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb31-1"><a href="#cb31-1" aria-hidden="true" tabindex="-1"></a>entradas, salidas <span class="op">=</span> <span class="dv">32</span> <span class="op">*</span> <span class="dv">32</span>, <span class="dv">8</span> <span class="op">*</span> <span class="dv">32</span> <span class="op">*</span> <span class="dv">32</span></span>
+<span id="cb31-2"><a href="#cb31-2" aria-hidden="true" tabindex="-1"></a>densa <span class="op">=</span> entradas <span class="op">*</span> salidas <span class="op">+</span> salidas</span>
+<span id="cb31-3"><a href="#cb31-3" aria-hidden="true" tabindex="-1"></a>convolucion <span class="op">=</span> parametros(redes[<span class="st">"CNN"</span>][<span class="dv">0</span>])</span>
+<span id="cb31-4"><a href="#cb31-4" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"Capa densa: </span><span class="sc">{</span>entradas<span class="sc">}</span><span class="ss"> x </span><span class="sc">{</span>salidas<span class="sc">}</span><span class="ss"> pesos + </span><span class="sc">{</span>salidas<span class="sc">}</span><span class="ss"> sesgos = </span><span class="sc">{</span>densa<span class="sc">:,}</span><span class="ss"> parámetros"</span>)</span>
+<span id="cb31-5"><a href="#cb31-5" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"Primera convolución de la CNN: </span><span class="sc">{</span>convolucion<span class="sc">}</span><span class="ss"> parámetros"</span>)</span>
+<span id="cb31-6"><a href="#cb31-6" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"La densa necesita unas </span><span class="sc">{</span>densa <span class="op">//</span> convolucion<span class="sc">:,}</span><span class="ss"> veces más"</span>)</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output cell-output-stdout">
+<pre><code>Capa densa: 1024 x 8192 pesos + 8192 sesgos = 8,396,800 parámetros
+Primera convolución de la CNN: 80 parámetros
+La densa necesita unas 104,960 veces más</code></pre>
+</div>
+</div>
+<p>La capa densa necesita más de ocho millones de parámetros porque cada uno de los 8192 valores de salida tiene un peso propio para cada uno de los 1024 píxeles. La convolución usa 8 filtros de 3 × 3 más 8 sesgos, 80 parámetros, porque cada salida depende solo de una ventana de 3 × 3 y todas las posiciones comparten los mismos pesos. Esa restricción es justo la que encaja con las imágenes: lo que importa es el patrón local, no su posición exacta.</p>
+</div>
+</div>
+</div>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-5-contents" aria-controls="callout-5" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Tip</span>Solución del ejercicio 3
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-5" class="callout-5-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<div id="9d4ae810" class="cell" data-execution_count="20">
+<details class="code-fold">
+<summary>Código</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb33"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb33-1"><a href="#cb33-1" aria-hidden="true" tabindex="-1"></a>filas <span class="op">=</span> {}</span>
+<span id="cb33-2"><a href="#cb33-2" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> desplazamiento <span class="kw">in</span> (<span class="dv">0</span>, <span class="dv">2</span>, <span class="dv">4</span>):</span>
+<span id="cb33-3"><a href="#cb33-3" aria-hidden="true" tabindex="-1"></a>    movidas <span class="op">=</span> np.roll(X_img[es_val], shift<span class="op">=</span>desplazamiento, axis<span class="op">=-</span><span class="dv">1</span>)</span>
+<span id="cb33-4"><a href="#cb33-4" aria-hidden="true" tabindex="-1"></a>    X_mov <span class="op">=</span> torch.tensor((movidas <span class="op">-</span> media_px) <span class="op">/</span> dt_px)</span>
+<span id="cb33-5"><a href="#cb33-5" aria-hidden="true" tabindex="-1"></a>    filas[<span class="ss">f"</span><span class="sc">{</span>desplazamiento<span class="sc">}</span><span class="ss"> píxeles"</span>] <span class="op">=</span> {nombre: accuracy_score(y_val.numpy(), predecir(redes[nombre], X_mov).argmax(<span class="dv">1</span>).numpy())</span>
+<span id="cb33-6"><a href="#cb33-6" aria-hidden="true" tabindex="-1"></a>                                          <span class="cf">for</span> nombre <span class="kw">in</span> (<span class="st">"MLP"</span>, <span class="st">"CNN"</span>)}</span>
+<span id="cb33-7"><a href="#cb33-7" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">"Exactitud en validación con las imágenes desplazadas:"</span>)</span>
+<span id="cb33-8"><a href="#cb33-8" aria-hidden="true" tabindex="-1"></a>pd.DataFrame(filas).T.<span class="bu">round</span>(<span class="dv">3</span>)</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output cell-output-stdout">
+<pre><code>Exactitud en validación con las imágenes desplazadas:</code></pre>
+</div>
+<div class="cell-output cell-output-display" data-execution_count="20">
+<div>
+
+
+<table class="dataframe caption-top table table-sm table-striped small" data-border="1">
+<thead>
+<tr class="header">
+<th data-quarto-table-cell-role="th"></th>
+<th data-quarto-table-cell-role="th">MLP</th>
+<th data-quarto-table-cell-role="th">CNN</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">0 píxeles</th>
+<td>0.517</td>
+<td>0.967</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">2 píxeles</th>
+<td>0.467</td>
+<td>0.900</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">4 píxeles</th>
+<td>0.450</td>
+<td>0.833</td>
+</tr>
+</tbody>
+</table>
+
+</div>
+</div>
+</div>
+<p>Al desplazar las imágenes, la exactitud del MLP baja de 0,517 a 0,467 (2 píxeles) y a 0,450 (4 píxeles), pero ya partía de una cifra baja. La CNN baja de 0,967 a 0,900 y a 0,833: la convolución reconoce el patrón en cualquier posición, pero la red <strong>no es del todo invariante</strong> al desplazamiento. Por un lado, <code>np.roll</code> lleva a un lado los píxeles que salen por el otro, y el borde de la pieza cambia; por otro, la capa lineal final asigna un peso a cada posición de los mapas de 8 × 8, así que un desplazamiento grande cambia lo que ve. Las variantes del entrenamiento ya incluyen desplazamientos de hasta 2 píxeles; puede ser una de las razones por las que la CNN tolera mejor los de 2 píxeles que los de 4.</p>
+</div>
+</div>
+</div>
+</section>
+<section id="tiempo-de-ejecución" class="level2" data-number="7.9">
+<h2 data-number="7.9" class="anchored" data-anchor-id="tiempo-de-ejecución"><span class="header-section-number">7.9</span> Tiempo de ejecución</h2>
+<p>El cuaderno entrena cinco redes pequeñas; las dos CNN del bloque 3 y la del bloque 4 ocupan la mayor parte del tiempo. En el portátil de cuatro núcleos en el que se preparó, con dos hilos de PyTorch, la ejecución completa tardó unos tres minutos. La celda siguiente imprime el tiempo total de esta ejecución.</p>
+<div id="b5c3962b" class="cell" data-execution_count="21">
+<details class="code-fold">
+<summary>Código</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb35"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb35-1"><a href="#cb35-1" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"Tiempo total del cuaderno: </span><span class="sc">{</span>time<span class="sc">.</span>perf_counter() <span class="op">-</span> inicio_cuaderno<span class="sc">:.0f}</span><span class="ss"> s"</span>)</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output cell-output-stdout">
+<pre><code>Tiempo total del cuaderno: 142 s</code></pre>
+</div>
+</div>
+
+
+</section>
+
+</main> <!-- /main -->
+<script>
+/* Navegación del libro (F5.2). Se carga al final de cada página desde
+   _quarto.yml (format.html.include-after-body). Solo complementa el menú
+   lateral nativo de Quarto; no cambia su estructura ni su plegado.
+
+   1. Teclado: Quarto genera las cabeceras de grupo («4 Inferencia») como
+      enlaces sin href, que no reciben el foco. Se convierten en botones
+      accesibles (tabindex, role, aria-controls) que se activan con Intro o
+      Espacio; el plegado lo sigue haciendo Bootstrap (data-bs-toggle). La
+      flecha duplicada queda fuera del orden de tabulación.
+   2. Pie de página «anterior / siguiente»: como el menú usa etiquetas cortas
+      («Práctica»), se les antepone el grupo: «4 Inferencia · Práctica». */
+function mejorarNavegacion() {
+  "use strict";
+  var sidebar = document.getElementById("quarto-sidebar");
+  if (!sidebar) return;
+
+  sidebar.querySelectorAll(".sidebar-item-section > .sidebar-item-container").forEach(function (box) {
+    var label = box.querySelector("a.sidebar-item-text[data-bs-toggle='collapse']");
+    var toggle = box.querySelector("a.sidebar-item-toggle");
+    if (!label) return;
+    var target = (label.getAttribute("data-bs-target") || "").replace("#", "");
+    label.setAttribute("role", "button");
+    label.setAttribute("tabindex", "0");
+    if (target) label.setAttribute("aria-controls", target);
+    label.addEventListener("keydown", function (event) {
+      if (event.key === "Enter" || event.key === " ") {
+        event.preventDefault();
+        label.click();
+      }
+    });
+    if (toggle) {
+      toggle.setAttribute("tabindex", "-1");
+      toggle.setAttribute("aria-hidden", "true");
+      toggle.removeAttribute("role");
+    }
+  });
+
+  document.querySelectorAll(".nav-page a.pagination-link").forEach(function (link) {
+    var match = Array.prototype.find.call(sidebar.querySelectorAll("a.sidebar-link[href]"), function (a) {
+      return a.href === link.href;
+    });
+    var section = match && match.closest(".sidebar-item-section");
+    var group = section && section.querySelector(":scope > .sidebar-item-container .menu-text");
+    var title = link.querySelector(".chapter-title");
+    if (!group || !title) return;
+    var nombre = group.cloneNode(true);
+    nombre.querySelectorAll(".eb-menu-count").forEach(function (n) { n.remove(); }); // contador de F5.3
+    var full = nombre.textContent.trim() + " · " + title.textContent.trim();
+    title.textContent = full;
+    link.setAttribute("aria-label", full);
+  });
+}
+
+// El pie «anterior / siguiente» se escribe después de este script: esperar al DOM completo.
+if (document.readyState === "loading") {
+  document.addEventListener("DOMContentLoaded", mejorarNavegacion);
+} else {
+  mejorarNavegacion();
+}
+
+/* F5.3: cuestionarios y progreso. Un único archivo compartido
+   (assets/curso.js, copiado como recurso en _quarto.yml) que se carga desde
+   la raíz del libro con la ruta relativa que Quarto publica en
+   <meta name="quarto:offset">. */
+(function () {
+  var meta = document.querySelector('meta[name="quarto:offset"]');
+  var script = document.createElement("script");
+  script.src = (meta ? meta.getAttribute("content") : "./") + "assets/curso.js";
+  document.body.appendChild(script);
+})();
+</script>
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "Copiado");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "Copiado");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp('/' + window.location.host + '/');
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+     var links = window.document.querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+        }
+      }
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          let top = null;
+          let height = null;
+          let parent = null;
+          if (lineIds.length > 0) {
+              //compute the position of the single el (top and bottom and make a div)
+              const el = window.document.getElementById(lineIds[0]);
+              top = el.offsetTop;
+              height = el.offsetHeight;
+              parent = el.parentElement.parentElement;
+            if (lineIds.length > 1) {
+              const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+              const bottom = lastEl.offsetTop + lastEl.offsetHeight;
+              height = bottom - top;
+            }
+            if (top !== null && height !== null && parent !== null) {
+              // cook up a div (if necessary) and position it 
+              let div = window.document.getElementById("code-annotation-line-highlight");
+              if (div === null) {
+                div = window.document.createElement("div");
+                div.setAttribute("id", "code-annotation-line-highlight");
+                div.style.position = 'absolute';
+                parent.appendChild(div);
+              }
+              div.style.top = top - 2 + "px";
+              div.style.height = height + 4 + "px";
+              div.style.left = 0;
+              let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+              if (gutterDiv === null) {
+                gutterDiv = window.document.createElement("div");
+                gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+                gutterDiv.style.position = 'absolute';
+                const codeCell = window.document.getElementById(targetCell);
+                const gutter = codeCell.querySelector('.code-annotation-gutter');
+                gutter.appendChild(gutterDiv);
+              }
+              gutterDiv.style.top = top - 2 + "px";
+              gutterDiv.style.height = height + 4 + "px";
+            }
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+<nav class="page-navigation">
+  <div class="nav-page nav-page-previous">
+      <a href="../../notebooks/03_redes_convolucionales/teoria.html" class="pagination-link" aria-label="Teoría">
+        <i class="bi bi-arrow-left-short"></i> <span class="nav-page-text"><span class="chapter-number">6</span>&nbsp; <span class="chapter-title">Teoría</span></span>
+      </a>          
+  </div>
+  <div class="nav-page nav-page-next">
+      <a href="../../notebooks/04_redes_recurrentes/teoria.html" class="pagination-link" aria-label="Teoría">
+        <span class="nav-page-text"><span class="chapter-number">8</span>&nbsp; <span class="chapter-title">Teoría</span></span> <i class="bi bi-arrow-right-short"></i>
+      </a>
+  </div>
+</nav>
+</div> <!-- /content -->
+
+
+
+
+<footer class="footer"><div class="nav-footer"><div class="nav-footer-center"><div class="toc-actions d-sm-block d-md-none"><ul><li><a href="https://github.com/JulioUQ/curso-deep-learning/issues/new" class="toc-action"><i class="bi bi-github"></i>Informar sobre problema</a></li></ul></div></div></div></footer></body></html>

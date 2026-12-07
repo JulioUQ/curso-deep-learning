@@ -1,0 +1,2057 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="es" xml:lang="es"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.10.18">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+
+<title>9&nbsp; Práctica: Secuencias y redes recurrentes – Deep Learning con Python</title>
+<style>
+/* Default styles provided by pandoc.
+** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+*/
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: 1.5em;}
+div.column{flex: auto;}
+@media screen {
+div.columns{gap: min(4vw, 1.5em);}
+div.column{overflow-x: auto;}
+}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+/* CSS for syntax highlighting */
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+  }
+pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+</style>
+
+
+<script src="https://cdn.jsdelivr.net/npm/jquery@3.5.1/dist/jquery.min.js" integrity="sha384-ZvpUoO/+PpLXR1lu4jmpXWu80pZlYUAfxl5NsBMWOEPSjUn/6Z/hRTt8+pR6L4N2" crossorigin="anonymous"></script><script src="../../site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="../../site_libs/quarto-nav/headroom.min.js"></script>
+<script src="../../site_libs/clipboard/clipboard.min.js"></script>
+<script src="../../site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="../../site_libs/quarto-search/fuse.min.js"></script>
+<script src="../../site_libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="../../">
+<link href="../../notebooks/05_transformadores/teoria.html" rel="next">
+<link href="../../notebooks/04_redes_recurrentes/teoria.html" rel="prev">
+<script src="../../site_libs/quarto-html/quarto.js" type="module"></script>
+<script src="../../site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="../../site_libs/quarto-html/popper.min.js"></script>
+<script src="../../site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="../../site_libs/quarto-html/anchor.min.js"></script>
+<link href="../../site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="../../site_libs/quarto-html/quarto-syntax-highlighting-64a204ab8560d761af7679ceaba22944.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<script src="../../site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="../../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="../../site_libs/bootstrap/bootstrap-816dd27da671f9fba5c49f66be31298f.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<script id="quarto-search-options" type="application/json">{
+  "location": "sidebar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "start",
+  "type": "textbox",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "show-item-context": false,
+  "language": {
+    "search-no-results-text": "No se han encontrado resultados",
+    "search-matching-documents-text": "documentos encontrados",
+    "search-copy-link-title": "Copiar el enlace en la búsqueda",
+    "search-hide-matches-text": "Ocultar resultados adicionales",
+    "search-more-match-text": "resultado adicional en este documento",
+    "search-more-matches-text": "resultados adicionales en este documento",
+    "search-clear-button-title": "Borrar",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "Cancelar",
+    "search-submit-button-title": "Enviar",
+    "search-label": "Buscar"
+  }
+}</script>
+<script src="https://cdn.jsdelivr.net/npm/requirejs@2.3.6/require.min.js" integrity="sha384-c9c+LnTbwQ3aujuU7ULEPVvgLs+Fn6fJUvIGTsuu1ZcCf11fiEubah0ttpca4ntM sha384-6V1/AdqZRWk1KAlWbKBlGhN7VG4iE/yAZcO6NZPMF8od0vukrvr0tg4qY6NSrItx" crossorigin="anonymous"></script>
+
+<script type="application/javascript">define('jquery', [],function() {return window.jQuery;})</script>
+
+  <script src="https://cdnjs.cloudflare.com/polyfill/v3/polyfill.min.js?features=es6"></script>
+  <script defer="" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-chtml.js" type="text/javascript"></script>
+
+<script type="text/javascript">
+const typesetMath = (el) => {
+  if (window.MathJax) {
+    // MathJax Typeset
+    window.MathJax.typeset([el]);
+  } else if (window.katex) {
+    // KaTeX Render
+    var mathElements = el.getElementsByClassName("math");
+    var macros = [];
+    for (var i = 0; i < mathElements.length; i++) {
+      var texText = mathElements[i].firstChild;
+      if (mathElements[i].tagName == "SPAN" && texText && texText.data) {
+        window.katex.render(texText.data, mathElements[i], {
+          displayMode: mathElements[i].classList.contains('display'),
+          throwOnError: false,
+          macros: macros,
+          fleqn: false
+        });
+      }
+    }
+  }
+}
+window.Quarto = {
+  typesetMath
+};
+</script>
+
+<link rel="stylesheet" href="../../styles.css">
+</head>
+
+<body class="nav-sidebar floating quarto-light">
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top">
+  <nav class="quarto-secondary-nav">
+    <div class="container-fluid d-flex">
+      <button type="button" class="quarto-btn-toggle btn" data-bs-toggle="collapse" role="button" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Alternar barra lateral" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+        <i class="bi bi-layout-text-sidebar-reverse"></i>
+      </button>
+        <nav class="quarto-page-breadcrumbs" aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="../../notebooks/04_redes_recurrentes/teoria.html">4&nbsp;Secuencias y redes recurrentes</a></li><li class="breadcrumb-item"><a href="../../notebooks/04_redes_recurrentes/practica.html"><span class="chapter-number">9</span>&nbsp; <span class="chapter-title">Práctica</span></a></li></ol></nav>
+        <a class="flex-grow-1" role="navigation" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Alternar barra lateral" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">      
+        </a>
+      <button type="button" class="btn quarto-search-button" aria-label="Buscar" onclick="window.quartoOpenSearch();">
+        <i class="bi bi-search"></i>
+      </button>
+    </div>
+  </nav>
+</header>
+<!-- content -->
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article">
+<!-- sidebar -->
+  <nav id="quarto-sidebar" class="sidebar collapse collapse-horizontal quarto-sidebar-collapse-item sidebar-navigation floating overflow-auto">
+    <div class="pt-lg-2 mt-2 text-left sidebar-header sidebar-header-stacked">
+      <a href="../../index.html" class="sidebar-logo-link">
+      <img src="../../assets/logo.svg" alt="Logotipo del curso: una red neuronal de tres capas con un camino resaltado de la entrada a la salida" class="sidebar-logo light-content py-0 d-lg-inline d-none">
+      <img src="../../assets/logo.svg" alt="Logotipo del curso: una red neuronal de tres capas con un camino resaltado de la entrada a la salida" class="sidebar-logo dark-content py-0 d-lg-inline d-none">
+      </a>
+    <div class="sidebar-title mb-0 py-0">
+      <a href="../../">Deep Learning con Python</a> 
+        <div class="sidebar-tools-main">
+    <a href="https://github.com/JulioUQ/curso-deep-learning" title="Ejecutar el código" class="quarto-navigation-tool px-1" aria-label="Ejecutar el código"><i class="bi bi-github"></i></a>
+</div>
+    </div>
+      </div>
+        <div class="mt-2 flex-shrink-0 align-items-center">
+        <div class="sidebar-search">
+        <div id="quarto-search" class="" title="Buscar"></div>
+        </div>
+        </div>
+    <div class="sidebar-menu-container"> 
+    <ul class="list-unstyled mt-1">
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../index.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">1</span>&nbsp; <span class="chapter-title">Inicio</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-1" role="navigation" aria-expanded="false">
+ <span class="menu-text">1&nbsp;Fundamentos de las redes neuronales</span></a>
+          <a class="sidebar-item-toggle text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-1" role="navigation" aria-expanded="false" aria-label="Alternar sección">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-1" class="collapse list-unstyled sidebar-section depth1 ">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../notebooks/01_fundamentos_redes/teoria.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">2</span>&nbsp; <span class="chapter-title">Teoría</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../notebooks/01_fundamentos_redes/practica.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">3</span>&nbsp; <span class="chapter-title">Práctica</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-2" role="navigation" aria-expanded="false">
+ <span class="menu-text">2&nbsp;Entrenamiento y regularización</span></a>
+          <a class="sidebar-item-toggle text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-2" role="navigation" aria-expanded="false" aria-label="Alternar sección">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-2" class="collapse list-unstyled sidebar-section depth1 ">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../notebooks/02_entrenamiento_redes/teoria.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">4</span>&nbsp; <span class="chapter-title">Teoría</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../notebooks/02_entrenamiento_redes/practica.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">5</span>&nbsp; <span class="chapter-title">Práctica</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-3" role="navigation" aria-expanded="false">
+ <span class="menu-text">3&nbsp;Redes convolucionales</span></a>
+          <a class="sidebar-item-toggle text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-3" role="navigation" aria-expanded="false" aria-label="Alternar sección">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-3" class="collapse list-unstyled sidebar-section depth1 ">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../notebooks/03_redes_convolucionales/teoria.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">6</span>&nbsp; <span class="chapter-title">Teoría</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../notebooks/03_redes_convolucionales/practica.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">7</span>&nbsp; <span class="chapter-title">Práctica</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-4" role="navigation" aria-expanded="true">
+ <span class="menu-text">4&nbsp;Secuencias y redes recurrentes</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-4" role="navigation" aria-expanded="true" aria-label="Alternar sección">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-4" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../notebooks/04_redes_recurrentes/teoria.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">8</span>&nbsp; <span class="chapter-title">Teoría</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../notebooks/04_redes_recurrentes/practica.html" class="sidebar-item-text sidebar-link active">
+ <span class="menu-text"><span class="chapter-number">9</span>&nbsp; <span class="chapter-title">Práctica</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-5" role="navigation" aria-expanded="false">
+ <span class="menu-text">5&nbsp;Atención y transformadores</span></a>
+          <a class="sidebar-item-toggle text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-5" role="navigation" aria-expanded="false" aria-label="Alternar sección">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-5" class="collapse list-unstyled sidebar-section depth1 ">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../notebooks/05_transformadores/teoria.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">10</span>&nbsp; <span class="chapter-title">Teoría</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../notebooks/05_transformadores/practica.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">11</span>&nbsp; <span class="chapter-title">Práctica</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-6" role="navigation" aria-expanded="false">
+ <span class="menu-text">6&nbsp;Modelos generativos</span></a>
+          <a class="sidebar-item-toggle text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-6" role="navigation" aria-expanded="false" aria-label="Alternar sección">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-6" class="collapse list-unstyled sidebar-section depth1 ">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../notebooks/06_modelos_generativos/teoria.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">12</span>&nbsp; <span class="chapter-title">Teoría</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../notebooks/06_modelos_generativos/practica.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">13</span>&nbsp; <span class="chapter-title">Práctica</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-7" role="navigation" aria-expanded="false">
+ <span class="menu-text">Proyecto integrador</span></a>
+          <a class="sidebar-item-toggle text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-7" role="navigation" aria-expanded="false" aria-label="Alternar sección">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-7" class="collapse list-unstyled sidebar-section depth1 ">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../notebooks/07_proyecto_integrador/practica.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">14</span>&nbsp; <span class="chapter-title">Mantenimiento correctivo en 24 horas</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-8" role="navigation" aria-expanded="false">
+ <span class="menu-text">Apéndices</span></a>
+          <a class="sidebar-item-toggle text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-8" role="navigation" aria-expanded="false" aria-label="Alternar sección">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-8" class="collapse list-unstyled sidebar-section depth1 ">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../apendices/que_arquitectura_usar.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">A</span>&nbsp; <span class="chapter-title">¿Qué arquitectura usar?</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../apendices/lectura_critica.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">B</span>&nbsp; <span class="chapter-title">Lectura crítica</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../apendices/datos_planta.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">C</span>&nbsp; <span class="chapter-title">Datos de la planta</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../apendices/ampliaciones.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">D</span>&nbsp; <span class="chapter-title">Ampliaciones</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../apendices/notacion.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">E</span>&nbsp; <span class="chapter-title">Notación</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../apendices/glosario.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">F</span>&nbsp; <span class="chapter-title">Glosario</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+    </ul>
+    </div>
+</nav>
+<div id="quarto-sidebar-glass" class="quarto-sidebar-collapse-item" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item"></div>
+<!-- margin-sidebar -->
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <nav id="TOC" role="doc-toc" class="toc-active">
+    <h2 id="toc-title">Tabla de contenidos</h2>
+   
+  <ul>
+  <li><a href="#bloque-1.-las-series" id="toc-bloque-1.-las-series" class="nav-link active" data-scroll-target="#bloque-1.-las-series"><span class="header-section-number">9.1</span> Bloque 1. Las series</a>
+  <ul class="collapse">
+  <li><a href="#cortes-y-hueco-fijados-de-antemano" id="toc-cortes-y-hueco-fijados-de-antemano" class="nav-link" data-scroll-target="#cortes-y-hueco-fijados-de-antemano"><span class="header-section-number">9.1.1</span> Cortes y hueco, fijados de antemano</a></li>
+  </ul></li>
+  <li><a href="#bloque-2.-ventanas-y-partición-cronológica" id="toc-bloque-2.-ventanas-y-partición-cronológica" class="nav-link" data-scroll-target="#bloque-2.-ventanas-y-partición-cronológica"><span class="header-section-number">9.2</span> Bloque 2. Ventanas y partición cronológica</a>
+  <ul class="collapse">
+  <li><a href="#un-instante-de-pronóstico-con-horas-concretas" id="toc-un-instante-de-pronóstico-con-horas-concretas" class="nav-link" data-scroll-target="#un-instante-de-pronóstico-con-horas-concretas"><span class="header-section-number">9.2.1</span> Un instante de pronóstico, con horas concretas</a></li>
+  <li><a href="#escalado-y-extracción-de-las-ventanas" id="toc-escalado-y-extracción-de-las-ventanas" class="nav-link" data-scroll-target="#escalado-y-extracción-de-las-ventanas"><span class="header-section-number">9.2.2</span> Escalado y extracción de las ventanas</a></li>
+  </ul></li>
+  <li><a href="#bloque-3.-referencias-y-longitud-de-la-ventana" id="toc-bloque-3.-referencias-y-longitud-de-la-ventana" class="nav-link" data-scroll-target="#bloque-3.-referencias-y-longitud-de-la-ventana"><span class="header-section-number">9.3</span> Bloque 3. Referencias y longitud de la ventana</a>
+  <ul class="collapse">
+  <li><a href="#elegir-la-longitud-de-la-ventana" id="toc-elegir-la-longitud-de-la-ventana" class="nav-link" data-scroll-target="#elegir-la-longitud-de-la-ventana"><span class="header-section-number">9.3.1</span> Elegir la longitud de la ventana</a></li>
+  </ul></li>
+  <li><a href="#bloque-4.-redes-con-la-ventana-elegida" id="toc-bloque-4.-redes-con-la-ventana-elegida" class="nav-link" data-scroll-target="#bloque-4.-redes-con-la-ventana-elegida"><span class="header-section-number">9.4</span> Bloque 4. Redes con la ventana elegida</a>
+  <ul class="collapse">
+  <li><a href="#comparación-en-validación" id="toc-comparación-en-validación" class="nav-link" data-scroll-target="#comparación-en-validación"><span class="header-section-number">9.4.1</span> Comparación en validación</a></li>
+  </ul></li>
+  <li><a href="#bloque-5.-evaluación-final-en-la-prueba" id="toc-bloque-5.-evaluación-final-en-la-prueba" class="nav-link" data-scroll-target="#bloque-5.-evaluación-final-en-la-prueba"><span class="header-section-number">9.5</span> Bloque 5. Evaluación final en la prueba</a></li>
+  <li><a href="#conclusiones" id="toc-conclusiones" class="nav-link" data-scroll-target="#conclusiones"><span class="header-section-number">9.6</span> Conclusiones</a></li>
+  <li><a href="#ejercicios-propuestos" id="toc-ejercicios-propuestos" class="nav-link" data-scroll-target="#ejercicios-propuestos"><span class="header-section-number">9.7</span> Ejercicios propuestos</a></li>
+  <li><a href="#soluciones" id="toc-soluciones" class="nav-link" data-scroll-target="#soluciones"><span class="header-section-number">9.8</span> Soluciones</a></li>
+  <li><a href="#tiempo-de-ejecución" id="toc-tiempo-de-ejecución" class="nav-link" data-scroll-target="#tiempo-de-ejecución"><span class="header-section-number">9.9</span> Tiempo de ejecución</a></li>
+  </ul>
+<div class="toc-actions"><ul><li><a href="https://github.com/JulioUQ/curso-deep-learning/issues/new" class="toc-action"><i class="bi bi-github"></i>Informar sobre problema</a></li></ul></div></nav>
+    </div>
+<!-- main -->
+<main class="content" id="quarto-document-content">
+
+<header id="title-block-header" class="quarto-title-block default"><nav class="quarto-page-breadcrumbs quarto-title-breadcrumbs d-none d-lg-block" aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="../../notebooks/04_redes_recurrentes/teoria.html">4&nbsp;Secuencias y redes recurrentes</a></li><li class="breadcrumb-item"><a href="../../notebooks/04_redes_recurrentes/practica.html"><span class="chapter-number">9</span>&nbsp; <span class="chapter-title">Práctica</span></a></li></ol></nav>
+<div class="quarto-title">
+<h1 class="title"><span class="chapter-number">9</span>&nbsp; <span class="chapter-title">Práctica: Secuencias y redes recurrentes</span></h1>
+</div>
+
+
+
+<div class="quarto-title-meta">
+
+    
+  
+    
+  </div>
+  
+
+
+</header>
+
+
+<p>Aplicamos los conceptos de la <a href="../../notebooks/04_redes_recurrentes/teoria.html">teoría del módulo</a> a las series horarias de los sensores de la planta: a partir del historial disponible hasta la hora <span class="math inline">\(t\)</span>, pronosticamos la <strong>temperatura de cada una de las 24 horas siguientes</strong>. La práctica tiene cinco bloques:</p>
+<ol type="1">
+<li><strong>Las series.</strong> Generamos las series, elegimos las máquinas y comprobamos el orden y la frecuencia.</li>
+<li><strong>Ventanas y partición cronológica.</strong> Construimos las ventanas dentro de cada máquina, las repartimos en tramos de tiempo con un hueco y comprobamos que ninguna medida se comparte entre particiones.</li>
+<li><strong>Referencias y longitud de la ventana.</strong> Persistencia, una referencia estacional de 24 horas y una regresión Ridge, con la que elegimos la longitud de la ventana.</li>
+<li><strong>Redes.</strong> Un perceptrón multicapa y tres redes recurrentes (RNN, LSTM y GRU) con la ventana elegida, el mismo ciclo de entrenamiento y la misma regla de selección.</li>
+<li><strong>Evaluación final.</strong> El procedimiento elegido y las dos referencias en la prueba, consultada una sola vez.</li>
+</ol>
+<div class="callout callout-style-simple callout-warning callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Advertencia</span>Datos sintéticos
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>Todas las series de esta práctica son <strong>sintéticas</strong>: las genera en memoria el simulador de la planta del curso (<code>dl_toolkit.synthetic_plant</code>), con la semilla de desarrollo 2026, sin descargas ni archivos. Simulan 60 días de lecturas horarias de temperatura, vibración, presión y carga, con un ciclo diario de carga, una degradación que crece con el uso y caídas bruscas en cada mantenimiento. Las fechas son ficticias. Los resultados ilustran cómo se construye y se evalúa un pronóstico, <strong>no</strong> cómo funcionaría en una planta real. El apéndice <a href="../../apendices/datos_planta.html">Datos de la planta sintética</a> describe el contrato de las series.</p>
+</div>
+</div>
+<div class="callout callout-style-simple callout-note callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Nota</span>Ejecutar este cuaderno
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>El cuaderno funciona sin conexión y solo con CPU: no descarga datos ni pesos. Entrena cuatro redes pequeñas y tarda unos minutos. Necesita PyTorch, scikit-learn y el paquete del curso, <code>dl_toolkit</code>, que está en la carpeta <code>src/</code> de la raíz del repositorio y que el cuaderno importa con una ruta relativa.</p>
+<ul>
+<li><strong>En tu ordenador:</strong> con una copia local del repositorio, crea el entorno virtual e instala las dependencias desde la raíz siguiendo el orden de <code>CLAUDE.md</code>: primero PyTorch para CPU (<code>python -m pip install -r requirements-cpu.txt</code>) y después el resto (<code>python -m pip install -r requirements.txt</code>). Abre este cuaderno con Jupyter <strong>desde su carpeta</strong>, <code>notebooks/04_redes_recurrentes/</code>. Si lo copias a otro sitio, conserva la estructura: dos niveles por encima del cuaderno debe estar la carpeta <code>src/</code> con <code>dl_toolkit/</code> dentro.</li>
+<li><strong>En Google Colab (copia manual):</strong> Colab trae PyTorch y scikit-learn instalados, pero no el paquete del curso. Sube este cuaderno con <em>Archivo › Subir cuaderno</em> y, en el panel <em>Archivos</em>, crea en la carpeta de trabajo (<code>/content</code>) una carpeta <code>src/dl_toolkit/</code> con los archivos <code>__init__.py</code>, <code>synthetic_plant.py</code>, <code>splits.py</code> y <code>training.py</code> del repositorio. La celda siguiente busca el paquete primero en <code>../../src</code> y después en <code>src/</code>, junto al cuaderno. Esta vía no se ha probado en Colab y las cifras pueden variar ligeramente con otras versiones de las librerías o con otro número de hilos.</li>
+</ul>
+<p>Si la celda no encuentra el paquete, se detiene con un mensaje que explica dónde lo busca.</p>
+</div>
+</div>
+<div id="7825ce18" class="cell" data-execution_count="1">
+<details class="code-fold">
+<summary>Código</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb1"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> sys</span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> pathlib <span class="im">import</span> Path</span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a><span class="co"># dl_toolkit está en la carpeta src/ de la raíz del repositorio: desde la carpeta de</span></span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a><span class="co"># este cuaderno, ../../src. En una copia manual en Colab, src/ junto al cuaderno.</span></span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> candidata <span class="kw">in</span> (Path(<span class="st">"../../src"</span>), Path(<span class="st">"src"</span>)):</span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> (candidata <span class="op">/</span> <span class="st">"dl_toolkit"</span> <span class="op">/</span> <span class="st">"training.py"</span>).is_file():</span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a>        <span class="cf">if</span> <span class="bu">str</span>(candidata) <span class="kw">not</span> <span class="kw">in</span> sys.path:</span>
+<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a>            sys.path.append(<span class="bu">str</span>(candidata))</span>
+<span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a>        <span class="cf">break</span></span>
+<span id="cb1-11"><a href="#cb1-11" aria-hidden="true" tabindex="-1"></a><span class="cf">else</span>:</span>
+<span id="cb1-12"><a href="#cb1-12" aria-hidden="true" tabindex="-1"></a>    <span class="cf">raise</span> <span class="pp">FileNotFoundError</span>(</span>
+<span id="cb1-13"><a href="#cb1-13" aria-hidden="true" tabindex="-1"></a>        <span class="st">"No se encuentra el paquete dl_toolkit. Ejecuta el cuaderno desde su carpeta del "</span></span>
+<span id="cb1-14"><a href="#cb1-14" aria-hidden="true" tabindex="-1"></a>        <span class="st">"repositorio o copia src/dl_toolkit/ junto al cuaderno (ver «Ejecutar este cuaderno»)."</span></span>
+<span id="cb1-15"><a href="#cb1-15" aria-hidden="true" tabindex="-1"></a>    )</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+</div>
+<div id="5b5ab7dd" class="cell" data-execution_count="2">
+<details class="code-fold">
+<summary>Código</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb2"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> time</span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> numpy <span class="im">as</span> np</span>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> pandas <span class="im">as</span> pd</span>
+<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> matplotlib.pyplot <span class="im">as</span> plt</span>
+<span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> torch</span>
+<span id="cb2-7"><a href="#cb2-7" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> torch <span class="im">import</span> nn</span>
+<span id="cb2-8"><a href="#cb2-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-9"><a href="#cb2-9" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> sklearn.linear_model <span class="im">import</span> Ridge</span>
+<span id="cb2-10"><a href="#cb2-10" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-11"><a href="#cb2-11" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> dl_toolkit.synthetic_plant <span class="im">import</span> SEMILLA_DESARROLLO, generar_series</span>
+<span id="cb2-12"><a href="#cb2-12" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> dl_toolkit.splits <span class="im">import</span> comprobar_ventanas_separadas, crear_ventanas, particion_cronologica</span>
+<span id="cb2-13"><a href="#cb2-13" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> dl_toolkit.training <span class="im">import</span> entrenar, predecir</span>
+<span id="cb2-14"><a href="#cb2-14" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-15"><a href="#cb2-15" aria-hidden="true" tabindex="-1"></a>SEMILLA <span class="op">=</span> SEMILLA_DESARROLLO  <span class="co"># 2026: series de sensores</span></span>
+<span id="cb2-16"><a href="#cb2-16" aria-hidden="true" tabindex="-1"></a>HILOS <span class="op">=</span> <span class="dv">2</span>                     <span class="co"># fijado tras medir en CPU; otro número puede cambiar los últimos decimales</span></span>
+<span id="cb2-17"><a href="#cb2-17" aria-hidden="true" tabindex="-1"></a>torch.set_num_threads(HILOS)</span>
+<span id="cb2-18"><a href="#cb2-18" aria-hidden="true" tabindex="-1"></a>inicio_cuaderno <span class="op">=</span> time.perf_counter()</span>
+<span id="cb2-19"><a href="#cb2-19" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"PyTorch </span><span class="sc">{</span>torch<span class="sc">.</span>__version__<span class="sc">}</span><span class="ss">; dispositivo: CPU; hilos: </span><span class="sc">{</span>torch<span class="sc">.</span>get_num_threads()<span class="sc">}</span><span class="ss">"</span>)</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output cell-output-stdout">
+<pre><code>PyTorch 2.15.0+cpu; dispositivo: CPU; hilos: 2</code></pre>
+</div>
+</div>
+<section id="bloque-1.-las-series" class="level2" data-number="9.1">
+<h2 data-number="9.1" class="anchored" data-anchor-id="bloque-1.-las-series"><span class="header-section-number">9.1</span> Bloque 1. Las series</h2>
+<p>Generamos las series de 12 máquinas durante 60 días (1440 horas por máquina), con la semilla 2026. <strong>Antes de mirar ningún resultado</strong> fijamos qué máquinas usamos:</p>
+<ul>
+<li><strong>MS001 a MS008</strong>: las máquinas de la práctica. Entrenamiento, validación y prueba son tramos de tiempo sucesivos <strong>de estas mismas ocho máquinas</strong>.</li>
+<li><strong>MS009 a MS012</strong>: se reservan para el ejercicio 3, que pregunta otra cosa: cómo funciona el modelo en máquinas que no ha visto nunca.</li>
+</ul>
+<p>Las cuatro señales (temperatura, vibración, presión y carga) son los predictores. El objetivo es la temperatura. Los identificadores de máquina no se usan como predictores.</p>
+<div id="33da5a81" class="cell" data-execution_count="3">
+<details class="code-fold">
+<summary>Código</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb4"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a>SENSORES <span class="op">=</span> [<span class="st">"temperatura_c"</span>, <span class="st">"vibracion_mm_s"</span>, <span class="st">"presion_bar"</span>, <span class="st">"carga_pct"</span>]</span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a>MAQUINAS <span class="op">=</span> [<span class="ss">f"MS</span><span class="sc">{</span>i<span class="sc">:03d}</span><span class="ss">"</span> <span class="cf">for</span> i <span class="kw">in</span> <span class="bu">range</span>(<span class="dv">1</span>, <span class="dv">9</span>)]</span>
+<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a>MAQUINAS_NUEVAS <span class="op">=</span> [<span class="ss">f"MS</span><span class="sc">{</span>i<span class="sc">:03d}</span><span class="ss">"</span> <span class="cf">for</span> i <span class="kw">in</span> <span class="bu">range</span>(<span class="dv">9</span>, <span class="dv">13</span>)]   <span class="co"># solo en el ejercicio 3</span></span>
+<span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-5"><a href="#cb4-5" aria-hidden="true" tabindex="-1"></a>todas <span class="op">=</span> generar_series(n_maquinas<span class="op">=</span><span class="dv">12</span>, n_horas<span class="op">=</span><span class="dv">24</span> <span class="op">*</span> <span class="dv">60</span>, semilla<span class="op">=</span>SEMILLA)</span>
+<span id="cb4-6"><a href="#cb4-6" aria-hidden="true" tabindex="-1"></a>series <span class="op">=</span> todas[todas[<span class="st">"maquina_id"</span>].isin(MAQUINAS)].reset_index(drop<span class="op">=</span><span class="va">True</span>)</span>
+<span id="cb4-7"><a href="#cb4-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-8"><a href="#cb4-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-9"><a href="#cb4-9" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> comprobar_series(tabla, n_horas<span class="op">=</span><span class="dv">24</span> <span class="op">*</span> <span class="dv">60</span>):</span>
+<span id="cb4-10"><a href="#cb4-10" aria-hidden="true" tabindex="-1"></a>    <span class="co"># Orden por máquina e instante, una medida por hora en punto, sin huecos ni repeticiones.</span></span>
+<span id="cb4-11"><a href="#cb4-11" aria-hidden="true" tabindex="-1"></a>    <span class="cf">assert</span> tabla.equals(tabla.sort_values([<span class="st">"maquina_id"</span>, <span class="st">"instante"</span>], kind<span class="op">=</span><span class="st">"stable"</span>)), <span class="st">"series desordenadas"</span></span>
+<span id="cb4-12"><a href="#cb4-12" aria-hidden="true" tabindex="-1"></a>    <span class="cf">assert</span> <span class="kw">not</span> tabla.duplicated([<span class="st">"maquina_id"</span>, <span class="st">"instante"</span>]).<span class="bu">any</span>(), <span class="st">"instantes repetidos"</span></span>
+<span id="cb4-13"><a href="#cb4-13" aria-hidden="true" tabindex="-1"></a>    <span class="cf">assert</span> (tabla[<span class="st">"instante"</span>].dt.minute <span class="op">==</span> <span class="dv">0</span>).<span class="bu">all</span>(), <span class="st">"instantes que no son horas en punto"</span></span>
+<span id="cb4-14"><a href="#cb4-14" aria-hidden="true" tabindex="-1"></a>    pasos <span class="op">=</span> tabla.groupby(<span class="st">"maquina_id"</span>)[<span class="st">"instante"</span>].diff().dropna()</span>
+<span id="cb4-15"><a href="#cb4-15" aria-hidden="true" tabindex="-1"></a>    <span class="cf">assert</span> (pasos <span class="op">==</span> pd.Timedelta(hours<span class="op">=</span><span class="dv">1</span>)).<span class="bu">all</span>(), <span class="st">"la frecuencia no es horaria en todas las filas"</span></span>
+<span id="cb4-16"><a href="#cb4-16" aria-hidden="true" tabindex="-1"></a>    <span class="cf">assert</span> (tabla.groupby(<span class="st">"maquina_id"</span>).size() <span class="op">==</span> n_horas).<span class="bu">all</span>(), <span class="st">"alguna máquina no tiene todas las horas"</span></span>
+<span id="cb4-17"><a href="#cb4-17" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-18"><a href="#cb4-18" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-19"><a href="#cb4-19" aria-hidden="true" tabindex="-1"></a>comprobar_series(series)</span>
+<span id="cb4-20"><a href="#cb4-20" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"</span><span class="sc">{</span>series[<span class="st">'maquina_id'</span>]<span class="sc">.</span>nunique()<span class="sc">}</span><span class="ss"> máquinas x </span><span class="sc">{</span><span class="bu">len</span>(series) <span class="op">//</span> series[<span class="st">'maquina_id'</span>]<span class="sc">.</span>nunique()<span class="sc">}</span><span class="ss"> horas = </span><span class="sc">{</span><span class="bu">len</span>(series)<span class="sc">}</span><span class="ss"> filas"</span>)</span>
+<span id="cb4-21"><a href="#cb4-21" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">"Desde"</span>, series[<span class="st">"instante"</span>].<span class="bu">min</span>(), <span class="st">"hasta"</span>, series[<span class="st">"instante"</span>].<span class="bu">max</span>())</span>
+<span id="cb4-22"><a href="#cb4-22" aria-hidden="true" tabindex="-1"></a>series.head()</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output cell-output-stdout">
+<pre><code>8 máquinas x 1440 horas = 11520 filas
+Desde 2026-01-05 00:00:00 hasta 2026-03-05 23:00:00</code></pre>
+</div>
+<div class="cell-output cell-output-display" data-execution_count="3">
+<div>
+
+
+<table class="dataframe caption-top table table-sm table-striped small" data-border="1">
+<thead>
+<tr class="header">
+<th data-quarto-table-cell-role="th"></th>
+<th data-quarto-table-cell-role="th">maquina_id</th>
+<th data-quarto-table-cell-role="th">instante</th>
+<th data-quarto-table-cell-role="th">temperatura_c</th>
+<th data-quarto-table-cell-role="th">vibracion_mm_s</th>
+<th data-quarto-table-cell-role="th">presion_bar</th>
+<th data-quarto-table-cell-role="th">carga_pct</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">0</th>
+<td>MS001</td>
+<td>2026-01-05 00:00:00</td>
+<td>65.22</td>
+<td>2.789</td>
+<td>5.568</td>
+<td>58.5</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">1</th>
+<td>MS001</td>
+<td>2026-01-05 01:00:00</td>
+<td>66.87</td>
+<td>3.210</td>
+<td>5.440</td>
+<td>55.8</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">2</th>
+<td>MS001</td>
+<td>2026-01-05 02:00:00</td>
+<td>68.94</td>
+<td>2.981</td>
+<td>5.496</td>
+<td>59.1</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">3</th>
+<td>MS001</td>
+<td>2026-01-05 03:00:00</td>
+<td>66.65</td>
+<td>2.600</td>
+<td>5.676</td>
+<td>59.6</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">4</th>
+<td>MS001</td>
+<td>2026-01-05 04:00:00</td>
+<td>69.92</td>
+<td>3.163</td>
+<td>5.589</td>
+<td>74.5</td>
+</tr>
+</tbody>
+</table>
+
+</div>
+</div>
+</div>
+<section id="cortes-y-hueco-fijados-de-antemano" class="level3" data-number="9.1.1">
+<h3 data-number="9.1.1" class="anchored" data-anchor-id="cortes-y-hueco-fijados-de-antemano"><span class="header-section-number">9.1.1</span> Cortes y hueco, fijados de antemano</h3>
+<p>El contrato de las series pide tramos de tiempo sucesivos con un hueco entre ellos, pero no fija las fechas. Las fijamos aquí, antes de construir ningún modelo:</p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 50%">
+<col style="width: 50%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Tramo</th>
+<th>Instantes que puede usar (entradas y objetivos)</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Entrenamiento</td>
+<td>del 5 de enero a las 00:00 hasta el 9 de febrero a las 23:00</td>
+</tr>
+<tr class="even">
+<td>Hueco</td>
+<td>24 horas sin usar: el 10 de febrero</td>
+</tr>
+<tr class="odd">
+<td>Validación</td>
+<td>del 11 de febrero a las 00:00 hasta el 22 de febrero a las 23:00</td>
+</tr>
+<tr class="even">
+<td>Hueco</td>
+<td>24 horas sin usar: el 23 de febrero</td>
+</tr>
+<tr class="odd">
+<td>Prueba</td>
+<td>del 24 de febrero a las 00:00 hasta el 5 de marzo a las 23:00</td>
+</tr>
+</tbody>
+</table>
+<p>El hueco de 24 horas, igual al horizonte, separa el último objetivo de un tramo de la primera entrada del siguiente.</p>
+<div id="acfe756f" class="cell" data-execution_count="4">
+<details class="code-fold">
+<summary>Código</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb6"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a>CORTE_VALIDACION <span class="op">=</span> pd.Timestamp(<span class="st">"2026-02-10 00:00"</span>)</span>
+<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a>CORTE_PRUEBA <span class="op">=</span> pd.Timestamp(<span class="st">"2026-02-23 00:00"</span>)</span>
+<span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a>HUECO <span class="op">=</span> pd.Timedelta(hours<span class="op">=</span><span class="dv">24</span>)</span>
+<span id="cb6-4"><a href="#cb6-4" aria-hidden="true" tabindex="-1"></a>HORIZONTE <span class="op">=</span> <span class="dv">24</span>          <span class="co"># pronosticamos las horas t+1, ..., t+24</span></span>
+<span id="cb6-5"><a href="#cb6-5" aria-hidden="true" tabindex="-1"></a>VENTANAS <span class="op">=</span> (<span class="dv">12</span>, <span class="dv">24</span>, <span class="dv">48</span>)  <span class="co"># longitudes de ventana que se comparan</span></span>
+<span id="cb6-6"><a href="#cb6-6" aria-hidden="true" tabindex="-1"></a>L_MAX <span class="op">=</span> <span class="bu">max</span>(VENTANAS)</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+</div>
+<div id="7dcc3dc6" class="cell" data-execution_count="5">
+<details class="code-fold">
+<summary>Código</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb7"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a>tramos <span class="op">=</span> [(<span class="st">"entrenamiento"</span>, series[<span class="st">"instante"</span>].<span class="bu">min</span>(), CORTE_VALIDACION, <span class="st">"tab:blue"</span>),</span>
+<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a>          (<span class="st">"validación"</span>, CORTE_VALIDACION <span class="op">+</span> HUECO, CORTE_PRUEBA, <span class="st">"tab:orange"</span>),</span>
+<span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a>          (<span class="st">"prueba"</span>, CORTE_PRUEBA <span class="op">+</span> HUECO, series[<span class="st">"instante"</span>].<span class="bu">max</span>() <span class="op">+</span> pd.Timedelta(hours<span class="op">=</span><span class="dv">1</span>), <span class="st">"tab:green"</span>)]</span>
+<span id="cb7-4"><a href="#cb7-4" aria-hidden="true" tabindex="-1"></a>fig, ejes <span class="op">=</span> plt.subplots(<span class="dv">2</span>, <span class="dv">1</span>, figsize<span class="op">=</span>(<span class="dv">9</span>, <span class="dv">6</span>))</span>
+<span id="cb7-5"><a href="#cb7-5" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> maquina, color <span class="kw">in</span> [(<span class="st">"MS001"</span>, <span class="st">"black"</span>), (<span class="st">"MS004"</span>, <span class="st">"tab:gray"</span>)]:</span>
+<span id="cb7-6"><a href="#cb7-6" aria-hidden="true" tabindex="-1"></a>    una <span class="op">=</span> series[series[<span class="st">"maquina_id"</span>] <span class="op">==</span> maquina]</span>
+<span id="cb7-7"><a href="#cb7-7" aria-hidden="true" tabindex="-1"></a>    ejes[<span class="dv">0</span>].plot(una[<span class="st">"instante"</span>], una[<span class="st">"temperatura_c"</span>], color<span class="op">=</span>color, lw<span class="op">=</span><span class="fl">0.7</span>, label<span class="op">=</span>maquina)</span>
+<span id="cb7-8"><a href="#cb7-8" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> nombre, desde, hasta, color <span class="kw">in</span> tramos:</span>
+<span id="cb7-9"><a href="#cb7-9" aria-hidden="true" tabindex="-1"></a>    ejes[<span class="dv">0</span>].axvspan(desde, hasta, color<span class="op">=</span>color, alpha<span class="op">=</span><span class="fl">0.12</span>, label<span class="op">=</span>nombre)</span>
+<span id="cb7-10"><a href="#cb7-10" aria-hidden="true" tabindex="-1"></a>ejes[<span class="dv">0</span>].<span class="bu">set</span>(title<span class="op">=</span><span class="st">"Temperatura de dos máquinas durante 60 días"</span>, ylabel<span class="op">=</span><span class="st">"°C"</span>, ylim<span class="op">=</span>(<span class="dv">50</span>, <span class="dv">110</span>))</span>
+<span id="cb7-11"><a href="#cb7-11" aria-hidden="true" tabindex="-1"></a>ejes[<span class="dv">0</span>].legend(fontsize<span class="op">=</span><span class="dv">8</span>, ncol<span class="op">=</span><span class="dv">5</span>, loc<span class="op">=</span><span class="st">"upper left"</span>)</span>
+<span id="cb7-12"><a href="#cb7-12" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-13"><a href="#cb7-13" aria-hidden="true" tabindex="-1"></a>una <span class="op">=</span> series[(series[<span class="st">"maquina_id"</span>] <span class="op">==</span> <span class="st">"MS001"</span>) <span class="op">&amp;</span> (series[<span class="st">"instante"</span>] <span class="op">&gt;=</span> <span class="st">"2026-01-12"</span>) <span class="op">&amp;</span> (series[<span class="st">"instante"</span>] <span class="op">&lt;</span> <span class="st">"2026-01-15"</span>)]</span>
+<span id="cb7-14"><a href="#cb7-14" aria-hidden="true" tabindex="-1"></a>ejes[<span class="dv">1</span>].plot(una[<span class="st">"instante"</span>], una[<span class="st">"temperatura_c"</span>], color<span class="op">=</span><span class="st">"black"</span>, label<span class="op">=</span><span class="st">"temperatura (°C)"</span>)</span>
+<span id="cb7-15"><a href="#cb7-15" aria-hidden="true" tabindex="-1"></a>ejes[<span class="dv">1</span>].<span class="bu">set</span>(title<span class="op">=</span><span class="st">"MS001, tres días: el ciclo diario"</span>, ylabel<span class="op">=</span><span class="st">"°C"</span>)</span>
+<span id="cb7-16"><a href="#cb7-16" aria-hidden="true" tabindex="-1"></a>derecho <span class="op">=</span> ejes[<span class="dv">1</span>].twinx()</span>
+<span id="cb7-17"><a href="#cb7-17" aria-hidden="true" tabindex="-1"></a>derecho.plot(una[<span class="st">"instante"</span>], una[<span class="st">"carga_pct"</span>], color<span class="op">=</span><span class="st">"tab:purple"</span>, lw<span class="op">=</span><span class="dv">1</span>, ls<span class="op">=</span><span class="st">"--"</span>, label<span class="op">=</span><span class="st">"carga (%)"</span>)</span>
+<span id="cb7-18"><a href="#cb7-18" aria-hidden="true" tabindex="-1"></a>derecho.set_ylabel(<span class="st">"carga (%)"</span>)</span>
+<span id="cb7-19"><a href="#cb7-19" aria-hidden="true" tabindex="-1"></a>ejes[<span class="dv">1</span>].legend(loc<span class="op">=</span><span class="st">"upper left"</span>, fontsize<span class="op">=</span><span class="dv">8</span>)</span>
+<span id="cb7-20"><a href="#cb7-20" aria-hidden="true" tabindex="-1"></a>derecho.legend(loc<span class="op">=</span><span class="st">"upper right"</span>, fontsize<span class="op">=</span><span class="dv">8</span>)</span>
+<span id="cb7-21"><a href="#cb7-21" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> ax <span class="kw">in</span> ejes:</span>
+<span id="cb7-22"><a href="#cb7-22" aria-hidden="true" tabindex="-1"></a>    ax.tick_params(axis<span class="op">=</span><span class="st">"x"</span>, labelrotation<span class="op">=</span><span class="dv">30</span>)</span>
+<span id="cb7-23"><a href="#cb7-23" aria-hidden="true" tabindex="-1"></a>fig.tight_layout()</span>
+<span id="cb7-24"><a href="#cb7-24" aria-hidden="true" tabindex="-1"></a>plt.show()</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="practica_files/figure-html/cell-6-output-1.png" class="img-fluid figure-img" alt="Dos gráficos. Arriba, la temperatura horaria de las máquinas MS001 (línea negra) y MS004 (línea gris) del 5 de enero al 5 de marzo, sobre tres bandas de color: entrenamiento hasta el 9 de febrero, validación del 11 al 22 de febrero y prueba del 24 de febrero al 5 de marzo, con una franja de un día sin color entre cada par de bandas. MS001 oscila entre unos 62 y 96 °C, con subidas lentas que terminan en caídas bruscas; la subida más alta, hasta unos 96 °C, ocurre en validación y termina en una caída a unos 70 °C. MS004 se mueve entre unos 55 y 70 °C, sin subidas tan marcadas. Abajo, tres días de MS001, del 12 al 14 de enero: la temperatura (línea continua, eje izquierdo, entre 62 y 71 °C) sube y baja cada día casi al mismo ritmo que la carga (línea discontinua, eje derecho, entre el 42 y el 98 %)."></p>
+</figure>
+</div>
+</div>
+</div>
+<p>La figura muestra los tres ingredientes del simulador:</p>
+<ul>
+<li><strong>Un ciclo diario.</strong> La temperatura sigue a la carga, que sube por el día y baja por la noche. Encima hay ruido de medida: de una hora a la siguiente la temperatura salta uno o dos grados.</li>
+<li><strong>Una deriva lenta.</strong> La degradación hace subir la temperatura durante días, más en unas máquinas (MS001) que en otras (MS004).</li>
+<li><strong>Caídas bruscas.</strong> Cada mantenimiento devuelve la máquina a un estado casi nuevo, y la temperatura baja varios grados de una hora a la siguiente. Ningún modelo puede anticipar una caída si las señales previas no la anuncian.</li>
+</ul>
+<p>El tramo de validación de MS001 incluye la subida más alta de toda la serie, por encima de lo que se ve en su entrenamiento. Es una situación habitual al pronosticar: el futuro no tiene por qué parecerse al pasado con el que se entrenó.</p>
+</section>
+</section>
+<section id="bloque-2.-ventanas-y-partición-cronológica" class="level2" data-number="9.2">
+<h2 data-number="9.2" class="anchored" data-anchor-id="bloque-2.-ventanas-y-partición-cronológica"><span class="header-section-number">9.2</span> Bloque 2. Ventanas y partición cronológica</h2>
+<p><code>crear_ventanas</code> recorre cada máquina por separado: una ventana no puede mezclar medidas de dos máquinas. Construimos las ventanas con la longitud <strong>mayor</strong>, 48 horas, y horizonte 24. Cada fila define un <strong>instante de pronóstico</strong> <span class="math inline">\(t\)</span> (<code>fin_entrada</code>), las 48 horas de entrada que terminan en <span class="math inline">\(t\)</span> y el último objetivo, <span class="math inline">\(t + 24\)</span> (<code>instante_objetivo</code>). Las ventanas de 12 y 24 horas toman las últimas horas de esa misma ventana: así las tres longitudes se comparan <strong>sobre los mismos instantes de pronóstico</strong> y con los mismos objetivos.</p>
+<p><code>particion_cronologica</code> asigna cada ventana al tramo que contiene <strong>todas</strong> sus medidas, de la primera entrada al último objetivo, y descarta las que cruzan un corte o caen en un hueco. <code>comprobar_ventanas_separadas</code> detiene el cuaderno si dos particiones comparten medidas o no respetan el hueco.</p>
+<div id="bec89874" class="cell" data-execution_count="6">
+<details class="code-fold">
+<summary>Código</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb8"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a>ventanas <span class="op">=</span> crear_ventanas(series, longitud<span class="op">=</span>L_MAX, horizonte<span class="op">=</span>HORIZONTE)</span>
+<span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a>particion <span class="op">=</span> particion_cronologica(ventanas, CORTE_VALIDACION, CORTE_PRUEBA, hueco<span class="op">=</span>HUECO)</span>
+<span id="cb8-3"><a href="#cb8-3" aria-hidden="true" tabindex="-1"></a>comprobar_ventanas_separadas(ventanas, particion, hueco<span class="op">=</span>HUECO)</span>
+<span id="cb8-4"><a href="#cb8-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-5"><a href="#cb8-5" aria-hidden="true" tabindex="-1"></a><span class="co"># Límites de cada ventana: 48 horas de entrada y el objetivo 24 horas después, dentro de una máquina.</span></span>
+<span id="cb8-6"><a href="#cb8-6" aria-hidden="true" tabindex="-1"></a><span class="cf">assert</span> ((ventanas[<span class="st">"fin_entrada"</span>] <span class="op">-</span> ventanas[<span class="st">"inicio"</span>]) <span class="op">==</span> pd.Timedelta(hours<span class="op">=</span>L_MAX <span class="op">-</span> <span class="dv">1</span>)).<span class="bu">all</span>()</span>
+<span id="cb8-7"><a href="#cb8-7" aria-hidden="true" tabindex="-1"></a><span class="cf">assert</span> ((ventanas[<span class="st">"instante_objetivo"</span>] <span class="op">-</span> ventanas[<span class="st">"fin_entrada"</span>]) <span class="op">==</span> pd.Timedelta(hours<span class="op">=</span>HORIZONTE)).<span class="bu">all</span>()</span>
+<span id="cb8-8"><a href="#cb8-8" aria-hidden="true" tabindex="-1"></a>fila_t <span class="op">=</span> ventanas[<span class="st">"fila_inicio"</span>].to_numpy() <span class="op">+</span> L_MAX <span class="op">-</span> <span class="dv">1</span>          <span class="co"># fila del instante de pronóstico t</span></span>
+<span id="cb8-9"><a href="#cb8-9" aria-hidden="true" tabindex="-1"></a>fila_ultimo <span class="op">=</span> fila_t <span class="op">+</span> HORIZONTE                                  <span class="co"># fila del último objetivo</span></span>
+<span id="cb8-10"><a href="#cb8-10" aria-hidden="true" tabindex="-1"></a><span class="cf">assert</span> (series[<span class="st">"maquina_id"</span>].to_numpy()[ventanas[<span class="st">"fila_inicio"</span>]] <span class="op">==</span> series[<span class="st">"maquina_id"</span>].to_numpy()[fila_ultimo]).<span class="bu">all</span>()</span>
+<span id="cb8-11"><a href="#cb8-11" aria-hidden="true" tabindex="-1"></a><span class="cf">assert</span> (series[<span class="st">"instante"</span>].to_numpy()[fila_t] <span class="op">==</span> ventanas[<span class="st">"fin_entrada"</span>].to_numpy()).<span class="bu">all</span>()</span>
+<span id="cb8-12"><a href="#cb8-12" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-13"><a href="#cb8-13" aria-hidden="true" tabindex="-1"></a>resumen <span class="op">=</span> pd.DataFrame({</span>
+<span id="cb8-14"><a href="#cb8-14" aria-hidden="true" tabindex="-1"></a>    nombre: {<span class="st">"ventanas"</span>: <span class="bu">int</span>((particion <span class="op">==</span> nombre).<span class="bu">sum</span>()),</span>
+<span id="cb8-15"><a href="#cb8-15" aria-hidden="true" tabindex="-1"></a>             <span class="st">"primer instante de pronóstico t"</span>: ventanas.loc[particion <span class="op">==</span> nombre, <span class="st">"fin_entrada"</span>].<span class="bu">min</span>(),</span>
+<span id="cb8-16"><a href="#cb8-16" aria-hidden="true" tabindex="-1"></a>             <span class="st">"último instante de pronóstico t"</span>: ventanas.loc[particion <span class="op">==</span> nombre, <span class="st">"fin_entrada"</span>].<span class="bu">max</span>(),</span>
+<span id="cb8-17"><a href="#cb8-17" aria-hidden="true" tabindex="-1"></a>             <span class="st">"primera medida usada"</span>: ventanas.loc[particion <span class="op">==</span> nombre, <span class="st">"inicio"</span>].<span class="bu">min</span>(),</span>
+<span id="cb8-18"><a href="#cb8-18" aria-hidden="true" tabindex="-1"></a>             <span class="st">"última medida usada"</span>: ventanas.loc[particion <span class="op">==</span> nombre, <span class="st">"instante_objetivo"</span>].<span class="bu">max</span>()}</span>
+<span id="cb8-19"><a href="#cb8-19" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> nombre <span class="kw">in</span> [<span class="st">"entrenamiento"</span>, <span class="st">"validacion"</span>, <span class="st">"prueba"</span>, <span class="st">"descartada"</span>]}).T</span>
+<span id="cb8-20"><a href="#cb8-20" aria-hidden="true" tabindex="-1"></a>resumen</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output cell-output-display" data-execution_count="6">
+<div>
+
+
+<table class="dataframe caption-top table table-sm table-striped small" data-border="1">
+<thead>
+<tr class="header">
+<th data-quarto-table-cell-role="th"></th>
+<th data-quarto-table-cell-role="th">ventanas</th>
+<th data-quarto-table-cell-role="th">primer instante de pronóstico t</th>
+<th data-quarto-table-cell-role="th">último instante de pronóstico t</th>
+<th data-quarto-table-cell-role="th">primera medida usada</th>
+<th data-quarto-table-cell-role="th">última medida usada</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">entrenamiento</th>
+<td>6344</td>
+<td>2026-01-06 23:00:00</td>
+<td>2026-02-08 23:00:00</td>
+<td>2026-01-05 00:00:00</td>
+<td>2026-02-09 23:00:00</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">validacion</th>
+<td>1736</td>
+<td>2026-02-12 23:00:00</td>
+<td>2026-02-21 23:00:00</td>
+<td>2026-02-11 00:00:00</td>
+<td>2026-02-22 23:00:00</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">prueba</th>
+<td>1352</td>
+<td>2026-02-25 23:00:00</td>
+<td>2026-03-04 23:00:00</td>
+<td>2026-02-24 00:00:00</td>
+<td>2026-03-05 23:00:00</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">descartada</th>
+<td>1520</td>
+<td>2026-02-09 00:00:00</td>
+<td>2026-02-25 22:00:00</td>
+<td>2026-02-07 01:00:00</td>
+<td>2026-02-26 22:00:00</td>
+</tr>
+</tbody>
+</table>
+
+</div>
+</div>
+</div>
+<p>Comprobamos además, medida a medida, que ninguna fila de la serie (ni como entrada ni como objetivo) aparece en dos particiones, y medimos la separación real entre tramos.</p>
+<div id="7b4af2e7" class="cell" data-execution_count="7">
+<details class="code-fold">
+<summary>Código</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb9"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a>usadas <span class="op">=</span> {}</span>
+<span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> nombre <span class="kw">in</span> [<span class="st">"entrenamiento"</span>, <span class="st">"validacion"</span>, <span class="st">"prueba"</span>]:</span>
+<span id="cb9-3"><a href="#cb9-3" aria-hidden="true" tabindex="-1"></a>    k <span class="op">=</span> particion <span class="op">==</span> nombre</span>
+<span id="cb9-4"><a href="#cb9-4" aria-hidden="true" tabindex="-1"></a>    usadas[nombre] <span class="op">=</span> <span class="bu">set</span>((fila_t[k][:, <span class="va">None</span>] <span class="op">+</span> np.arange(<span class="op">-</span>L_MAX <span class="op">+</span> <span class="dv">1</span>, HORIZONTE <span class="op">+</span> <span class="dv">1</span>)[<span class="va">None</span>]).ravel())</span>
+<span id="cb9-5"><a href="#cb9-5" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> a, b <span class="kw">in</span> [(<span class="st">"entrenamiento"</span>, <span class="st">"validacion"</span>), (<span class="st">"validacion"</span>, <span class="st">"prueba"</span>), (<span class="st">"entrenamiento"</span>, <span class="st">"prueba"</span>)]:</span>
+<span id="cb9-6"><a href="#cb9-6" aria-hidden="true" tabindex="-1"></a>    compartidas <span class="op">=</span> <span class="bu">len</span>(usadas[a] <span class="op">&amp;</span> usadas[b])</span>
+<span id="cb9-7"><a href="#cb9-7" aria-hidden="true" tabindex="-1"></a>    <span class="cf">assert</span> compartidas <span class="op">==</span> <span class="dv">0</span></span>
+<span id="cb9-8"><a href="#cb9-8" aria-hidden="true" tabindex="-1"></a>    instantes <span class="op">=</span> series[<span class="st">"instante"</span>].to_numpy()</span>
+<span id="cb9-9"><a href="#cb9-9" aria-hidden="true" tabindex="-1"></a>    ultima_a, primera_b <span class="op">=</span> instantes[<span class="bu">list</span>(usadas[a])].<span class="bu">max</span>(), instantes[<span class="bu">list</span>(usadas[b])].<span class="bu">min</span>()</span>
+<span id="cb9-10"><a href="#cb9-10" aria-hidden="true" tabindex="-1"></a>    <span class="bu">print</span>(<span class="ss">f"</span><span class="sc">{</span>a<span class="sc">}</span><span class="ss"> / </span><span class="sc">{</span>b<span class="sc">}</span><span class="ss">: </span><span class="sc">{</span>compartidas<span class="sc">}</span><span class="ss"> medidas compartidas; última medida de </span><span class="sc">{</span>a<span class="sc">}</span><span class="ss">: </span><span class="sc">{</span>pd<span class="sc">.</span>Timestamp(ultima_a)<span class="sc">:</span><span class="op">%</span>d<span class="op">/%</span>m <span class="op">%</span>H<span class="sc">:</span><span class="op">%</span>M<span class="sc">}</span><span class="ss">; "</span></span>
+<span id="cb9-11"><a href="#cb9-11" aria-hidden="true" tabindex="-1"></a>          <span class="ss">f"primera de </span><span class="sc">{</span>b<span class="sc">}</span><span class="ss">: </span><span class="sc">{</span>pd<span class="sc">.</span>Timestamp(primera_b)<span class="sc">:</span><span class="op">%</span>d<span class="op">/%</span>m <span class="op">%</span>H<span class="sc">:</span><span class="op">%</span>M<span class="sc">}</span><span class="ss">"</span>)</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output cell-output-stdout">
+<pre><code>entrenamiento / validacion: 0 medidas compartidas; última medida de entrenamiento: 09/02 23:00; primera de validacion: 11/02 00:00
+validacion / prueba: 0 medidas compartidas; última medida de validacion: 22/02 23:00; primera de prueba: 24/02 00:00
+entrenamiento / prueba: 0 medidas compartidas; última medida de entrenamiento: 09/02 23:00; primera de prueba: 24/02 00:00</code></pre>
+</div>
+</div>
+<p>De las 10 952 ventanas posibles en las ocho máquinas, 6344 quedan en entrenamiento, 1736 en validación y 1352 en prueba. Las 1520 restantes se <strong>descartan</strong> porque cruzan un corte o caen en un hueco: son el precio de que ninguna medida se use en dos particiones. La comprobación medida a medida lo confirma: entre particiones hay 0 medidas compartidas, y entre la última medida de entrenamiento (9 de febrero a las 23:00) y la primera de validación (11 de febrero a las 00:00) quedan sin usar las 24 horas del 10 de febrero; lo mismo ocurre el 23 de febrero entre validación y prueba.</p>
+<p>Dentro de cada partición las ventanas sí se solapan: dos instantes de pronóstico consecutivos comparten 47 de sus 48 horas de entrada y 23 de sus 24 objetivos. Por eso 1736 ventanas de validación no equivalen a 1736 observaciones independientes: los errores de ventanas vecinas están muy correlacionados.</p>
+<section id="un-instante-de-pronóstico-con-horas-concretas" class="level3" data-number="9.2.1">
+<h3 data-number="9.2.1" class="anchored" data-anchor-id="un-instante-de-pronóstico-con-horas-concretas"><span class="header-section-number">9.2.1</span> Un instante de pronóstico, con horas concretas</h3>
+<p>Tomamos la primera ventana de validación de MS001 con el instante de pronóstico a las 08:00 y mostramos qué horas usa cada longitud de ventana y qué horas se quieren predecir.</p>
+<div id="a7729a1d" class="cell" data-execution_count="8">
+<details class="code-fold">
+<summary>Código</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb11"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a>k <span class="op">=</span> np.flatnonzero((particion <span class="op">==</span> <span class="st">"validacion"</span>) <span class="op">&amp;</span> (ventanas[<span class="st">"maquina_id"</span>] <span class="op">==</span> <span class="st">"MS001"</span>).to_numpy()</span>
+<span id="cb11-2"><a href="#cb11-2" aria-hidden="true" tabindex="-1"></a>                   <span class="op">&amp;</span> (ventanas[<span class="st">"fin_entrada"</span>].dt.hour <span class="op">==</span> <span class="dv">8</span>).to_numpy())[<span class="dv">0</span>]</span>
+<span id="cb11-3"><a href="#cb11-3" aria-hidden="true" tabindex="-1"></a>t <span class="op">=</span> ventanas.loc[k, <span class="st">"fin_entrada"</span>]</span>
+<span id="cb11-4"><a href="#cb11-4" aria-hidden="true" tabindex="-1"></a>formato <span class="op">=</span> <span class="st">"</span><span class="sc">%d</span><span class="st">/%m %H:%M"</span></span>
+<span id="cb11-5"><a href="#cb11-5" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> L <span class="kw">in</span> VENTANAS:</span>
+<span id="cb11-6"><a href="#cb11-6" aria-hidden="true" tabindex="-1"></a>    <span class="bu">print</span>(<span class="ss">f"ventana de </span><span class="sc">{</span>L<span class="sc">:2d}</span><span class="ss"> h: entradas de </span><span class="sc">{</span>(t <span class="op">-</span> pd.Timedelta(hours<span class="op">=</span>L <span class="op">-</span> <span class="dv">1</span>))<span class="sc">:</span>{formato}<span class="sc">}</span><span class="ss"> a </span><span class="sc">{</span>t<span class="sc">:</span>{formato}<span class="sc">}</span><span class="ss"> (</span><span class="sc">{</span>L<span class="sc">}</span><span class="ss"> medidas)"</span>)</span>
+<span id="cb11-7"><a href="#cb11-7" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"instante de pronóstico t: </span><span class="sc">{</span>t<span class="sc">:</span>{formato}<span class="sc">}</span><span class="ss">; la medida de las </span><span class="sc">{</span>t<span class="sc">:</span><span class="op">%</span>H<span class="sc">:</span><span class="op">%</span>M<span class="sc">}</span><span class="ss"> ya está disponible"</span>)</span>
+<span id="cb11-8"><a href="#cb11-8" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"objetivos: temperatura de </span><span class="sc">{</span>(t <span class="op">+</span> pd.Timedelta(hours<span class="op">=</span><span class="dv">1</span>))<span class="sc">:</span>{formato}<span class="sc">}</span><span class="ss"> a </span><span class="sc">{</span>(t <span class="op">+</span> pd.Timedelta(hours<span class="op">=</span>HORIZONTE))<span class="sc">:</span>{formato}<span class="sc">}</span><span class="ss"> (</span><span class="sc">{</span>HORIZONTE<span class="sc">}</span><span class="ss"> valores)"</span>)</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output cell-output-stdout">
+<pre><code>ventana de 12 h: entradas de 12/02 21:00 a 13/02 08:00 (12 medidas)
+ventana de 24 h: entradas de 12/02 09:00 a 13/02 08:00 (24 medidas)
+ventana de 48 h: entradas de 11/02 09:00 a 13/02 08:00 (48 medidas)
+instante de pronóstico t: 13/02 08:00; la medida de las 08:00 ya está disponible
+objetivos: temperatura de 13/02 09:00 a 14/02 08:00 (24 valores)</code></pre>
+</div>
+</div>
+<p>En el instante de pronóstico, el 13 de febrero a las 08:00, ya conocemos la medida de esa hora y todas las anteriores. La ventana de 12 horas usa las medidas de 21:00 a 08:00; la de 48 horas se remonta hasta el 11 de febrero a las 09:00. En los tres casos se pronostican las mismas 24 temperaturas, del 13 de febrero a las 09:00 al 14 de febrero a las 08:00. La <strong>longitud de la ventana</strong> dice cuánto pasado mira el modelo; el <strong>horizonte</strong>, cuánto futuro predice. Son decisiones independientes.</p>
+</section>
+<section id="escalado-y-extracción-de-las-ventanas" class="level3" data-number="9.2.2">
+<h3 data-number="9.2.2" class="anchored" data-anchor-id="escalado-y-extracción-de-las-ventanas"><span class="header-section-number">9.2.2</span> Escalado y extracción de las ventanas</h3>
+<p>Estandarizamos cada señal con la media y la desviación típica de las medidas del <strong>tramo de entrenamiento</strong> (anteriores al primer corte) y aplicamos esas mismas cifras a validación y prueba. Las redes y Ridge predicen la temperatura estandarizada; antes de calcular cualquier métrica, las predicciones se devuelven a <strong>°C</strong>.</p>
+<div id="152db848" class="cell" data-execution_count="9">
+<details class="code-fold">
+<summary>Código</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb13"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a>valores <span class="op">=</span> series[SENSORES].to_numpy(np.float32)</span>
+<span id="cb13-2"><a href="#cb13-2" aria-hidden="true" tabindex="-1"></a>temperatura <span class="op">=</span> series[<span class="st">"temperatura_c"</span>].to_numpy(np.float32)</span>
+<span id="cb13-3"><a href="#cb13-3" aria-hidden="true" tabindex="-1"></a>tramo_ent <span class="op">=</span> (series[<span class="st">"instante"</span>] <span class="op">&lt;</span> CORTE_VALIDACION).to_numpy()</span>
+<span id="cb13-4"><a href="#cb13-4" aria-hidden="true" tabindex="-1"></a>media, desviacion <span class="op">=</span> valores[tramo_ent].mean(axis<span class="op">=</span><span class="dv">0</span>), valores[tramo_ent].std(axis<span class="op">=</span><span class="dv">0</span>)</span>
+<span id="cb13-5"><a href="#cb13-5" aria-hidden="true" tabindex="-1"></a>Z <span class="op">=</span> (valores <span class="op">-</span> media) <span class="op">/</span> desviacion</span>
+<span id="cb13-6"><a href="#cb13-6" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(pd.DataFrame({<span class="st">"media"</span>: media.astype(<span class="bu">float</span>), <span class="st">"desviación típica"</span>: desviacion.astype(<span class="bu">float</span>)}, index<span class="op">=</span>SENSORES).<span class="bu">round</span>(<span class="dv">3</span>))</span>
+<span id="cb13-7"><a href="#cb13-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb13-8"><a href="#cb13-8" aria-hidden="true" tabindex="-1"></a>a_escala <span class="op">=</span> <span class="kw">lambda</span> y: (y <span class="op">-</span> media[<span class="dv">0</span>]) <span class="op">/</span> desviacion[<span class="dv">0</span>]</span>
+<span id="cb13-9"><a href="#cb13-9" aria-hidden="true" tabindex="-1"></a>a_grados <span class="op">=</span> <span class="kw">lambda</span> y: y <span class="op">*</span> desviacion[<span class="dv">0</span>] <span class="op">+</span> media[<span class="dv">0</span>]</span>
+<span id="cb13-10"><a href="#cb13-10" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb13-11"><a href="#cb13-11" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb13-12"><a href="#cb13-12" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> entradas(filas_t, L, Z<span class="op">=</span>Z):</span>
+<span id="cb13-13"><a href="#cb13-13" aria-hidden="true" tabindex="-1"></a>    <span class="co"># (n, L, 4): las L medidas que terminan en t, de la más antigua a la más reciente.</span></span>
+<span id="cb13-14"><a href="#cb13-14" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> Z[filas_t[:, <span class="va">None</span>] <span class="op">+</span> np.arange(<span class="op">-</span>L <span class="op">+</span> <span class="dv">1</span>, <span class="dv">1</span>)[<span class="va">None</span>]]</span>
+<span id="cb13-15"><a href="#cb13-15" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb13-16"><a href="#cb13-16" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb13-17"><a href="#cb13-17" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> objetivos(filas_t, temperatura<span class="op">=</span>temperatura):</span>
+<span id="cb13-18"><a href="#cb13-18" aria-hidden="true" tabindex="-1"></a>    <span class="co"># (n, 24): temperatura de t+1 a t+24, en °C.</span></span>
+<span id="cb13-19"><a href="#cb13-19" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> temperatura[filas_t[:, <span class="va">None</span>] <span class="op">+</span> np.arange(<span class="dv">1</span>, HORIZONTE <span class="op">+</span> <span class="dv">1</span>)[<span class="va">None</span>]]</span>
+<span id="cb13-20"><a href="#cb13-20" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb13-21"><a href="#cb13-21" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb13-22"><a href="#cb13-22" aria-hidden="true" tabindex="-1"></a>filas <span class="op">=</span> {nombre: fila_t[particion <span class="op">==</span> nombre] <span class="cf">for</span> nombre <span class="kw">in</span> [<span class="st">"entrenamiento"</span>, <span class="st">"validacion"</span>, <span class="st">"prueba"</span>]}</span>
+<span id="cb13-23"><a href="#cb13-23" aria-hidden="true" tabindex="-1"></a>Y <span class="op">=</span> {nombre: objetivos(f) <span class="cf">for</span> nombre, f <span class="kw">in</span> filas.items()}</span>
+<span id="cb13-24"><a href="#cb13-24" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>({nombre: y.shape <span class="cf">for</span> nombre, y <span class="kw">in</span> Y.items()})</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output cell-output-stdout">
+<pre><code>                 media  desviación típica
+temperatura_c   72.427              7.814
+vibracion_mm_s   3.915              1.639
+presion_bar      5.547              0.278
+carga_pct       64.943             15.434
+{'entrenamiento': (6344, 24), 'validacion': (1736, 24), 'prueba': (1352, 24)}</code></pre>
+</div>
+</div>
+</section>
+</section>
+<section id="bloque-3.-referencias-y-longitud-de-la-ventana" class="level2" data-number="9.3">
+<h2 data-number="9.3" class="anchored" data-anchor-id="bloque-3.-referencias-y-longitud-de-la-ventana"><span class="header-section-number">9.3</span> Bloque 3. Referencias y longitud de la ventana</h2>
+<p>Dos referencias sin parámetros que aprender:</p>
+<ul>
+<li><strong>Persistencia:</strong> las 24 horas siguientes valdrán lo mismo que la hora <span class="math inline">\(t\)</span>: <span class="math inline">\(\hat y_{t+h} = y_t\)</span>.</li>
+<li><strong>Estacional de 24 horas:</strong> cada hora valdrá lo mismo que a la misma hora del día anterior: <span class="math inline">\(\hat y_{t+h} = y_{t+h-24}\)</span>. Para <span class="math inline">\(h = 1, \dots, 24\)</span>, la hora <span class="math inline">\(t + h - 24\)</span> va de <span class="math inline">\(t - 23\)</span> a <span class="math inline">\(t\)</span>: siempre es pasado. Lo comprobamos.</li>
+</ul>
+<p>Las métricas son el <strong>error absoluto medio (MAE)</strong> y la <strong>raíz del error cuadrático medio (RMSE)</strong>, en °C, promediadas sobre los 24 horizontes y todas las ventanas.</p>
+<div id="677f7071" class="cell" data-execution_count="10">
+<details class="code-fold">
+<summary>Código</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb15"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb15-1"><a href="#cb15-1" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> persistencia(filas_t):</span>
+<span id="cb15-2"><a href="#cb15-2" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> np.repeat(temperatura[filas_t][:, <span class="va">None</span>], HORIZONTE, axis<span class="op">=</span><span class="dv">1</span>)</span>
+<span id="cb15-3"><a href="#cb15-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb15-4"><a href="#cb15-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb15-5"><a href="#cb15-5" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> estacional(filas_t, temperatura<span class="op">=</span>temperatura):</span>
+<span id="cb15-6"><a href="#cb15-6" aria-hidden="true" tabindex="-1"></a>    indices <span class="op">=</span> filas_t[:, <span class="va">None</span>] <span class="op">+</span> np.arange(<span class="dv">1</span>, HORIZONTE <span class="op">+</span> <span class="dv">1</span>)[<span class="va">None</span>] <span class="op">-</span> <span class="dv">24</span></span>
+<span id="cb15-7"><a href="#cb15-7" aria-hidden="true" tabindex="-1"></a>    <span class="cf">assert</span> (indices <span class="op">&lt;=</span> filas_t[:, <span class="va">None</span>]).<span class="bu">all</span>(), <span class="st">"la referencia estacional usaría una hora futura"</span></span>
+<span id="cb15-8"><a href="#cb15-8" aria-hidden="true" tabindex="-1"></a>    <span class="cf">assert</span> (indices <span class="op">&gt;=</span> filas_t[:, <span class="va">None</span>] <span class="op">-</span> (L_MAX <span class="op">-</span> <span class="dv">1</span>)).<span class="bu">all</span>(), <span class="st">"la referencia estacional saldría de la ventana"</span></span>
+<span id="cb15-9"><a href="#cb15-9" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> temperatura[indices]</span>
+<span id="cb15-10"><a href="#cb15-10" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb15-11"><a href="#cb15-11" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb15-12"><a href="#cb15-12" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> errores(y, prediccion):</span>
+<span id="cb15-13"><a href="#cb15-13" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> {<span class="st">"MAE (°C)"</span>: np.<span class="bu">abs</span>(y <span class="op">-</span> prediccion).mean(), <span class="st">"RMSE (°C)"</span>: np.sqrt(((y <span class="op">-</span> prediccion) <span class="op">**</span> <span class="dv">2</span>).mean())}</span>
+<span id="cb15-14"><a href="#cb15-14" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb15-15"><a href="#cb15-15" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb15-16"><a href="#cb15-16" aria-hidden="true" tabindex="-1"></a>predicciones_val <span class="op">=</span> {<span class="st">"persistencia"</span>: persistencia(filas[<span class="st">"validacion"</span>]), <span class="st">"estacional 24 h"</span>: estacional(filas[<span class="st">"validacion"</span>])}</span>
+<span id="cb15-17"><a href="#cb15-17" aria-hidden="true" tabindex="-1"></a>pd.DataFrame({nombre: errores(Y[<span class="st">"validacion"</span>], p) <span class="cf">for</span> nombre, p <span class="kw">in</span> predicciones_val.items()}).T.<span class="bu">round</span>(<span class="dv">3</span>)</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output cell-output-display" data-execution_count="10">
+<div>
+
+
+<table class="dataframe caption-top table table-sm table-striped small" data-border="1">
+<thead>
+<tr class="header">
+<th data-quarto-table-cell-role="th"></th>
+<th data-quarto-table-cell-role="th">MAE (°C)</th>
+<th data-quarto-table-cell-role="th">RMSE (°C)</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">persistencia</th>
+<td>3.472</td>
+<td>5.601</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">estacional 24 h</th>
+<td>3.727</td>
+<td>6.555</td>
+</tr>
+</tbody>
+</table>
+
+</div>
+</div>
+</div>
+<section id="elegir-la-longitud-de-la-ventana" class="level3" data-number="9.3.1">
+<h3 data-number="9.3.1" class="anchored" data-anchor-id="elegir-la-longitud-de-la-ventana"><span class="header-section-number">9.3.1</span> Elegir la longitud de la ventana</h3>
+<p><strong>Modelo para elegir la ventana:</strong> una regresión <strong>Ridge</strong> (<code>alpha=1</code>) sobre la ventana aplanada (<span class="math inline">\(L \times 4\)</span> valores), con 24 salidas, una por horizonte. La elegimos porque es rápida y determinista, así que la comparación no depende de una semilla ni de una época. <strong>Criterio:</strong> el menor MAE de validación en °C; ante un empate, la ventana más corta. Las tres longitudes usan las mismas ventanas de entrenamiento y los mismos instantes de pronóstico en validación.</p>
+<p>La ventana elegida con Ridge no tiene por qué ser la mejor para una red recurrente. Es una decisión de diseño que tomamos para no multiplicar los entrenamientos.</p>
+<div id="a0c41205" class="cell" data-execution_count="11">
+<details class="code-fold">
+<summary>Código</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb16"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb16-1"><a href="#cb16-1" aria-hidden="true" tabindex="-1"></a>ridges, tabla_ventanas <span class="op">=</span> {}, {}</span>
+<span id="cb16-2"><a href="#cb16-2" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> L <span class="kw">in</span> VENTANAS:</span>
+<span id="cb16-3"><a href="#cb16-3" aria-hidden="true" tabindex="-1"></a>    ridges[L] <span class="op">=</span> Ridge(alpha<span class="op">=</span><span class="fl">1.0</span>).fit(entradas(filas[<span class="st">"entrenamiento"</span>], L).reshape(<span class="bu">len</span>(filas[<span class="st">"entrenamiento"</span>]), <span class="op">-</span><span class="dv">1</span>),</span>
+<span id="cb16-4"><a href="#cb16-4" aria-hidden="true" tabindex="-1"></a>                                     a_escala(Y[<span class="st">"entrenamiento"</span>]))</span>
+<span id="cb16-5"><a href="#cb16-5" aria-hidden="true" tabindex="-1"></a>    prediccion <span class="op">=</span> a_grados(ridges[L].predict(entradas(filas[<span class="st">"validacion"</span>], L).reshape(<span class="bu">len</span>(filas[<span class="st">"validacion"</span>]), <span class="op">-</span><span class="dv">1</span>)))</span>
+<span id="cb16-6"><a href="#cb16-6" aria-hidden="true" tabindex="-1"></a>    tabla_ventanas[<span class="ss">f"</span><span class="sc">{</span>L<span class="sc">}</span><span class="ss"> h"</span>] <span class="op">=</span> errores(Y[<span class="st">"validacion"</span>], prediccion)</span>
+<span id="cb16-7"><a href="#cb16-7" aria-hidden="true" tabindex="-1"></a>tabla_ventanas <span class="op">=</span> pd.DataFrame(tabla_ventanas).T</span>
+<span id="cb16-8"><a href="#cb16-8" aria-hidden="true" tabindex="-1"></a>L_ELEGIDA <span class="op">=</span> VENTANAS[<span class="bu">int</span>(np.argmin(tabla_ventanas[<span class="st">"MAE (°C)"</span>].<span class="bu">round</span>(<span class="dv">3</span>).to_numpy()))]</span>
+<span id="cb16-9"><a href="#cb16-9" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">"Ventana elegida con Ridge en validación:"</span>, L_ELEGIDA, <span class="st">"horas"</span>)</span>
+<span id="cb16-10"><a href="#cb16-10" aria-hidden="true" tabindex="-1"></a>tabla_ventanas.<span class="bu">round</span>(<span class="dv">3</span>)</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output cell-output-stdout">
+<pre><code>Ventana elegida con Ridge en validación: 12 horas</code></pre>
+</div>
+<div class="cell-output cell-output-display" data-execution_count="11">
+<div>
+
+
+<table class="dataframe caption-top table table-sm table-striped small" data-border="1">
+<thead>
+<tr class="header">
+<th data-quarto-table-cell-role="th"></th>
+<th data-quarto-table-cell-role="th">MAE (°C)</th>
+<th data-quarto-table-cell-role="th">RMSE (°C)</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">12 h</th>
+<td>2.620</td>
+<td>4.554</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">24 h</th>
+<td>2.658</td>
+<td>4.559</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">48 h</th>
+<td>2.701</td>
+<td>4.526</td>
+</tr>
+</tbody>
+</table>
+
+</div>
+</div>
+</div>
+<p>En validación, la <strong>persistencia</strong> tiene un MAE de 3,47 °C y la referencia <strong>estacional</strong> de 24 horas, 3,73 °C. Ridge mejora a las dos con cualquier longitud de ventana: 2,62 °C con 12 horas, 2,66 °C con 24 y 2,70 °C con 48. Según el criterio fijado, la ventana elegida es la de <strong>12 horas</strong>.</p>
+<p>Las diferencias entre ventanas son pequeñas, menos de una décima de grado, y no apuntan todas en la misma dirección: con el RMSE, la ventana de 48 horas queda ligeramente por delante (4,53 frente a 4,55 °C). Lo que sí muestra la tabla es que, para Ridge, mirar más atrás no aporta información útil: la temperatura de las últimas horas y la fase del ciclo diario, que la carga refleja, ya resumen casi todo lo predecible.</p>
+</section>
+</section>
+<section id="bloque-4.-redes-con-la-ventana-elegida" class="level2" data-number="9.4">
+<h2 data-number="9.4" class="anchored" data-anchor-id="bloque-4.-redes-con-la-ventana-elegida"><span class="header-section-number">9.4</span> Bloque 4. Redes con la ventana elegida</h2>
+<p>Con la ventana fijada, comparamos cuatro redes. Todas reciben <strong>las mismas filas y los mismos predictores</strong> (la ventana de <span class="math inline">\(L\)</span> horas de las cuatro señales estandarizadas) y producen 24 salidas, una por horizonte:</p>
+<ul>
+<li><strong>MLP:</strong> aplana la ventana y usa una capa oculta de 64 neuronas.</li>
+<li><strong>RNN, LSTM y GRU:</strong> una capa recurrente con un estado de 32 valores que recorre la ventana hora a hora; una capa lineal transforma el <strong>último estado</strong> en las 24 predicciones.</li>
+</ul>
+<p>Todas se entrenan con el ciclo de <code>dl_toolkit.training</code>: Adam con tasa 0,001, lotes de 64, 30 épocas, error cuadrático medio sobre la temperatura estandarizada y semilla 0 para la inicialización y el orden de los lotes.</p>
+<p><strong>Criterios fijados antes de evaluar en la prueba:</strong></p>
+<ul>
+<li><strong>época:</strong> la de menor error cuadrático de validación; <code>entrenar</code> restaura sus pesos;</li>
+<li><strong>modelo:</strong> entre Ridge y las cuatro redes, el de menor MAE de validación en °C;</li>
+<li><strong>prueba:</strong> solo el modelo elegido y las dos referencias, una sola vez.</li>
+</ul>
+<div id="a929a930" class="cell" data-execution_count="12">
+<details class="code-fold">
+<summary>Código</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb18"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb18-1"><a href="#cb18-1" aria-hidden="true" tabindex="-1"></a><span class="kw">class</span> Recurrente(nn.Module):</span>
+<span id="cb18-2"><a href="#cb18-2" aria-hidden="true" tabindex="-1"></a>    <span class="kw">def</span> <span class="fu">__init__</span>(<span class="va">self</span>, tipo, n_entradas<span class="op">=</span><span class="dv">4</span>, oculto<span class="op">=</span><span class="dv">32</span>, horizonte<span class="op">=</span>HORIZONTE):</span>
+<span id="cb18-3"><a href="#cb18-3" aria-hidden="true" tabindex="-1"></a>        <span class="bu">super</span>().<span class="fu">__init__</span>()</span>
+<span id="cb18-4"><a href="#cb18-4" aria-hidden="true" tabindex="-1"></a>        capa <span class="op">=</span> {<span class="st">"RNN"</span>: nn.RNN, <span class="st">"LSTM"</span>: nn.LSTM, <span class="st">"GRU"</span>: nn.GRU}[tipo]</span>
+<span id="cb18-5"><a href="#cb18-5" aria-hidden="true" tabindex="-1"></a>        <span class="va">self</span>.recurrente <span class="op">=</span> capa(n_entradas, oculto, batch_first<span class="op">=</span><span class="va">True</span>)</span>
+<span id="cb18-6"><a href="#cb18-6" aria-hidden="true" tabindex="-1"></a>        <span class="va">self</span>.salida <span class="op">=</span> nn.Linear(oculto, horizonte)</span>
+<span id="cb18-7"><a href="#cb18-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb18-8"><a href="#cb18-8" aria-hidden="true" tabindex="-1"></a>    <span class="kw">def</span> forward(<span class="va">self</span>, x):                 <span class="co"># x: (lote, L, 4)</span></span>
+<span id="cb18-9"><a href="#cb18-9" aria-hidden="true" tabindex="-1"></a>        estados, _ <span class="op">=</span> <span class="va">self</span>.recurrente(x)   <span class="co"># (lote, L, 32): el estado después de cada hora</span></span>
+<span id="cb18-10"><a href="#cb18-10" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span> <span class="va">self</span>.salida(estados[:, <span class="op">-</span><span class="dv">1</span>])  <span class="co"># el último estado resume la ventana</span></span>
+<span id="cb18-11"><a href="#cb18-11" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb18-12"><a href="#cb18-12" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb18-13"><a href="#cb18-13" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> crear_red(tipo, L, semilla<span class="op">=</span><span class="dv">0</span>):</span>
+<span id="cb18-14"><a href="#cb18-14" aria-hidden="true" tabindex="-1"></a>    torch.manual_seed(semilla)</span>
+<span id="cb18-15"><a href="#cb18-15" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> tipo <span class="op">==</span> <span class="st">"MLP"</span>:</span>
+<span id="cb18-16"><a href="#cb18-16" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span> nn.Sequential(nn.Flatten(), nn.Linear(L <span class="op">*</span> <span class="bu">len</span>(SENSORES), <span class="dv">64</span>), nn.ReLU(), nn.Linear(<span class="dv">64</span>, HORIZONTE))</span>
+<span id="cb18-17"><a href="#cb18-17" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> Recurrente(tipo)</span>
+<span id="cb18-18"><a href="#cb18-18" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb18-19"><a href="#cb18-19" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb18-20"><a href="#cb18-20" aria-hidden="true" tabindex="-1"></a>parametros <span class="op">=</span> <span class="kw">lambda</span> red: <span class="bu">sum</span>(p.numel() <span class="cf">for</span> p <span class="kw">in</span> red.parameters())</span>
+<span id="cb18-21"><a href="#cb18-21" aria-hidden="true" tabindex="-1"></a>X <span class="op">=</span> {nombre: torch.tensor(entradas(f, L_ELEGIDA)) <span class="cf">for</span> nombre, f <span class="kw">in</span> filas.items()}</span>
+<span id="cb18-22"><a href="#cb18-22" aria-hidden="true" tabindex="-1"></a>y_escala <span class="op">=</span> {nombre: torch.tensor(a_escala(y)) <span class="cf">for</span> nombre, y <span class="kw">in</span> Y.items()}</span>
+<span id="cb18-23"><a href="#cb18-23" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb18-24"><a href="#cb18-24" aria-hidden="true" tabindex="-1"></a>EPOCAS, LOTE, TASA <span class="op">=</span> <span class="dv">30</span>, <span class="dv">64</span>, <span class="fl">1e-3</span></span>
+<span id="cb18-25"><a href="#cb18-25" aria-hidden="true" tabindex="-1"></a>redes, resultados, duracion <span class="op">=</span> {}, {}, {}</span>
+<span id="cb18-26"><a href="#cb18-26" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> tipo <span class="kw">in</span> [<span class="st">"MLP"</span>, <span class="st">"RNN"</span>, <span class="st">"LSTM"</span>, <span class="st">"GRU"</span>]:</span>
+<span id="cb18-27"><a href="#cb18-27" aria-hidden="true" tabindex="-1"></a>    red <span class="op">=</span> crear_red(tipo, L_ELEGIDA)</span>
+<span id="cb18-28"><a href="#cb18-28" aria-hidden="true" tabindex="-1"></a>    inicio <span class="op">=</span> time.perf_counter()</span>
+<span id="cb18-29"><a href="#cb18-29" aria-hidden="true" tabindex="-1"></a>    resultados[tipo] <span class="op">=</span> entrenar(red, X[<span class="st">"entrenamiento"</span>], y_escala[<span class="st">"entrenamiento"</span>], X[<span class="st">"validacion"</span>], y_escala[<span class="st">"validacion"</span>],</span>
+<span id="cb18-30"><a href="#cb18-30" aria-hidden="true" tabindex="-1"></a>                                torch.optim.Adam(red.parameters(), lr<span class="op">=</span>TASA), funcion_perdida<span class="op">=</span>nn.MSELoss(),</span>
+<span id="cb18-31"><a href="#cb18-31" aria-hidden="true" tabindex="-1"></a>                                epocas<span class="op">=</span>EPOCAS, tam_lote<span class="op">=</span>LOTE, semilla<span class="op">=</span><span class="dv">0</span>)</span>
+<span id="cb18-32"><a href="#cb18-32" aria-hidden="true" tabindex="-1"></a>    redes[tipo], duracion[tipo] <span class="op">=</span> red, time.perf_counter() <span class="op">-</span> inicio</span>
+<span id="cb18-33"><a href="#cb18-33" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb18-34"><a href="#cb18-34" aria-hidden="true" tabindex="-1"></a>pd.DataFrame.from_dict({tipo: {<span class="st">"parámetros"</span>: parametros(redes[tipo]), <span class="st">"mejor época"</span>: r.mejor_epoca,</span>
+<span id="cb18-35"><a href="#cb18-35" aria-hidden="true" tabindex="-1"></a>                     <span class="st">"ECM de validación (mejor época)"</span>: <span class="bu">round</span>(r.mejor_perdida, <span class="dv">3</span>),</span>
+<span id="cb18-36"><a href="#cb18-36" aria-hidden="true" tabindex="-1"></a>                     <span class="st">"ECM de validación (última época)"</span>: <span class="bu">round</span>(r.historial[<span class="st">"validacion"</span>].iloc[<span class="op">-</span><span class="dv">1</span>], <span class="dv">3</span>),</span>
+<span id="cb18-37"><a href="#cb18-37" aria-hidden="true" tabindex="-1"></a>                     <span class="st">"ECM de entrenamiento (última época)"</span>: <span class="bu">round</span>(r.historial[<span class="st">"entrenamiento"</span>].iloc[<span class="op">-</span><span class="dv">1</span>], <span class="dv">3</span>),</span>
+<span id="cb18-38"><a href="#cb18-38" aria-hidden="true" tabindex="-1"></a>                     <span class="st">"segundos"</span>: <span class="bu">round</span>(duracion[tipo])}</span>
+<span id="cb18-39"><a href="#cb18-39" aria-hidden="true" tabindex="-1"></a>              <span class="cf">for</span> tipo, r <span class="kw">in</span> resultados.items()}, orient<span class="op">=</span><span class="st">"index"</span>)</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output cell-output-display" data-execution_count="12">
+<div>
+
+
+<table class="dataframe caption-top table table-sm table-striped small" data-border="1">
+<thead>
+<tr class="header">
+<th data-quarto-table-cell-role="th"></th>
+<th data-quarto-table-cell-role="th">parámetros</th>
+<th data-quarto-table-cell-role="th">mejor época</th>
+<th data-quarto-table-cell-role="th">ECM de validación (mejor época)</th>
+<th data-quarto-table-cell-role="th">ECM de validación (última época)</th>
+<th data-quarto-table-cell-role="th">ECM de entrenamiento (última época)</th>
+<th data-quarto-table-cell-role="th">segundos</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">MLP</th>
+<td>4696</td>
+<td>12</td>
+<td>0.314</td>
+<td>0.338</td>
+<td>0.160</td>
+<td>10</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">RNN</th>
+<td>2008</td>
+<td>24</td>
+<td>0.300</td>
+<td>0.317</td>
+<td>0.164</td>
+<td>12</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">LSTM</th>
+<td>5656</td>
+<td>7</td>
+<td>0.317</td>
+<td>0.413</td>
+<td>0.156</td>
+<td>14</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">GRU</th>
+<td>4440</td>
+<td>6</td>
+<td>0.306</td>
+<td>0.423</td>
+<td>0.150</td>
+<td>29</td>
+</tr>
+</tbody>
+</table>
+
+</div>
+</div>
+</div>
+<div id="08193389" class="cell" data-execution_count="13">
+<details class="code-fold">
+<summary>Código</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb19"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb19-1"><a href="#cb19-1" aria-hidden="true" tabindex="-1"></a>fig, ejes <span class="op">=</span> plt.subplots(<span class="dv">2</span>, <span class="dv">2</span>, figsize<span class="op">=</span>(<span class="dv">9</span>, <span class="dv">6</span>), sharex<span class="op">=</span><span class="va">True</span>, sharey<span class="op">=</span><span class="va">True</span>)</span>
+<span id="cb19-2"><a href="#cb19-2" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> ax, (tipo, r) <span class="kw">in</span> <span class="bu">zip</span>(ejes.ravel(), resultados.items()):</span>
+<span id="cb19-3"><a href="#cb19-3" aria-hidden="true" tabindex="-1"></a>    h <span class="op">=</span> r.historial</span>
+<span id="cb19-4"><a href="#cb19-4" aria-hidden="true" tabindex="-1"></a>    ax.plot(h.index, h[<span class="st">"entrenamiento"</span>], color<span class="op">=</span><span class="st">"tab:blue"</span>, label<span class="op">=</span><span class="st">"entrenamiento"</span>)</span>
+<span id="cb19-5"><a href="#cb19-5" aria-hidden="true" tabindex="-1"></a>    ax.plot(h.index, h[<span class="st">"validacion"</span>], color<span class="op">=</span><span class="st">"tab:orange"</span>, label<span class="op">=</span><span class="st">"validación"</span>)</span>
+<span id="cb19-6"><a href="#cb19-6" aria-hidden="true" tabindex="-1"></a>    ax.axvline(r.mejor_epoca, color<span class="op">=</span><span class="st">"black"</span>, ls<span class="op">=</span><span class="st">"--"</span>, lw<span class="op">=</span><span class="dv">1</span>, label<span class="op">=</span><span class="st">"mejor época"</span>)</span>
+<span id="cb19-7"><a href="#cb19-7" aria-hidden="true" tabindex="-1"></a>    ax.set_title(<span class="ss">f"</span><span class="sc">{</span>tipo<span class="sc">}</span><span class="ss"> (</span><span class="sc">{</span>parametros(redes[tipo])<span class="sc">}</span><span class="ss"> parámetros)"</span>)</span>
+<span id="cb19-8"><a href="#cb19-8" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> ax <span class="kw">in</span> ejes[<span class="dv">1</span>]:</span>
+<span id="cb19-9"><a href="#cb19-9" aria-hidden="true" tabindex="-1"></a>    ax.set_xlabel(<span class="st">"Época"</span>)</span>
+<span id="cb19-10"><a href="#cb19-10" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> ax <span class="kw">in</span> ejes[:, <span class="dv">0</span>]:</span>
+<span id="cb19-11"><a href="#cb19-11" aria-hidden="true" tabindex="-1"></a>    ax.set_ylabel(<span class="st">"Error cuadrático (escala estándar)"</span>)</span>
+<span id="cb19-12"><a href="#cb19-12" aria-hidden="true" tabindex="-1"></a>ejes[<span class="dv">0</span>, <span class="dv">0</span>].legend(fontsize<span class="op">=</span><span class="dv">8</span>)</span>
+<span id="cb19-13"><a href="#cb19-13" aria-hidden="true" tabindex="-1"></a>fig.tight_layout()</span>
+<span id="cb19-14"><a href="#cb19-14" aria-hidden="true" tabindex="-1"></a>plt.show()</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="practica_files/figure-html/cell-14-output-1.png" class="img-fluid figure-img" alt="Cuatro gráficos de líneas, uno por red, con el error cuadrático en escala estándar frente a la época, de 1 a 30, y el mismo eje vertical. En los cuatro, el error de entrenamiento cae en dos o tres épocas de entre 0,35 y 0,57 a unos 0,17 y sigue bajando despacio hasta unos 0,15 o 0,16. MLP, con 4696 parámetros: la validación oscila entre 0,31 y 0,36 sin tendencia; la mejor época es la 12. RNN, con 2008 parámetros: la validación baja de 0,37 a unos 0,31 y se mantiene casi plana; la mejor época es la 24, con 0,30. LSTM, con 5656 parámetros: la validación llega a unos 0,32 en la época 7, que es la mejor, y después sube y oscila entre 0,35 y 0,45. GRU, con 4440 parámetros: la validación llega a unos 0,31 en la época 6, la mejor, y después sube de forma sostenida hasta unos 0,42."></p>
+</figure>
+</div>
+</div>
+</div>
+<p>Las cuatro redes ajustan el entrenamiento enseguida: en dos o tres épocas, su error baja a la mitad y después apenas cambia. La validación cuenta historias distintas:</p>
+<ul>
+<li><strong>MLP y RNN.</strong> La validación se queda casi plana, alrededor de 0,31 a 0,33. La mejor época es la 12 para el MLP y la 24 para la RNN, pero entre épocas vecinas la diferencia es mínima: elegir otra cercana apenas cambiaría el resultado.</li>
+<li><strong>LSTM y GRU.</strong> La validación alcanza su mínimo pronto, en las épocas 7 y 6, y después <strong>empeora</strong> mientras el entrenamiento sigue mejorando: es sobreajuste. Restaurar los pesos de la mejor época lo corrige en parte. Una tasa menor, menos épocas o algo de regularización probablemente ayudarían, pero no lo hemos ensayado.</li>
+</ul>
+<p>En todas, el error de validación es casi el doble que el de entrenamiento desde la segunda época. Una parte puede deberse al sobreajuste; otra, a que el tramo de validación es más difícil, con la subida más alta de MS001 y temperaturas que el entrenamiento no contiene. Con un solo corte en el tiempo no podemos separar las dos causas.</p>
+<section id="comparación-en-validación" class="level3" data-number="9.4.1">
+<h3 data-number="9.4.1" class="anchored" data-anchor-id="comparación-en-validación"><span class="header-section-number">9.4.1</span> Comparación en validación</h3>
+<div id="3b903922" class="cell" data-execution_count="14">
+<details class="code-fold">
+<summary>Código</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb20"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb20-1"><a href="#cb20-1" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> predecir_modelo(nombre, filas_t, Z<span class="op">=</span>Z):</span>
+<span id="cb20-2"><a href="#cb20-2" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> nombre <span class="op">==</span> <span class="st">"Ridge"</span>:</span>
+<span id="cb20-3"><a href="#cb20-3" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span> a_grados(ridges[L_ELEGIDA].predict(entradas(filas_t, L_ELEGIDA, Z).reshape(<span class="bu">len</span>(filas_t), <span class="op">-</span><span class="dv">1</span>)))</span>
+<span id="cb20-4"><a href="#cb20-4" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> a_grados(predecir(redes[nombre], torch.tensor(entradas(filas_t, L_ELEGIDA, Z))).numpy())</span>
+<span id="cb20-5"><a href="#cb20-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb20-6"><a href="#cb20-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb20-7"><a href="#cb20-7" aria-hidden="true" tabindex="-1"></a>CANDIDATOS <span class="op">=</span> [<span class="st">"Ridge"</span>, <span class="st">"MLP"</span>, <span class="st">"RNN"</span>, <span class="st">"LSTM"</span>, <span class="st">"GRU"</span>]</span>
+<span id="cb20-8"><a href="#cb20-8" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> nombre <span class="kw">in</span> CANDIDATOS:</span>
+<span id="cb20-9"><a href="#cb20-9" aria-hidden="true" tabindex="-1"></a>    predicciones_val[nombre] <span class="op">=</span> predecir_modelo(nombre, filas[<span class="st">"validacion"</span>])</span>
+<span id="cb20-10"><a href="#cb20-10" aria-hidden="true" tabindex="-1"></a>tabla_val <span class="op">=</span> pd.DataFrame({nombre: errores(Y[<span class="st">"validacion"</span>], p) <span class="cf">for</span> nombre, p <span class="kw">in</span> predicciones_val.items()}).T</span>
+<span id="cb20-11"><a href="#cb20-11" aria-hidden="true" tabindex="-1"></a>ELEGIDO <span class="op">=</span> tabla_val.loc[CANDIDATOS, <span class="st">"MAE (°C)"</span>].idxmin()</span>
+<span id="cb20-12"><a href="#cb20-12" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"Validación: </span><span class="sc">{</span><span class="bu">len</span>(filas[<span class="st">'validacion'</span>])<span class="sc">}</span><span class="ss"> instantes de pronóstico x </span><span class="sc">{</span>HORIZONTE<span class="sc">}</span><span class="ss"> horizontes"</span>)</span>
+<span id="cb20-13"><a href="#cb20-13" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">"Modelo elegido (menor MAE de validación):"</span>, ELEGIDO)</span>
+<span id="cb20-14"><a href="#cb20-14" aria-hidden="true" tabindex="-1"></a>tabla_val.<span class="bu">round</span>(<span class="dv">3</span>)</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output cell-output-stdout">
+<pre><code>Validación: 1736 instantes de pronóstico x 24 horizontes
+Modelo elegido (menor MAE de validación): RNN</code></pre>
+</div>
+<div class="cell-output cell-output-display" data-execution_count="14">
+<div>
+
+
+<table class="dataframe caption-top table table-sm table-striped small" data-border="1">
+<thead>
+<tr class="header">
+<th data-quarto-table-cell-role="th"></th>
+<th data-quarto-table-cell-role="th">MAE (°C)</th>
+<th data-quarto-table-cell-role="th">RMSE (°C)</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">persistencia</th>
+<td>3.472</td>
+<td>5.601</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">estacional 24 h</th>
+<td>3.727</td>
+<td>6.555</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">Ridge</th>
+<td>2.620</td>
+<td>4.554</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">MLP</th>
+<td>2.546</td>
+<td>4.381</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">RNN</th>
+<td>2.464</td>
+<td>4.279</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">LSTM</th>
+<td>2.605</td>
+<td>4.402</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">GRU</th>
+<td>2.571</td>
+<td>4.324</td>
+</tr>
+</tbody>
+</table>
+
+</div>
+</div>
+</div>
+<p>Con el criterio fijado, el modelo elegido es la <strong>RNN</strong>, con un MAE de validación de 2,46 °C y un RMSE de 4,28 °C. Las demás redes quedan muy cerca: MLP 2,55, GRU 2,57 y LSTM 2,61 °C, y Ridge 2,62 °C. Las cinco mejoran claramente a las dos referencias (3,47 y 3,73 °C).</p>
+<p>Hay que leer este orden con cautela. La diferencia entre la mejor y la peor de las redes es de 0,14 °C, con una sola semilla y un solo tramo de validación de ventanas solapadas. Con otra semilla el orden podría cambiar. Lo que <strong>no</strong> muestra esta comparación es una ventaja de las puertas: con ventanas de 12 horas y 30 épocas, LSTM y GRU no superan a la RNN simple y sobreajustan antes. Las puertas ayudan a conservar información de pasos lejanos, y en esta tarea, con 12 horas, la información útil está en los últimos pasos.</p>
+<div id="3d7f9dcd" class="cell" data-execution_count="15">
+<details class="code-fold">
+<summary>Código</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb22"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb22-1"><a href="#cb22-1" aria-hidden="true" tabindex="-1"></a>horizontes <span class="op">=</span> np.arange(<span class="dv">1</span>, HORIZONTE <span class="op">+</span> <span class="dv">1</span>)</span>
+<span id="cb22-2"><a href="#cb22-2" aria-hidden="true" tabindex="-1"></a>estilos <span class="op">=</span> {<span class="st">"persistencia"</span>: (<span class="st">"black"</span>, <span class="st">"--"</span>), <span class="st">"estacional 24 h"</span>: (<span class="st">"tab:gray"</span>, <span class="st">"--"</span>), <span class="st">"Ridge"</span>: (<span class="st">"tab:brown"</span>, <span class="st">"-"</span>),</span>
+<span id="cb22-3"><a href="#cb22-3" aria-hidden="true" tabindex="-1"></a>           <span class="st">"MLP"</span>: (<span class="st">"tab:purple"</span>, <span class="st">"-"</span>), <span class="st">"RNN"</span>: (<span class="st">"tab:blue"</span>, <span class="st">"-"</span>), <span class="st">"LSTM"</span>: (<span class="st">"tab:green"</span>, <span class="st">"-"</span>), <span class="st">"GRU"</span>: (<span class="st">"tab:red"</span>, <span class="st">"-"</span>)}</span>
+<span id="cb22-4"><a href="#cb22-4" aria-hidden="true" tabindex="-1"></a>fig, ax <span class="op">=</span> plt.subplots(figsize<span class="op">=</span>(<span class="dv">8</span>, <span class="fl">4.2</span>))</span>
+<span id="cb22-5"><a href="#cb22-5" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> nombre, p <span class="kw">in</span> predicciones_val.items():</span>
+<span id="cb22-6"><a href="#cb22-6" aria-hidden="true" tabindex="-1"></a>    color, estilo <span class="op">=</span> estilos[nombre]</span>
+<span id="cb22-7"><a href="#cb22-7" aria-hidden="true" tabindex="-1"></a>    ax.plot(horizontes, np.<span class="bu">abs</span>(Y[<span class="st">"validacion"</span>] <span class="op">-</span> p).mean(axis<span class="op">=</span><span class="dv">0</span>), color<span class="op">=</span>color, ls<span class="op">=</span>estilo, marker<span class="op">=</span><span class="st">"."</span>, label<span class="op">=</span>nombre)</span>
+<span id="cb22-8"><a href="#cb22-8" aria-hidden="true" tabindex="-1"></a>ax.<span class="bu">set</span>(title<span class="op">=</span><span class="st">"Validación: error según el horizonte"</span>, xlabel<span class="op">=</span><span class="st">"Horizonte h (horas después de t)"</span>, ylabel<span class="op">=</span><span class="st">"MAE (°C)"</span>,</span>
+<span id="cb22-9"><a href="#cb22-9" aria-hidden="true" tabindex="-1"></a>       xticks<span class="op">=</span>[<span class="dv">1</span>, <span class="dv">6</span>, <span class="dv">12</span>, <span class="dv">18</span>, <span class="dv">24</span>])</span>
+<span id="cb22-10"><a href="#cb22-10" aria-hidden="true" tabindex="-1"></a>ax.legend(fontsize<span class="op">=</span><span class="dv">8</span>, ncol<span class="op">=</span><span class="dv">2</span>)</span>
+<span id="cb22-11"><a href="#cb22-11" aria-hidden="true" tabindex="-1"></a>fig.tight_layout()</span>
+<span id="cb22-12"><a href="#cb22-12" aria-hidden="true" tabindex="-1"></a>plt.show()</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="practica_files/figure-html/cell-16-output-1.png" class="img-fluid figure-img" alt="Gráfico de líneas del MAE de validación en °C frente al horizonte, de 1 a 24 horas, para siete modelos. La persistencia (negra, discontinua) empieza en 1,5 °C, sube hasta unos 4,3 °C en los horizontes 13 y 14 y baja de nuevo hasta 3,7 °C en el horizonte 24. La referencia estacional (gris, discontinua) se mantiene plana en torno a 3,7 °C. Ridge, MLP, RNN, LSTM y GRU (líneas continuas, muy juntas) empiezan entre 1,2 y 1,5 °C y suben casi en línea recta hasta entre 3,4 y 3,9 °C en el horizonte 24; la RNN queda ligeramente por debajo del resto en casi todos los horizontes y Ridge acaba por encima de la referencia estacional en los últimos horizontes."></p>
+</figure>
+</div>
+</div>
+</div>
+<p>El error por horizonte matiza la tabla:</p>
+<ul>
+<li><strong>Para la próxima hora</strong>, la persistencia es casi tan buena como las redes (1,5 frente a 1,2 a 1,5 °C): la temperatura de dentro de una hora se parece mucho a la de ahora.</li>
+<li><strong>La persistencia empeora hasta mitad del día</strong> (unos 4,3 °C a 13 o 14 horas vista) y <strong>mejora después</strong>: dentro de 24 horas es la misma hora del día que ahora, y el ciclo diario vuelve a coincidir. En el horizonte 24, persistencia y referencia estacional predicen exactamente lo mismo, <span class="math inline">\(y_t\)</span>.</li>
+<li><strong>La referencia estacional es plana</strong>, en torno a 3,7 °C: copia el ruido y las caídas del día anterior, así que su error no depende del horizonte.</li>
+<li><strong>Los modelos aprendidos</strong> empeoran de forma gradual, de unos 1,3 a unos 3,5 °C. En los últimos horizontes, su ventaja sobre la referencia estacional casi desaparece, y Ridge llega a quedar por encima de ella.</li>
+</ul>
+<p>Lo que aportan los modelos aprendidos está sobre todo en los horizontes intermedios: combinan el nivel actual con la forma del ciclo diario. A 24 horas vista, una referencia sencilla es casi igual de buena.</p>
+</section>
+</section>
+<section id="bloque-5.-evaluación-final-en-la-prueba" class="level2" data-number="9.5">
+<h2 data-number="9.5" class="anchored" data-anchor-id="bloque-5.-evaluación-final-en-la-prueba"><span class="header-section-number">9.5</span> Bloque 5. Evaluación final en la prueba</h2>
+<p>La ventana, el modelo, sus hiperparámetros y su época están fijados. Evaluamos ahora, <strong>una sola vez</strong>, el modelo elegido y las dos referencias en el tramo de prueba: del 24 de febrero al 5 de marzo, en las mismas ocho máquinas.</p>
+<div id="b0d4d66e" class="cell" data-execution_count="16">
+<details class="code-fold">
+<summary>Código</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb23"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb23-1"><a href="#cb23-1" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> pronosticar(nombre, filas_t):</span>
+<span id="cb23-2"><a href="#cb23-2" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> nombre <span class="op">==</span> <span class="st">"persistencia"</span>:</span>
+<span id="cb23-3"><a href="#cb23-3" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span> persistencia(filas_t)</span>
+<span id="cb23-4"><a href="#cb23-4" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> nombre <span class="op">==</span> <span class="st">"estacional 24 h"</span>:</span>
+<span id="cb23-5"><a href="#cb23-5" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span> estacional(filas_t)</span>
+<span id="cb23-6"><a href="#cb23-6" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> predecir_modelo(nombre, filas_t)</span>
+<span id="cb23-7"><a href="#cb23-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb23-8"><a href="#cb23-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb23-9"><a href="#cb23-9" aria-hidden="true" tabindex="-1"></a>predicciones_prueba <span class="op">=</span> {nombre: pronosticar(nombre, filas[<span class="st">"prueba"</span>]) <span class="cf">for</span> nombre <span class="kw">in</span> [<span class="st">"persistencia"</span>, <span class="st">"estacional 24 h"</span>, ELEGIDO]}</span>
+<span id="cb23-10"><a href="#cb23-10" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"Prueba: </span><span class="sc">{</span><span class="bu">len</span>(filas[<span class="st">'prueba'</span>])<span class="sc">}</span><span class="ss"> instantes de pronóstico x </span><span class="sc">{</span>HORIZONTE<span class="sc">}</span><span class="ss"> horizontes"</span>)</span>
+<span id="cb23-11"><a href="#cb23-11" aria-hidden="true" tabindex="-1"></a>pd.DataFrame({nombre: errores(Y[<span class="st">"prueba"</span>], p) <span class="cf">for</span> nombre, p <span class="kw">in</span> predicciones_prueba.items()}).T.<span class="bu">round</span>(<span class="dv">3</span>)</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output cell-output-stdout">
+<pre><code>Prueba: 1352 instantes de pronóstico x 24 horizontes</code></pre>
+</div>
+<div class="cell-output cell-output-display" data-execution_count="16">
+<div>
+
+
+<table class="dataframe caption-top table table-sm table-striped small" data-border="1">
+<thead>
+<tr class="header">
+<th data-quarto-table-cell-role="th"></th>
+<th data-quarto-table-cell-role="th">MAE (°C)</th>
+<th data-quarto-table-cell-role="th">RMSE (°C)</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">persistencia</th>
+<td>3.233</td>
+<td>4.919</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">estacional 24 h</th>
+<td>3.290</td>
+<td>5.498</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">RNN</th>
+<td>2.213</td>
+<td>3.763</td>
+</tr>
+</tbody>
+</table>
+
+</div>
+</div>
+</div>
+<div id="eba4f899" class="cell" data-execution_count="17">
+<details class="code-fold">
+<summary>Código</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb25"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb25-1"><a href="#cb25-1" aria-hidden="true" tabindex="-1"></a>fig, ejes <span class="op">=</span> plt.subplots(<span class="dv">1</span>, <span class="dv">2</span>, figsize<span class="op">=</span>(<span class="dv">10</span>, <span class="fl">3.8</span>))</span>
+<span id="cb25-2"><a href="#cb25-2" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> nombre, p <span class="kw">in</span> predicciones_prueba.items():</span>
+<span id="cb25-3"><a href="#cb25-3" aria-hidden="true" tabindex="-1"></a>    color, estilo <span class="op">=</span> estilos[nombre]</span>
+<span id="cb25-4"><a href="#cb25-4" aria-hidden="true" tabindex="-1"></a>    ejes[<span class="dv">0</span>].plot(horizontes, np.<span class="bu">abs</span>(Y[<span class="st">"prueba"</span>] <span class="op">-</span> p).mean(axis<span class="op">=</span><span class="dv">0</span>), color<span class="op">=</span>color, ls<span class="op">=</span>estilo, marker<span class="op">=</span><span class="st">"."</span>, label<span class="op">=</span>nombre)</span>
+<span id="cb25-5"><a href="#cb25-5" aria-hidden="true" tabindex="-1"></a>ejes[<span class="dv">0</span>].<span class="bu">set</span>(title<span class="op">=</span><span class="st">"Prueba: error según el horizonte"</span>, xlabel<span class="op">=</span><span class="st">"Horizonte h (horas)"</span>, ylabel<span class="op">=</span><span class="st">"MAE (°C)"</span>, xticks<span class="op">=</span>[<span class="dv">1</span>, <span class="dv">6</span>, <span class="dv">12</span>, <span class="dv">18</span>, <span class="dv">24</span>])</span>
+<span id="cb25-6"><a href="#cb25-6" aria-hidden="true" tabindex="-1"></a>ejes[<span class="dv">0</span>].legend(fontsize<span class="op">=</span><span class="dv">8</span>)</span>
+<span id="cb25-7"><a href="#cb25-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb25-8"><a href="#cb25-8" aria-hidden="true" tabindex="-1"></a><span class="co"># Un pronóstico concreto: el primer instante de prueba de MS001 a las 08:00.</span></span>
+<span id="cb25-9"><a href="#cb25-9" aria-hidden="true" tabindex="-1"></a>k <span class="op">=</span> np.flatnonzero((particion <span class="op">==</span> <span class="st">"prueba"</span>) <span class="op">&amp;</span> (ventanas[<span class="st">"maquina_id"</span>] <span class="op">==</span> <span class="st">"MS001"</span>).to_numpy()</span>
+<span id="cb25-10"><a href="#cb25-10" aria-hidden="true" tabindex="-1"></a>                   <span class="op">&amp;</span> (ventanas[<span class="st">"fin_entrada"</span>].dt.hour <span class="op">==</span> <span class="dv">8</span>).to_numpy())[<span class="dv">0</span>]</span>
+<span id="cb25-11"><a href="#cb25-11" aria-hidden="true" tabindex="-1"></a>f <span class="op">=</span> np.array([fila_t[k]])</span>
+<span id="cb25-12"><a href="#cb25-12" aria-hidden="true" tabindex="-1"></a>pasado <span class="op">=</span> np.arange(<span class="op">-</span>L_MAX <span class="op">+</span> <span class="dv">1</span>, <span class="dv">1</span>)</span>
+<span id="cb25-13"><a href="#cb25-13" aria-hidden="true" tabindex="-1"></a>ejes[<span class="dv">1</span>].plot(pasado, temperatura[f[<span class="dv">0</span>] <span class="op">+</span> pasado], color<span class="op">=</span><span class="st">"black"</span>, label<span class="op">=</span><span class="st">"medido (pasado)"</span>)</span>
+<span id="cb25-14"><a href="#cb25-14" aria-hidden="true" tabindex="-1"></a>ejes[<span class="dv">1</span>].plot(horizontes, objetivos(f)[<span class="dv">0</span>], color<span class="op">=</span><span class="st">"black"</span>, ls<span class="op">=</span><span class="st">":"</span>, label<span class="op">=</span><span class="st">"medido (objetivo)"</span>)</span>
+<span id="cb25-15"><a href="#cb25-15" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> nombre <span class="kw">in</span> predicciones_prueba:</span>
+<span id="cb25-16"><a href="#cb25-16" aria-hidden="true" tabindex="-1"></a>    color, estilo <span class="op">=</span> estilos[nombre]</span>
+<span id="cb25-17"><a href="#cb25-17" aria-hidden="true" tabindex="-1"></a>    ejes[<span class="dv">1</span>].plot(horizontes, pronosticar(nombre, f)[<span class="dv">0</span>], color<span class="op">=</span>color, ls<span class="op">=</span>estilo, label<span class="op">=</span>nombre)</span>
+<span id="cb25-18"><a href="#cb25-18" aria-hidden="true" tabindex="-1"></a>ejes[<span class="dv">1</span>].axvline(<span class="dv">0</span>, color<span class="op">=</span><span class="st">"gray"</span>, lw<span class="op">=</span><span class="fl">0.8</span>)</span>
+<span id="cb25-19"><a href="#cb25-19" aria-hidden="true" tabindex="-1"></a>ejes[<span class="dv">1</span>].<span class="bu">set</span>(title<span class="op">=</span><span class="ss">f"MS001, t = </span><span class="sc">{</span>ventanas<span class="sc">.</span>loc[k, <span class="st">'fin_entrada'</span>]<span class="sc">:</span><span class="op">%</span>d<span class="op">/%</span>m <span class="op">%</span>H<span class="sc">:</span><span class="op">%</span>M<span class="sc">}</span><span class="ss">"</span>, xlabel<span class="op">=</span><span class="st">"Horas respecto a t"</span>, ylabel<span class="op">=</span><span class="st">"°C"</span>)</span>
+<span id="cb25-20"><a href="#cb25-20" aria-hidden="true" tabindex="-1"></a>ejes[<span class="dv">1</span>].legend(fontsize<span class="op">=</span><span class="dv">7</span>)</span>
+<span id="cb25-21"><a href="#cb25-21" aria-hidden="true" tabindex="-1"></a>fig.tight_layout()</span>
+<span id="cb25-22"><a href="#cb25-22" aria-hidden="true" tabindex="-1"></a>plt.show()</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="practica_files/figure-html/cell-18-output-1.png" class="img-fluid figure-img" alt="Dos gráficos. A la izquierda, el MAE de prueba en °C frente al horizonte, de 1 a 24 horas. La persistencia (negra, discontinua) empieza en 1,5 °C, sube hasta unos 4,0 °C en el horizonte 13 y baja hasta unos 3,2 °C al final. La referencia estacional (gris, discontinua) sube despacio de 3,1 a 3,3 °C. La RNN (azul) empieza en 1,2 °C y sube de forma gradual hasta 3,0 °C en el horizonte 24, por debajo de las dos referencias en todos los horizontes. A la derecha, un pronóstico de MS001 hecho el 26 de febrero a las 08:00: la temperatura medida de las 48 horas anteriores oscila entre unos 65 y 74 °C; a partir de t, la temperatura medida baja hasta unos 68 °C hacia la hora 12 y vuelve a subir hasta unos 75 °C hacia la hora 22. La persistencia es una recta horizontal en unos 73,6 °C; la referencia estacional copia el día anterior, con picos y un mínimo de unos 65 °C; la RNN dibuja una curva suave que baja hasta unos 69 °C y vuelve a subir hasta unos 74 °C, cerca de la temperatura medida."></p>
+</figure>
+</div>
+</div>
+</div>
+<p>En la prueba, la RNN obtiene un MAE de <strong>2,21 °C</strong> y un RMSE de <strong>3,76 °C</strong>, frente a 3,23 y 4,92 °C de la persistencia y 3,29 y 5,50 °C de la referencia estacional. A diferencia de la validación, aquí la RNN queda por debajo de las dos referencias en todos los horizontes, también en el 24.</p>
+<p>Los errores de prueba son más bajos que los de validación para los tres modelos. No significa que la RNN haya mejorado: el tramo de prueba es distinto, con menos subidas extremas, y es más fácil para todos. Por eso las cifras de validación y de prueba no se comparan entre sí, sino cada modelo con las referencias <strong>dentro del mismo tramo</strong>.</p>
+<p>El ejemplo de la derecha muestra cómo se comporta cada pronóstico: la persistencia es una recta, la referencia estacional copia el día anterior con su ruido, y la RNN dibuja la forma del ciclo diario a partir del nivel actual, sin seguir el ruido hora a hora. Es un solo instante, elegido con una regla fija (el primero de MS001 a las 08:00), y no hay que tomarlo como representativo de todos.</p>
+<p>Estas cifras corresponden a ocho máquinas sintéticas, un solo corte en el tiempo y una sola semilla. Miden cómo se pronostica el futuro <strong>de máquinas conocidas</strong>; no dicen qué error tendría el modelo en una planta real ni en máquinas nuevas.</p>
+</section>
+<section id="conclusiones" class="level2" data-number="9.6">
+<h2 data-number="9.6" class="anchored" data-anchor-id="conclusiones"><span class="header-section-number">9.6</span> Conclusiones</h2>
+<ul>
+<li><strong>Ventana y horizonte son decisiones distintas.</strong> Con ventanas de 12, 24 y 48 horas y el mismo horizonte de 24, Ridge apenas cambia: el pasado reciente ya contiene casi todo lo predecible.</li>
+<li><strong>Separar en el tiempo, con hueco.</strong> Las ventanas se reparten por tramos, se descartan las que cruzan un corte y se comprueba medida a medida que ninguna se comparte. Repartirlas al azar haría que casi todas las ventanas de evaluación compartieran horas con el entrenamiento.</li>
+<li><strong>Las referencias sencillas son exigentes.</strong> La persistencia es casi imbatible a una hora vista, y la referencia estacional se acerca a los modelos a 24 horas vista. Un modelo solo aporta lo que mejora sobre ellas.</li>
+<li><strong>Las puertas no garantizan mejores resultados.</strong> Con ventanas cortas, LSTM y GRU no superaron a una RNN simple y sobreajustaron antes. Qué arquitectura conviene depende de la tarea y se decide con la validación.</li>
+<li><strong>Criterios fijados antes de la prueba.</strong> La ventana, el modelo y la época se eligieron solo con la validación, y la prueba se consultó una vez, para el modelo elegido y las referencias.</li>
+</ul>
+</section>
+<section id="ejercicios-propuestos" class="level2" data-number="9.7">
+<h2 data-number="9.7" class="anchored" data-anchor-id="ejercicios-propuestos"><span class="header-section-number">9.7</span> Ejercicios propuestos</h2>
+<ol type="1">
+<li><strong>Ventanas a mano.</strong> Con una ventana de 24 horas y horizonte 24, el instante de pronóstico es el 12 de febrero a las 08:00. ¿Qué horas entran en la ventana y qué horas se predicen? ¿Cuántas ventanas con paso de una hora produce <code>crear_ventanas</code> en una máquina con 1440 horas? Compruébalo con el código.</li>
+<li><strong>Repartir ventanas al azar.</strong> Con las ventanas de entrenamiento y validación (no las de prueba), sortea un 25 % de las ventanas como evaluación y el resto como entrenamiento, sin mirar el tiempo. ¿Cuántas ventanas de evaluación tienen alguna de sus horas objetivo como entrada o como objetivo de una ventana de entrenamiento?</li>
+<li><strong>Máquinas nuevas.</strong> Las máquinas MS009 a MS012 no se han usado. Construye sus ventanas de validación con los mismos cortes, estandarízalas con las cifras del entrenamiento y mide el MAE del modelo elegido, de Ridge y de las dos referencias. ¿Qué pregunta responde esta cifra que no responde la validación del bloque 4?</li>
+</ol>
+</section>
+<section id="soluciones" class="level2" data-number="9.8">
+<h2 data-number="9.8" class="anchored" data-anchor-id="soluciones"><span class="header-section-number">9.8</span> Soluciones</h2>
+<p>Intenta resolver los ejercicios antes de desplegar cada solución. Ninguna solución consulta el tramo de prueba.</p>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-3-contents" aria-controls="callout-3" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Tip</span>Solución del ejercicio 1
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-3" class="callout-3-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p>La ventana de 24 horas termina en el instante de pronóstico, así que va del <strong>11 de febrero a las 09:00 al 12 de febrero a las 08:00</strong>, ambas incluidas. Se predicen las horas del <strong>12 de febrero a las 09:00 al 13 de febrero a las 08:00</strong>. En una máquina con <span class="math inline">\(n = 1440\)</span> horas, una ventana necesita <span class="math inline">\(L + H = 48\)</span> horas, así que caben <span class="math inline">\(n - L - H + 1 = 1393\)</span> ventanas.</p>
+<div id="a5347228" class="cell" data-execution_count="18">
+<details class="code-fold">
+<summary>Código</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb26"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb26-1"><a href="#cb26-1" aria-hidden="true" tabindex="-1"></a>t <span class="op">=</span> pd.Timestamp(<span class="st">"2026-02-12 08:00"</span>)</span>
+<span id="cb26-2"><a href="#cb26-2" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">"entradas: "</span>, t <span class="op">-</span> pd.Timedelta(hours<span class="op">=</span><span class="dv">23</span>), <span class="st">"a"</span>, t)</span>
+<span id="cb26-3"><a href="#cb26-3" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">"objetivos:"</span>, t <span class="op">+</span> pd.Timedelta(hours<span class="op">=</span><span class="dv">1</span>), <span class="st">"a"</span>, t <span class="op">+</span> pd.Timedelta(hours<span class="op">=</span><span class="dv">24</span>))</span>
+<span id="cb26-4"><a href="#cb26-4" aria-hidden="true" tabindex="-1"></a>una <span class="op">=</span> series[series[<span class="st">"maquina_id"</span>] <span class="op">==</span> <span class="st">"MS001"</span>].reset_index(drop<span class="op">=</span><span class="va">True</span>)</span>
+<span id="cb26-5"><a href="#cb26-5" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">"ventanas en una máquina:"</span>, <span class="bu">len</span>(crear_ventanas(una, longitud<span class="op">=</span><span class="dv">24</span>, horizonte<span class="op">=</span><span class="dv">24</span>)))</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output cell-output-stdout">
+<pre><code>entradas:  2026-02-11 09:00:00 a 2026-02-12 08:00:00
+objetivos: 2026-02-12 09:00:00 a 2026-02-13 08:00:00
+ventanas en una máquina: 1393</code></pre>
+</div>
+</div>
+</div>
+</div>
+</div>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-4-contents" aria-controls="callout-4" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Tip</span>Solución del ejercicio 2
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-4" class="callout-4-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<div id="ab9b5425" class="cell" data-execution_count="19">
+<details class="code-fold">
+<summary>Código</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb28"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb28-1"><a href="#cb28-1" aria-hidden="true" tabindex="-1"></a>desarrollo <span class="op">=</span> np.flatnonzero(np.isin(particion, [<span class="st">"entrenamiento"</span>, <span class="st">"validacion"</span>]))</span>
+<span id="cb28-2"><a href="#cb28-2" aria-hidden="true" tabindex="-1"></a>rng <span class="op">=</span> np.random.default_rng(SEMILLA)</span>
+<span id="cb28-3"><a href="#cb28-3" aria-hidden="true" tabindex="-1"></a>evaluacion <span class="op">=</span> rng.choice(desarrollo, size<span class="op">=</span><span class="bu">len</span>(desarrollo) <span class="op">//</span> <span class="dv">4</span>, replace<span class="op">=</span><span class="va">False</span>)</span>
+<span id="cb28-4"><a href="#cb28-4" aria-hidden="true" tabindex="-1"></a>entrenamiento <span class="op">=</span> np.setdiff1d(desarrollo, evaluacion)</span>
+<span id="cb28-5"><a href="#cb28-5" aria-hidden="true" tabindex="-1"></a>horas_ent <span class="op">=</span> <span class="bu">set</span>((fila_t[entrenamiento][:, <span class="va">None</span>] <span class="op">+</span> np.arange(<span class="op">-</span>L_MAX <span class="op">+</span> <span class="dv">1</span>, HORIZONTE <span class="op">+</span> <span class="dv">1</span>)[<span class="va">None</span>]).ravel())</span>
+<span id="cb28-6"><a href="#cb28-6" aria-hidden="true" tabindex="-1"></a>objetivos_eval <span class="op">=</span> fila_t[evaluacion][:, <span class="va">None</span>] <span class="op">+</span> np.arange(<span class="dv">1</span>, HORIZONTE <span class="op">+</span> <span class="dv">1</span>)[<span class="va">None</span>]</span>
+<span id="cb28-7"><a href="#cb28-7" aria-hidden="true" tabindex="-1"></a>contaminadas <span class="op">=</span> np.array([<span class="bu">any</span>(h <span class="kw">in</span> horas_ent <span class="cf">for</span> h <span class="kw">in</span> fila) <span class="cf">for</span> fila <span class="kw">in</span> objetivos_eval])</span>
+<span id="cb28-8"><a href="#cb28-8" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"</span><span class="sc">{</span>contaminadas<span class="sc">.</span><span class="bu">sum</span>()<span class="sc">}</span><span class="ss"> de </span><span class="sc">{</span><span class="bu">len</span>(evaluacion)<span class="sc">}</span><span class="ss"> ventanas de evaluación (</span><span class="sc">{</span>contaminadas<span class="sc">.</span>mean()<span class="sc">:.1%}</span><span class="ss">) "</span></span>
+<span id="cb28-9"><a href="#cb28-9" aria-hidden="true" tabindex="-1"></a>      <span class="st">"tienen alguna hora objetivo dentro de una ventana de entrenamiento"</span>)</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output cell-output-stdout">
+<pre><code>2020 de 2020 ventanas de evaluación (100.0%) tienen alguna hora objetivo dentro de una ventana de entrenamiento</code></pre>
+</div>
+</div>
+<p>Todas las ventanas de evaluación sorteadas comparten alguna hora objetivo con una ventana de entrenamiento. Es lógico: dos instantes de pronóstico consecutivos comparten casi todas sus horas, y al sortear, casi cada ventana de evaluación tiene vecinas en el entrenamiento. Un modelo evaluado así habría visto como entrada o como objetivo las mismas temperaturas que debe predecir. La partición cronológica con hueco evita que ocurra.</p>
+</div>
+</div>
+</div>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-5-contents" aria-controls="callout-5" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Tip</span>Solución del ejercicio 3
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-5" class="callout-5-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<div id="19450258" class="cell" data-execution_count="20">
+<details class="code-fold">
+<summary>Código</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb30"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb30-1"><a href="#cb30-1" aria-hidden="true" tabindex="-1"></a>nuevas <span class="op">=</span> todas[todas[<span class="st">"maquina_id"</span>].isin(MAQUINAS_NUEVAS)].reset_index(drop<span class="op">=</span><span class="va">True</span>)</span>
+<span id="cb30-2"><a href="#cb30-2" aria-hidden="true" tabindex="-1"></a>comprobar_series(nuevas)</span>
+<span id="cb30-3"><a href="#cb30-3" aria-hidden="true" tabindex="-1"></a>v_nuevas <span class="op">=</span> crear_ventanas(nuevas, longitud<span class="op">=</span>L_MAX, horizonte<span class="op">=</span>HORIZONTE)</span>
+<span id="cb30-4"><a href="#cb30-4" aria-hidden="true" tabindex="-1"></a>p_nuevas <span class="op">=</span> particion_cronologica(v_nuevas, CORTE_VALIDACION, CORTE_PRUEBA, hueco<span class="op">=</span>HUECO)</span>
+<span id="cb30-5"><a href="#cb30-5" aria-hidden="true" tabindex="-1"></a>f_nuevas <span class="op">=</span> v_nuevas[<span class="st">"fila_inicio"</span>].to_numpy()[p_nuevas <span class="op">==</span> <span class="st">"validacion"</span>] <span class="op">+</span> L_MAX <span class="op">-</span> <span class="dv">1</span></span>
+<span id="cb30-6"><a href="#cb30-6" aria-hidden="true" tabindex="-1"></a>Z_nuevas <span class="op">=</span> (nuevas[SENSORES].to_numpy(np.float32) <span class="op">-</span> media) <span class="op">/</span> desviacion      <span class="co"># cifras del entrenamiento</span></span>
+<span id="cb30-7"><a href="#cb30-7" aria-hidden="true" tabindex="-1"></a>T_nuevas <span class="op">=</span> nuevas[<span class="st">"temperatura_c"</span>].to_numpy(np.float32)</span>
+<span id="cb30-8"><a href="#cb30-8" aria-hidden="true" tabindex="-1"></a>y_nuevas <span class="op">=</span> objetivos(f_nuevas, T_nuevas)</span>
+<span id="cb30-9"><a href="#cb30-9" aria-hidden="true" tabindex="-1"></a>tabla <span class="op">=</span> {<span class="st">"persistencia"</span>: errores(y_nuevas, np.repeat(T_nuevas[f_nuevas][:, <span class="va">None</span>], HORIZONTE, axis<span class="op">=</span><span class="dv">1</span>)),</span>
+<span id="cb30-10"><a href="#cb30-10" aria-hidden="true" tabindex="-1"></a>         <span class="st">"estacional 24 h"</span>: errores(y_nuevas, estacional(f_nuevas, T_nuevas))}</span>
+<span id="cb30-11"><a href="#cb30-11" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> nombre <span class="kw">in</span> <span class="bu">dict</span>.fromkeys([<span class="st">"Ridge"</span>, ELEGIDO]):</span>
+<span id="cb30-12"><a href="#cb30-12" aria-hidden="true" tabindex="-1"></a>    tabla[nombre] <span class="op">=</span> errores(y_nuevas, predecir_modelo(nombre, f_nuevas, Z_nuevas))</span>
+<span id="cb30-13"><a href="#cb30-13" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"Máquinas nuevas, tramo de validación: </span><span class="sc">{</span><span class="bu">len</span>(f_nuevas)<span class="sc">}</span><span class="ss"> instantes de pronóstico"</span>)</span>
+<span id="cb30-14"><a href="#cb30-14" aria-hidden="true" tabindex="-1"></a>pd.DataFrame(tabla).T.<span class="bu">round</span>(<span class="dv">3</span>)</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output cell-output-stdout">
+<pre><code>Máquinas nuevas, tramo de validación: 868 instantes de pronóstico</code></pre>
+</div>
+<div class="cell-output cell-output-display" data-execution_count="20">
+<div>
+
+
+<table class="dataframe caption-top table table-sm table-striped small" data-border="1">
+<thead>
+<tr class="header">
+<th data-quarto-table-cell-role="th"></th>
+<th data-quarto-table-cell-role="th">MAE (°C)</th>
+<th data-quarto-table-cell-role="th">RMSE (°C)</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">persistencia</th>
+<td>2.784</td>
+<td>3.801</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">estacional 24 h</th>
+<td>2.428</td>
+<td>3.509</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">Ridge</th>
+<td>2.069</td>
+<td>3.187</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">RNN</th>
+<td>1.995</td>
+<td>3.483</td>
+</tr>
+</tbody>
+</table>
+
+</div>
+</div>
+</div>
+<p>En el tramo de validación de las cuatro máquinas nuevas, la RNN tiene un MAE de 2,00 °C, Ridge 2,07 °C, la referencia estacional 2,43 °C y la persistencia 2,78 °C. Los modelos aprendidos siguen mejorando a las referencias, aunque con el RMSE Ridge queda por delante de la RNN (3,19 frente a 3,48 °C): la RNN comete algunos errores grandes más.</p>
+<p>Esta cifra responde a otra pregunta: <strong>si el modelo sirve para máquinas que no ha visto</strong>, no si pronostica bien el futuro de las que conoce. No es comparable con la validación del bloque 4, porque las máquinas son otras (aquí los errores son más bajos también para las referencias, señal de que estas máquinas son más fáciles de pronosticar). Con solo cuatro máquinas, la cifra es además poco precisa. Para comprobar de verdad la generalización a máquinas nuevas haría falta reservar más máquinas y decidirlo antes de elegir el modelo.</p>
+</div>
+</div>
+</div>
+</section>
+<section id="tiempo-de-ejecución" class="level2" data-number="9.9">
+<h2 data-number="9.9" class="anchored" data-anchor-id="tiempo-de-ejecución"><span class="header-section-number">9.9</span> Tiempo de ejecución</h2>
+<p>El cuaderno entrena cuatro redes pequeñas durante 30 épocas; ese entrenamiento ocupa la mayor parte del tiempo, y la GRU es la más lenta. En el portátil de cuatro núcleos en el que se preparó, con dos hilos de PyTorch, la ejecución completa tardó menos de dos minutos. La celda siguiente imprime el tiempo total de esta ejecución.</p>
+<div id="0d390949" class="cell" data-execution_count="21">
+<details class="code-fold">
+<summary>Código</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb32"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb32-1"><a href="#cb32-1" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"Tiempo total del cuaderno: </span><span class="sc">{</span>time<span class="sc">.</span>perf_counter() <span class="op">-</span> inicio_cuaderno<span class="sc">:.0f}</span><span class="ss"> s"</span>)</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output cell-output-stdout">
+<pre><code>Tiempo total del cuaderno: 68 s</code></pre>
+</div>
+</div>
+
+
+</section>
+
+</main> <!-- /main -->
+<script>
+/* Navegación del libro (F5.2). Se carga al final de cada página desde
+   _quarto.yml (format.html.include-after-body). Solo complementa el menú
+   lateral nativo de Quarto; no cambia su estructura ni su plegado.
+
+   1. Teclado: Quarto genera las cabeceras de grupo («4 Inferencia») como
+      enlaces sin href, que no reciben el foco. Se convierten en botones
+      accesibles (tabindex, role, aria-controls) que se activan con Intro o
+      Espacio; el plegado lo sigue haciendo Bootstrap (data-bs-toggle). La
+      flecha duplicada queda fuera del orden de tabulación.
+   2. Pie de página «anterior / siguiente»: como el menú usa etiquetas cortas
+      («Práctica»), se les antepone el grupo: «4 Inferencia · Práctica». */
+function mejorarNavegacion() {
+  "use strict";
+  var sidebar = document.getElementById("quarto-sidebar");
+  if (!sidebar) return;
+
+  sidebar.querySelectorAll(".sidebar-item-section > .sidebar-item-container").forEach(function (box) {
+    var label = box.querySelector("a.sidebar-item-text[data-bs-toggle='collapse']");
+    var toggle = box.querySelector("a.sidebar-item-toggle");
+    if (!label) return;
+    var target = (label.getAttribute("data-bs-target") || "").replace("#", "");
+    label.setAttribute("role", "button");
+    label.setAttribute("tabindex", "0");
+    if (target) label.setAttribute("aria-controls", target);
+    label.addEventListener("keydown", function (event) {
+      if (event.key === "Enter" || event.key === " ") {
+        event.preventDefault();
+        label.click();
+      }
+    });
+    if (toggle) {
+      toggle.setAttribute("tabindex", "-1");
+      toggle.setAttribute("aria-hidden", "true");
+      toggle.removeAttribute("role");
+    }
+  });
+
+  document.querySelectorAll(".nav-page a.pagination-link").forEach(function (link) {
+    var match = Array.prototype.find.call(sidebar.querySelectorAll("a.sidebar-link[href]"), function (a) {
+      return a.href === link.href;
+    });
+    var section = match && match.closest(".sidebar-item-section");
+    var group = section && section.querySelector(":scope > .sidebar-item-container .menu-text");
+    var title = link.querySelector(".chapter-title");
+    if (!group || !title) return;
+    var nombre = group.cloneNode(true);
+    nombre.querySelectorAll(".eb-menu-count").forEach(function (n) { n.remove(); }); // contador de F5.3
+    var full = nombre.textContent.trim() + " · " + title.textContent.trim();
+    title.textContent = full;
+    link.setAttribute("aria-label", full);
+  });
+}
+
+// El pie «anterior / siguiente» se escribe después de este script: esperar al DOM completo.
+if (document.readyState === "loading") {
+  document.addEventListener("DOMContentLoaded", mejorarNavegacion);
+} else {
+  mejorarNavegacion();
+}
+
+/* F5.3: cuestionarios y progreso. Un único archivo compartido
+   (assets/curso.js, copiado como recurso en _quarto.yml) que se carga desde
+   la raíz del libro con la ruta relativa que Quarto publica en
+   <meta name="quarto:offset">. */
+(function () {
+  var meta = document.querySelector('meta[name="quarto:offset"]');
+  var script = document.createElement("script");
+  script.src = (meta ? meta.getAttribute("content") : "./") + "assets/curso.js";
+  document.body.appendChild(script);
+})();
+</script>
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "Copiado");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "Copiado");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp('/' + window.location.host + '/');
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+     var links = window.document.querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+        }
+      }
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          let top = null;
+          let height = null;
+          let parent = null;
+          if (lineIds.length > 0) {
+              //compute the position of the single el (top and bottom and make a div)
+              const el = window.document.getElementById(lineIds[0]);
+              top = el.offsetTop;
+              height = el.offsetHeight;
+              parent = el.parentElement.parentElement;
+            if (lineIds.length > 1) {
+              const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+              const bottom = lastEl.offsetTop + lastEl.offsetHeight;
+              height = bottom - top;
+            }
+            if (top !== null && height !== null && parent !== null) {
+              // cook up a div (if necessary) and position it 
+              let div = window.document.getElementById("code-annotation-line-highlight");
+              if (div === null) {
+                div = window.document.createElement("div");
+                div.setAttribute("id", "code-annotation-line-highlight");
+                div.style.position = 'absolute';
+                parent.appendChild(div);
+              }
+              div.style.top = top - 2 + "px";
+              div.style.height = height + 4 + "px";
+              div.style.left = 0;
+              let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+              if (gutterDiv === null) {
+                gutterDiv = window.document.createElement("div");
+                gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+                gutterDiv.style.position = 'absolute';
+                const codeCell = window.document.getElementById(targetCell);
+                const gutter = codeCell.querySelector('.code-annotation-gutter');
+                gutter.appendChild(gutterDiv);
+              }
+              gutterDiv.style.top = top - 2 + "px";
+              gutterDiv.style.height = height + 4 + "px";
+            }
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+<nav class="page-navigation">
+  <div class="nav-page nav-page-previous">
+      <a href="../../notebooks/04_redes_recurrentes/teoria.html" class="pagination-link" aria-label="Teoría">
+        <i class="bi bi-arrow-left-short"></i> <span class="nav-page-text"><span class="chapter-number">8</span>&nbsp; <span class="chapter-title">Teoría</span></span>
+      </a>          
+  </div>
+  <div class="nav-page nav-page-next">
+      <a href="../../notebooks/05_transformadores/teoria.html" class="pagination-link" aria-label="Teoría">
+        <span class="nav-page-text"><span class="chapter-number">10</span>&nbsp; <span class="chapter-title">Teoría</span></span> <i class="bi bi-arrow-right-short"></i>
+      </a>
+  </div>
+</nav>
+</div> <!-- /content -->
+
+
+
+
+<footer class="footer"><div class="nav-footer"><div class="nav-footer-center"><div class="toc-actions d-sm-block d-md-none"><ul><li><a href="https://github.com/JulioUQ/curso-deep-learning/issues/new" class="toc-action"><i class="bi bi-github"></i>Informar sobre problema</a></li></ul></div></div></div></footer></body></html>

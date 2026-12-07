@@ -1,0 +1,1348 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="es" xml:lang="es"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.10.18">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+
+<title>2&nbsp; Fundamentos de las redes neuronales – Deep Learning con Python</title>
+<style>
+/* Default styles provided by pandoc.
+** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+*/
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: 1.5em;}
+div.column{flex: auto;}
+@media screen {
+div.columns{gap: min(4vw, 1.5em);}
+div.column{overflow-x: auto;}
+}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+</style>
+
+
+<script src="../../site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="../../site_libs/quarto-nav/headroom.min.js"></script>
+<script src="../../site_libs/clipboard/clipboard.min.js"></script>
+<script src="../../site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="../../site_libs/quarto-search/fuse.min.js"></script>
+<script src="../../site_libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="../../">
+<link href="../../notebooks/01_fundamentos_redes/practica.html" rel="next">
+<link href="../../index.html" rel="prev">
+<script src="../../site_libs/quarto-html/quarto.js" type="module"></script>
+<script src="../../site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="../../site_libs/quarto-html/popper.min.js"></script>
+<script src="../../site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="../../site_libs/quarto-html/anchor.min.js"></script>
+<link href="../../site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="../../site_libs/quarto-html/quarto-syntax-highlighting-64a204ab8560d761af7679ceaba22944.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<script src="../../site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="../../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="../../site_libs/bootstrap/bootstrap-816dd27da671f9fba5c49f66be31298f.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<script id="quarto-search-options" type="application/json">{
+  "location": "sidebar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "start",
+  "type": "textbox",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "show-item-context": false,
+  "language": {
+    "search-no-results-text": "No se han encontrado resultados",
+    "search-matching-documents-text": "documentos encontrados",
+    "search-copy-link-title": "Copiar el enlace en la búsqueda",
+    "search-hide-matches-text": "Ocultar resultados adicionales",
+    "search-more-match-text": "resultado adicional en este documento",
+    "search-more-matches-text": "resultados adicionales en este documento",
+    "search-clear-button-title": "Borrar",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "Cancelar",
+    "search-submit-button-title": "Enviar",
+    "search-label": "Buscar"
+  }
+}</script>
+<script src="../../site_libs/quarto-diagram/mermaid.min.js"></script>
+<script src="../../site_libs/quarto-diagram/mermaid-init.js"></script>
+<link href="../../site_libs/quarto-diagram/mermaid.css" rel="stylesheet">
+
+  <script src="https://cdnjs.cloudflare.com/polyfill/v3/polyfill.min.js?features=es6"></script>
+  <script defer="" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-chtml.js" type="text/javascript"></script>
+
+<script type="text/javascript">
+const typesetMath = (el) => {
+  if (window.MathJax) {
+    // MathJax Typeset
+    window.MathJax.typeset([el]);
+  } else if (window.katex) {
+    // KaTeX Render
+    var mathElements = el.getElementsByClassName("math");
+    var macros = [];
+    for (var i = 0; i < mathElements.length; i++) {
+      var texText = mathElements[i].firstChild;
+      if (mathElements[i].tagName == "SPAN" && texText && texText.data) {
+        window.katex.render(texText.data, mathElements[i], {
+          displayMode: mathElements[i].classList.contains('display'),
+          throwOnError: false,
+          macros: macros,
+          fleqn: false
+        });
+      }
+    }
+  }
+}
+window.Quarto = {
+  typesetMath
+};
+</script>
+
+<link rel="stylesheet" href="../../styles.css">
+</head>
+
+<body class="nav-sidebar floating quarto-light">
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top">
+  <nav class="quarto-secondary-nav">
+    <div class="container-fluid d-flex">
+      <button type="button" class="quarto-btn-toggle btn" data-bs-toggle="collapse" role="button" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Alternar barra lateral" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+        <i class="bi bi-layout-text-sidebar-reverse"></i>
+      </button>
+        <nav class="quarto-page-breadcrumbs" aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="../../notebooks/01_fundamentos_redes/teoria.html">1&nbsp;Fundamentos de las redes neuronales</a></li><li class="breadcrumb-item"><a href="../../notebooks/01_fundamentos_redes/teoria.html"><span class="chapter-number">2</span>&nbsp; <span class="chapter-title">Teoría</span></a></li></ol></nav>
+        <a class="flex-grow-1" role="navigation" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Alternar barra lateral" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">      
+        </a>
+      <button type="button" class="btn quarto-search-button" aria-label="Buscar" onclick="window.quartoOpenSearch();">
+        <i class="bi bi-search"></i>
+      </button>
+    </div>
+  </nav>
+</header>
+<!-- content -->
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article">
+<!-- sidebar -->
+  <nav id="quarto-sidebar" class="sidebar collapse collapse-horizontal quarto-sidebar-collapse-item sidebar-navigation floating overflow-auto">
+    <div class="pt-lg-2 mt-2 text-left sidebar-header sidebar-header-stacked">
+      <a href="../../index.html" class="sidebar-logo-link">
+      <img src="../../assets/logo.svg" alt="Logotipo del curso: una red neuronal de tres capas con un camino resaltado de la entrada a la salida" class="sidebar-logo light-content py-0 d-lg-inline d-none">
+      <img src="../../assets/logo.svg" alt="Logotipo del curso: una red neuronal de tres capas con un camino resaltado de la entrada a la salida" class="sidebar-logo dark-content py-0 d-lg-inline d-none">
+      </a>
+    <div class="sidebar-title mb-0 py-0">
+      <a href="../../">Deep Learning con Python</a> 
+        <div class="sidebar-tools-main">
+    <a href="https://github.com/JulioUQ/curso-deep-learning" title="Ejecutar el código" class="quarto-navigation-tool px-1" aria-label="Ejecutar el código"><i class="bi bi-github"></i></a>
+</div>
+    </div>
+      </div>
+        <div class="mt-2 flex-shrink-0 align-items-center">
+        <div class="sidebar-search">
+        <div id="quarto-search" class="" title="Buscar"></div>
+        </div>
+        </div>
+    <div class="sidebar-menu-container"> 
+    <ul class="list-unstyled mt-1">
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../index.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">1</span>&nbsp; <span class="chapter-title">Inicio</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-1" role="navigation" aria-expanded="true">
+ <span class="menu-text">1&nbsp;Fundamentos de las redes neuronales</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-1" role="navigation" aria-expanded="true" aria-label="Alternar sección">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-1" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../notebooks/01_fundamentos_redes/teoria.html" class="sidebar-item-text sidebar-link active">
+ <span class="menu-text"><span class="chapter-number">2</span>&nbsp; <span class="chapter-title">Teoría</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../notebooks/01_fundamentos_redes/practica.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">3</span>&nbsp; <span class="chapter-title">Práctica</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-2" role="navigation" aria-expanded="false">
+ <span class="menu-text">2&nbsp;Entrenamiento y regularización</span></a>
+          <a class="sidebar-item-toggle text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-2" role="navigation" aria-expanded="false" aria-label="Alternar sección">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-2" class="collapse list-unstyled sidebar-section depth1 ">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../notebooks/02_entrenamiento_redes/teoria.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">4</span>&nbsp; <span class="chapter-title">Teoría</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../notebooks/02_entrenamiento_redes/practica.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">5</span>&nbsp; <span class="chapter-title">Práctica</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-3" role="navigation" aria-expanded="false">
+ <span class="menu-text">3&nbsp;Redes convolucionales</span></a>
+          <a class="sidebar-item-toggle text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-3" role="navigation" aria-expanded="false" aria-label="Alternar sección">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-3" class="collapse list-unstyled sidebar-section depth1 ">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../notebooks/03_redes_convolucionales/teoria.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">6</span>&nbsp; <span class="chapter-title">Teoría</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../notebooks/03_redes_convolucionales/practica.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">7</span>&nbsp; <span class="chapter-title">Práctica</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-4" role="navigation" aria-expanded="false">
+ <span class="menu-text">4&nbsp;Secuencias y redes recurrentes</span></a>
+          <a class="sidebar-item-toggle text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-4" role="navigation" aria-expanded="false" aria-label="Alternar sección">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-4" class="collapse list-unstyled sidebar-section depth1 ">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../notebooks/04_redes_recurrentes/teoria.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">8</span>&nbsp; <span class="chapter-title">Teoría</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../notebooks/04_redes_recurrentes/practica.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">9</span>&nbsp; <span class="chapter-title">Práctica</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-5" role="navigation" aria-expanded="false">
+ <span class="menu-text">5&nbsp;Atención y transformadores</span></a>
+          <a class="sidebar-item-toggle text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-5" role="navigation" aria-expanded="false" aria-label="Alternar sección">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-5" class="collapse list-unstyled sidebar-section depth1 ">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../notebooks/05_transformadores/teoria.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">10</span>&nbsp; <span class="chapter-title">Teoría</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../notebooks/05_transformadores/practica.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">11</span>&nbsp; <span class="chapter-title">Práctica</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-6" role="navigation" aria-expanded="false">
+ <span class="menu-text">6&nbsp;Modelos generativos</span></a>
+          <a class="sidebar-item-toggle text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-6" role="navigation" aria-expanded="false" aria-label="Alternar sección">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-6" class="collapse list-unstyled sidebar-section depth1 ">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../notebooks/06_modelos_generativos/teoria.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">12</span>&nbsp; <span class="chapter-title">Teoría</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../notebooks/06_modelos_generativos/practica.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">13</span>&nbsp; <span class="chapter-title">Práctica</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-7" role="navigation" aria-expanded="false">
+ <span class="menu-text">Proyecto integrador</span></a>
+          <a class="sidebar-item-toggle text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-7" role="navigation" aria-expanded="false" aria-label="Alternar sección">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-7" class="collapse list-unstyled sidebar-section depth1 ">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../notebooks/07_proyecto_integrador/practica.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">14</span>&nbsp; <span class="chapter-title">Mantenimiento correctivo en 24 horas</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-8" role="navigation" aria-expanded="false">
+ <span class="menu-text">Apéndices</span></a>
+          <a class="sidebar-item-toggle text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-8" role="navigation" aria-expanded="false" aria-label="Alternar sección">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-8" class="collapse list-unstyled sidebar-section depth1 ">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../apendices/que_arquitectura_usar.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">A</span>&nbsp; <span class="chapter-title">¿Qué arquitectura usar?</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../apendices/lectura_critica.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">B</span>&nbsp; <span class="chapter-title">Lectura crítica</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../apendices/datos_planta.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">C</span>&nbsp; <span class="chapter-title">Datos de la planta</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../apendices/ampliaciones.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">D</span>&nbsp; <span class="chapter-title">Ampliaciones</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../apendices/notacion.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">E</span>&nbsp; <span class="chapter-title">Notación</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../apendices/glosario.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">F</span>&nbsp; <span class="chapter-title">Glosario</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+    </ul>
+    </div>
+</nav>
+<div id="quarto-sidebar-glass" class="quarto-sidebar-collapse-item" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item"></div>
+<!-- margin-sidebar -->
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <nav id="TOC" role="doc-toc" class="toc-active">
+    <h2 id="toc-title">Tabla de contenidos</h2>
+   
+  <ul>
+  <li><a href="#introducción" id="toc-introducción" class="nav-link active" data-scroll-target="#introducción"><span class="header-section-number">2.1</span> Introducción</a></li>
+  <li><a href="#tensores" id="toc-tensores" class="nav-link" data-scroll-target="#tensores"><span class="header-section-number">2.2</span> Tensores</a></li>
+  <li><a href="#operaciones-con-tensores" id="toc-operaciones-con-tensores" class="nav-link" data-scroll-target="#operaciones-con-tensores"><span class="header-section-number">2.3</span> Operaciones con tensores</a>
+  <ul class="collapse">
+  <li><a href="#multiplicación-matricial" id="toc-multiplicación-matricial" class="nav-link" data-scroll-target="#multiplicación-matricial"><span class="header-section-number">2.3.1</span> Multiplicación matricial</a></li>
+  <li><a href="#broadcasting" id="toc-broadcasting" class="nav-link" data-scroll-target="#broadcasting"><span class="header-section-number">2.3.2</span> <em>Broadcasting</em></a></li>
+  </ul></li>
+  <li><a href="#la-neurona" id="toc-la-neurona" class="nav-link" data-scroll-target="#la-neurona"><span class="header-section-number">2.4</span> La neurona</a></li>
+  <li><a href="#de-la-neurona-a-la-red" id="toc-de-la-neurona-a-la-red" class="nav-link" data-scroll-target="#de-la-neurona-a-la-red"><span class="header-section-number">2.5</span> De la neurona a la red</a></li>
+  <li><a href="#pérdidas" id="toc-pérdidas" class="nav-link" data-scroll-target="#pérdidas"><span class="header-section-number">2.6</span> Pérdidas</a></li>
+  <li><a href="#el-ciclo-de-entrenamiento" id="toc-el-ciclo-de-entrenamiento" class="nav-link" data-scroll-target="#el-ciclo-de-entrenamiento"><span class="header-section-number">2.7</span> El ciclo de entrenamiento</a>
+  <ul class="collapse">
+  <li><a href="#la-regla-de-la-cadena-y-la-diferenciación-automática" id="toc-la-regla-de-la-cadena-y-la-diferenciación-automática" class="nav-link" data-scroll-target="#la-regla-de-la-cadena-y-la-diferenciación-automática"><span class="header-section-number">2.7.1</span> La regla de la cadena y la diferenciación automática</a></li>
+  <li><a href="#lotes-y-épocas" id="toc-lotes-y-épocas" class="nav-link" data-scroll-target="#lotes-y-épocas"><span class="header-section-number">2.7.2</span> Lotes y épocas</a></li>
+  </ul></li>
+  <li><a href="#entrenamiento-validación-y-prueba" id="toc-entrenamiento-validación-y-prueba" class="nav-link" data-scroll-target="#entrenamiento-validación-y-prueba"><span class="header-section-number">2.8</span> Entrenamiento, validación y prueba</a></li>
+  <li><a href="#cómo-medir-un-clasificador-probabilístico" id="toc-cómo-medir-un-clasificador-probabilístico" class="nav-link" data-scroll-target="#cómo-medir-un-clasificador-probabilístico"><span class="header-section-number">2.9</span> Cómo medir un clasificador probabilístico</a></li>
+  <li><a href="#autoevaluación" id="toc-autoevaluación" class="nav-link" data-scroll-target="#autoevaluación"><span class="header-section-number">2.10</span> Autoevaluación</a></li>
+  <li><a href="#cierre" id="toc-cierre" class="nav-link" data-scroll-target="#cierre"><span class="header-section-number">2.11</span> Cierre</a></li>
+  </ul>
+<div class="toc-actions"><ul><li><a href="https://github.com/JulioUQ/curso-deep-learning/issues/new" class="toc-action"><i class="bi bi-github"></i>Informar sobre problema</a></li></ul></div></nav>
+    </div>
+<!-- main -->
+<main class="content" id="quarto-document-content">
+
+<header id="title-block-header" class="quarto-title-block default"><nav class="quarto-page-breadcrumbs quarto-title-breadcrumbs d-none d-lg-block" aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="../../notebooks/01_fundamentos_redes/teoria.html">1&nbsp;Fundamentos de las redes neuronales</a></li><li class="breadcrumb-item"><a href="../../notebooks/01_fundamentos_redes/teoria.html"><span class="chapter-number">2</span>&nbsp; <span class="chapter-title">Teoría</span></a></li></ol></nav>
+<div class="quarto-title">
+<h1 class="title"><span class="chapter-number">2</span>&nbsp; <span class="chapter-title">Fundamentos de las redes neuronales</span></h1>
+</div>
+
+
+
+<div class="quarto-title-meta">
+
+    
+  
+    
+  </div>
+  
+
+
+</header>
+
+
+<div class="callout callout-style-simple callout-note callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Nota</span>Objetivos del módulo
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<ul>
+<li>Representar datos como tensores y razonar con sus formas, sus tipos y las reglas de <em>broadcasting</em>.</li>
+<li>Describir una neurona como una transformación afín seguida de una activación, y relacionar su salida con la regresión lineal y la regresión logística.</li>
+<li>Explicar por qué una activación no lineal entre capas permite a una red aprender relaciones que un modelo lineal no capta.</li>
+<li>Recorrer el ciclo de entrenamiento (propagación hacia delante, pérdida, propagación hacia atrás y actualización) y distinguir el cálculo de los gradientes del paso que cambia los parámetros.</li>
+<li>Usar entrenamiento, validación y prueba para entrenar una red, elegir la época y estimar su rendimiento una sola vez.</li>
+</ul>
+</div>
+</div>
+<section id="introducción" class="level2" data-number="2.1">
+<h2 data-number="2.1" class="anchored" data-anchor-id="introducción"><span class="header-section-number">2.1</span> Introducción</h2>
+<p>En el Módulo 5 de la <a href="https://juliouq.github.io/Curso-de-Estadistica-Basica/">Parte 1</a> ajustaste una recta por <strong>mínimos cuadrados</strong>: elegías la pendiente y el intercepto que hacían mínima la suma de los residuos al cuadrado, y existía una fórmula cerrada para encontrarlos. En la <a href="https://juliouq.github.io/curso-aprendizaje-automatico/">Parte 2</a> separaste entrenamiento y prueba, estandarizaste las variables sin usar la prueba, comparaste cada modelo con una referencia y mediste clasificadores con métricas que dependen de la clase positiva.</p>
+<p>Una red neuronal reutiliza todo eso. Sigue siendo una función con parámetros que se eligen para minimizar una pérdida, como la recta de mínimos cuadrados, y se evalúa con el mismo cuidado que en la Parte 2. Lo que cambia es la escala: la función tiene muchos más parámetros, está formada por capas sencillas encadenadas y, en general, no hay fórmula cerrada para su mínimo. Por eso los parámetros se buscan <strong>paso a paso</strong>, siguiendo los gradientes de la pérdida, y para calcular esos gradientes usamos <strong>PyTorch</strong>, una librería que trabaja con tensores y los deriva automáticamente.</p>
+<p>En este módulo construimos las piezas básicas: los tensores, la neurona, la red de varias capas y el ciclo de entrenamiento. El mapa resume ese ciclo, que repetiremos en todo el curso.</p>
+<div class="cell" data-layout-align="default">
+<div class="cell-output-display">
+<div>
+<p></p><figure class="figure"><p></p>
+<div>
+<pre class="mermaid mermaid-js">flowchart TD
+    D[Datos de entrenamiento&lt;br/&gt;en tensores] --&gt; F[Hacia delante:&lt;br/&gt;predicción]
+    F --&gt; L[Pérdida]
+    L --&gt; B[Hacia atrás:&lt;br/&gt;gradientes]
+    B --&gt; U[Actualización&lt;br/&gt;de parámetros]
+    U --&gt;|siguiente lote| F
+    U --&gt;|fin de la época| V[Pérdida en&lt;br/&gt;validación]
+    V --&gt;|otra época| F
+    V --&gt;|fin del entrenamiento| P[Prueba:&lt;br/&gt;una sola vez]
+</pre>
+</div>
+<p></p></figure><p></p>
+</div>
+</div>
+</div>
+</section>
+<section id="tensores" class="level2" data-number="2.2">
+<h2 data-number="2.2" class="anchored" data-anchor-id="tensores"><span class="header-section-number">2.2</span> Tensores</h2>
+<p><strong>Intuición.</strong> Una hoja de cálculo es una tabla de dos dimensiones: filas y columnas. Muchos datos tienen más dimensiones: un lote de imágenes en escala de grises tiene una dimensión para cada imagen, otra para el canal y dos para la posición del píxel. Un <strong>tensor</strong> es la generalización de vectores y matrices a cualquier número de dimensiones.</p>
+<p><strong>Definición.</strong> Un tensor es una colección de números del mismo tipo organizada en una cuadrícula de <span class="math inline">\(k\)</span> dimensiones. Lo describen tres propiedades:</p>
+<ul>
+<li>la <strong>forma</strong> (<em>shape</em>): cuántos elementos hay en cada dimensión;</li>
+<li>el <strong>tipo</strong> (<em>dtype</em>): cómo se guarda cada número, por ejemplo <code>float32</code> (coma flotante de 32 bits, el habitual en las redes) o <code>float64</code>;</li>
+<li>el <strong>dispositivo</strong>: dónde está en memoria. En este curso, siempre la CPU.</li>
+</ul>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 33%">
+<col style="width: 33%">
+<col style="width: 33%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Objeto</th>
+<th>Forma</th>
+<th>Ejemplo en la planta del curso</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Escalar</td>
+<td><code>()</code></td>
+<td>La pérdida de un lote</td>
+</tr>
+<tr class="even">
+<td>Vector</td>
+<td><code>(6,)</code></td>
+<td>Los seis predictores de una máquina</td>
+</tr>
+<tr class="odd">
+<td>Matriz</td>
+<td><code>(64, 6)</code></td>
+<td>Un lote de 64 máquinas con seis predictores</td>
+</tr>
+<tr class="even">
+<td>Tensor de 4 dimensiones</td>
+<td><code>(64, 1, 32, 32)</code></td>
+<td>Un lote de 64 imágenes de inspección de 32 × 32 píxeles</td>
+</tr>
+</tbody>
+</table>
+<p>Por convención, la <strong>primera dimensión es la del lote</strong>: cada posición es una observación distinta. Las demás describen cada observación.</p>
+<p><strong>Interpretación.</strong> Casi todos los errores al empezar con redes son errores de forma: una matriz que no encaja con otra o una dimensión que sobra. Antes de cada operación conviene preguntarse qué forma tiene cada tensor y qué forma debería tener el resultado.</p>
+</section>
+<section id="operaciones-con-tensores" class="level2" data-number="2.3">
+<h2 data-number="2.3" class="anchored" data-anchor-id="operaciones-con-tensores"><span class="header-section-number">2.3</span> Operaciones con tensores</h2>
+<section id="multiplicación-matricial" class="level3" data-number="2.3.1">
+<h3 data-number="2.3.1" class="anchored" data-anchor-id="multiplicación-matricial"><span class="header-section-number">2.3.1</span> Multiplicación matricial</h3>
+<p><strong>Definición.</strong> Si <span class="math inline">\(X\)</span> tiene forma <span class="math inline">\((n, p)\)</span> y <span class="math inline">\(W\)</span> tiene forma <span class="math inline">\((p, m)\)</span>, el producto <span class="math inline">\(XW\)</span> tiene forma <span class="math inline">\((n, m)\)</span>: cada fila de <span class="math inline">\(X\)</span> (una observación) se combina con cada columna de <span class="math inline">\(W\)</span>. Las dimensiones interiores deben coincidir. En PyTorch, como en NumPy, se escribe <code>X @ W</code>.</p>
+<p><strong>Ejemplo.</strong> Con dos observaciones de tres variables y un vector de pesos,</p>
+<p><span class="math display">\[
+X = \begin{pmatrix} 1 &amp; 2 &amp; 0 \\ 0 &amp; 1 &amp; 3 \end{pmatrix}, \qquad
+\mathbf{w} = \begin{pmatrix} 1 \\ -1 \\ 2 \end{pmatrix}, \qquad
+X\mathbf{w} = \begin{pmatrix} 1 - 2 + 0 \\ 0 - 1 + 6 \end{pmatrix} = \begin{pmatrix} -1 \\ 5 \end{pmatrix}.
+\]</span></p>
+<p>Una sola multiplicación calcula la combinación lineal de <strong>todas</strong> las observaciones a la vez. Así se procesa un lote entero.</p>
+</section>
+<section id="broadcasting" class="level3" data-number="2.3.2">
+<h3 data-number="2.3.2" class="anchored" data-anchor-id="broadcasting"><span class="header-section-number">2.3.2</span> <em>Broadcasting</em></h3>
+<p><strong>Intuición.</strong> A menudo queremos operar un tensor con otro más pequeño: restar a cada fila la media de cada columna, o sumar el mismo término independiente a todas las observaciones. En lugar de copiar el tensor pequeño, la librería lo <strong>extiende</strong> virtualmente.</p>
+<p><strong>Definición.</strong> Para operar elemento a elemento dos tensores de formas distintas, se comparan sus dimensiones empezando por la última. Dos dimensiones son compatibles si son iguales o si una de ellas vale 1 (o falta). La dimensión que vale 1 se repite hasta igualar a la otra.</p>
+<p><strong>Ejemplo.</strong> Con la matriz <span class="math inline">\(X\)</span> anterior, de forma <span class="math inline">\((2, 3)\)</span>, la media de cada columna es el vector <span class="math inline">\((0{,}5;\ 1{,}5;\ 1{,}5)\)</span>, de forma <span class="math inline">\((3,)\)</span>. La resta <code>X - media</code> extiende el vector a las dos filas:</p>
+<p><span class="math display">\[
+\begin{pmatrix} 1 &amp; 2 &amp; 0 \\ 0 &amp; 1 &amp; 3 \end{pmatrix} - \begin{pmatrix} 0{,}5 &amp; 1{,}5 &amp; 1{,}5 \end{pmatrix}
+= \begin{pmatrix} 0{,}5 &amp; 0{,}5 &amp; -1{,}5 \\ -0{,}5 &amp; -0{,}5 &amp; 1{,}5 \end{pmatrix}.
+\]</span></p>
+<p><strong>Interpretación.</strong> El <em>broadcasting</em> es cómodo y también peligroso, porque no avisa cuando el resultado tiene una forma inesperada. El caso típico: unas predicciones de forma <span class="math inline">\((n, 1)\)</span> menos unos valores reales de forma <span class="math inline">\((n,)\)</span> dan una matriz de forma <span class="math inline">\((n, n)\)</span> con todas las diferencias cruzadas, en lugar de <span class="math inline">\(n\)</span> residuos. La media de esa matriz es un número, así que el código no falla, pero la pérdida es incorrecta. En la práctica lo comprobarás.</p>
+</section>
+</section>
+<section id="la-neurona" class="level2" data-number="2.4">
+<h2 data-number="2.4" class="anchored" data-anchor-id="la-neurona"><span class="header-section-number">2.4</span> La neurona</h2>
+<p><strong>Intuición.</strong> Una neurona artificial hace dos cosas: combina sus entradas con unos pesos, como una regresión lineal, y después pasa el resultado por una función, la <strong>activación</strong>, que decide cómo responde.</p>
+<p><strong>Definición.</strong> Con un vector de entradas <span class="math inline">\(\mathbf{x} \in \mathbb{R}^p\)</span>, una neurona calcula</p>
+<p><span class="math display">\[
+z = \mathbf{w}^\top \mathbf{x} + b, \qquad a = \varphi(z),
+\]</span></p>
+<p>donde <span class="math inline">\(\mathbf{w}\)</span> son los <strong>pesos</strong>, <span class="math inline">\(b\)</span> es el <strong>sesgo</strong> (el término independiente), <span class="math inline">\(z\)</span> es una <strong>transformación afín</strong> de la entrada y <span class="math inline">\(\varphi\)</span> es la activación. Tres activaciones habituales:</p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 25%">
+<col style="width: 25%">
+<col style="width: 25%">
+<col style="width: 25%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Activación</th>
+<th>Fórmula</th>
+<th>Valores</th>
+<th>Uso típico</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Identidad</td>
+<td><span class="math inline">\(\varphi(z) = z\)</span></td>
+<td>Cualquier número real</td>
+<td>Salida de una regresión</td>
+</tr>
+<tr class="even">
+<td>Logística (sigmoide)</td>
+<td><span class="math inline">\(\sigma(z) = \dfrac{1}{1 + e^{-z}}\)</span></td>
+<td>Entre 0 y 1</td>
+<td>Salida de una clasificación binaria</td>
+</tr>
+<tr class="odd">
+<td>ReLU</td>
+<td><span class="math inline">\(\max(0, z)\)</span></td>
+<td>0 o positivo</td>
+<td>Capas intermedias</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Ejemplo.</strong> Con <span class="math inline">\(\mathbf{x} = (1, 2)\)</span>, <span class="math inline">\(\mathbf{w} = (0{,}5;\ -0{,}25)\)</span> y <span class="math inline">\(b = 0{,}1\)</span>, la parte afín vale <span class="math inline">\(z = 0{,}5 - 0{,}5 + 0{,}1 = 0{,}1\)</span>. Con activación identidad, la neurona devuelve <span class="math inline">\(0{,}1\)</span>. Con activación logística, devuelve <span class="math inline">\(\sigma(0{,}1) \approx 0{,}525\)</span>, que leeremos como una probabilidad estimada de la clase positiva.</p>
+<p><strong>Interpretación.</strong> Una sola neurona ya es un modelo conocido:</p>
+<ul>
+<li>Con <strong>salida lineal</strong> y pérdida cuadrática media, es una <strong>regresión lineal</strong>. Minimizar el error cuadrático medio es minimizar la suma de los residuos al cuadrado: la misma recta (o el mismo hiperplano) de mínimos cuadrados de la Parte 1.</li>
+<li>Con <strong>salida logística</strong> y pérdida logarítmica, es una <strong>regresión logística</strong>: el número <span class="math inline">\(z\)</span>, llamado <strong><em>logit</em></strong>, es el logaritmo de la razón de probabilidades, y <span class="math inline">\(\sigma(z)\)</span> es la probabilidad estimada.</li>
+</ul>
+<p>Lo nuevo no es la neurona, sino lo que ocurre cuando se apilan muchas.</p>
+</section>
+<section id="de-la-neurona-a-la-red" class="level2" data-number="2.5">
+<h2 data-number="2.5" class="anchored" data-anchor-id="de-la-neurona-a-la-red"><span class="header-section-number">2.5</span> De la neurona a la red</h2>
+<p><strong>Definición.</strong> Una <strong>capa</strong> aplica <span class="math inline">\(m\)</span> neuronas a la misma entrada. Si <span class="math inline">\(W\)</span> tiene forma <span class="math inline">\((p, m)\)</span> y <span class="math inline">\(\mathbf{b}\)</span> tiene forma <span class="math inline">\((m,)\)</span>, una capa transforma un lote <span class="math inline">\(X\)</span> de forma <span class="math inline">\((n, p)\)</span> en</p>
+<p><span class="math display">\[
+H = \varphi(XW + \mathbf{b}),
+\]</span></p>
+<p>de forma <span class="math inline">\((n, m)\)</span>; el sesgo se suma a todas las filas por <em>broadcasting</em>. Un <strong>perceptrón multicapa</strong> (MLP, <em>multilayer perceptron</em>) encadena varias capas: la salida de una es la entrada de la siguiente. Las capas que no son la de salida se llaman <strong>ocultas</strong>, y el número de neuronas de cada capa es su <strong>anchura</strong>.</p>
+<p><strong>¿Por qué una activación no lineal?</strong> Si quitamos las activaciones, dos capas seguidas calculan <span class="math inline">\((XW_1 + \mathbf{b}_1)W_2 + \mathbf{b}_2 = X(W_1W_2) + (\mathbf{b}_1W_2 + \mathbf{b}_2)\)</span>: otra transformación afín. Por muchas capas que encadenemos, el resultado es equivalente a <strong>una sola</strong> capa, es decir, a un modelo lineal. La activación no lineal entre capas rompe esa equivalencia.</p>
+<p><strong>Ejemplo.</strong> Con dos neuronas ReLU podemos construir el valor absoluto: <span class="math inline">\(\lvert x\rvert = \max(0, x) + \max(0, -x)\)</span>. Es una función en forma de U, que crece tanto si <span class="math inline">\(x\)</span> sube como si baja, y que ningún modelo lineal puede representar. En la planta del curso, el riesgo crece cuando la presión se aleja de su valor habitual <strong>en cualquier sentido</strong>. Una regresión logística solo puede asignar a la presión un efecto creciente o decreciente; una red con capas ReLU puede aprender la U.</p>
+<p><strong>Interpretación.</strong> Cada neurona ReLU dibuja un «pliegue» en un sitio distinto. Combinando muchos pliegues, la red aproxima umbrales, curvas e interacciones entre variables sin que tengamos que escribirlos a mano. El precio es que tiene muchos parámetros que ajustar y que es más fácil que se ajuste al ruido.</p>
+</section>
+<section id="pérdidas" class="level2" data-number="2.6">
+<h2 data-number="2.6" class="anchored" data-anchor-id="pérdidas"><span class="header-section-number">2.6</span> Pérdidas</h2>
+<p><strong>Definición.</strong> La <strong>pérdida</strong> mide, con un número, cuánto se equivocan las predicciones de un lote. Las dos que usamos en este módulo son:</p>
+<ul>
+<li><strong>Error cuadrático medio</strong>, para regresión: <span class="math inline">\(\displaystyle \text{ECM} = \frac{1}{n}\sum_{i=1}^n (y_i - \hat y_i)^2\)</span>.</li>
+<li><strong>Pérdida logarítmica</strong> (entropía cruzada binaria), para clasificación binaria con <span class="math inline">\(y_i \in \{0, 1\}\)</span> y probabilidad estimada <span class="math inline">\(\hat p_i\)</span>:</li>
+</ul>
+<p><span class="math display">\[
+\text{LL} = -\frac{1}{n}\sum_{i=1}^n \bigl[y_i \log \hat p_i + (1 - y_i)\log(1 - \hat p_i)\bigr].
+\]</span></p>
+<p><strong>Interpretación.</strong> La pérdida logarítmica castiga mucho las predicciones seguras y erróneas: decir <span class="math inline">\(\hat p = 0{,}01\)</span> para un caso positivo cuesta <span class="math inline">\(-\log 0{,}01 \approx 4{,}6\)</span>, mientras que decir <span class="math inline">\(\hat p = 0{,}5\)</span> cuesta <span class="math inline">\(0{,}69\)</span>. Por eso premia las probabilidades <strong>bien calibradas</strong>, no solo el orden de los casos.</p>
+<p>En PyTorch conviene que la última capa devuelva el <em>logit</em> <span class="math inline">\(z\)</span>, sin activación, y usar <code>BCEWithLogitsLoss</code>, que aplica la sigmoide y la pérdida logarítmica en un solo cálculo numéricamente estable. Las probabilidades, <span class="math inline">\(\sigma(z)\)</span>, se calculan aparte cuando una métrica las necesita.</p>
+</section>
+<section id="el-ciclo-de-entrenamiento" class="level2" data-number="2.7">
+<h2 data-number="2.7" class="anchored" data-anchor-id="el-ciclo-de-entrenamiento"><span class="header-section-number">2.7</span> El ciclo de entrenamiento</h2>
+<p><strong>Intuición.</strong> Imagina que estás en una ladera con niebla y quieres bajar al valle. No ves el fondo, pero sí notas hacia dónde baja el terreno bajo tus pies. Das un paso en esa dirección y repites. El <strong>descenso de gradiente</strong> hace lo mismo con la pérdida: el gradiente indica hacia dónde sube más deprisa y avanzamos en sentido contrario.</p>
+<p><strong>Definición.</strong> Cada iteración del entrenamiento tiene cuatro pasos:</p>
+<ol type="1">
+<li><strong>Propagación hacia delante</strong> (<em>forward</em>): calcular las predicciones del lote con los parámetros actuales.</li>
+<li><strong>Pérdida</strong>: comparar las predicciones con los valores reales.</li>
+<li><strong>Propagación hacia atrás</strong> (<em>backward</em>): calcular el gradiente de la pérdida respecto de <strong>cada</strong> parámetro, <span class="math inline">\(\nabla_\theta L\)</span>.</li>
+<li><strong>Actualización</strong>: mover los parámetros un paso en sentido contrario al gradiente,</li>
+</ol>
+<p><span class="math display">\[
+\theta \leftarrow \theta - \eta\, \nabla_\theta L,
+\]</span></p>
+<p>donde <span class="math inline">\(\eta\)</span> es la <strong>tasa de aprendizaje</strong>: el tamaño del paso.</p>
+<p><strong>Ejemplo.</strong> Una neurona lineal con un solo peso <span class="math inline">\(w\)</span>, sin sesgo, y una observación con <span class="math inline">\(x = 2\)</span> e <span class="math inline">\(y = 3\)</span>. La pérdida es <span class="math inline">\(L(w) = (wx - y)^2\)</span> y su derivada, <span class="math inline">\(L'(w) = 2(wx - y)\,x\)</span>. Con <span class="math inline">\(w = 1\)</span> la predicción es 2, la pérdida vale 1 y la derivada vale <span class="math inline">\(2 \cdot (2 - 3) \cdot 2 = -4\)</span>. Con <span class="math inline">\(\eta = 0{,}1\)</span>, el nuevo peso es <span class="math inline">\(w = 1 - 0{,}1 \cdot (-4) = 1{,}4\)</span>, la predicción pasa a <span class="math inline">\(2{,}8\)</span> y la pérdida baja a <span class="math inline">\(0{,}04\)</span>. Un paso demasiado grande, por ejemplo con <span class="math inline">\(\eta = 0{,}3\)</span>, llevaría a <span class="math inline">\(w = 2{,}2\)</span>: predicción <span class="math inline">\(4{,}4\)</span> y pérdida <span class="math inline">\(1{,}96\)</span>. Habríamos saltado al otro lado del valle y empeorado.</p>
+<section id="la-regla-de-la-cadena-y-la-diferenciación-automática" class="level3" data-number="2.7.1">
+<h3 data-number="2.7.1" class="anchored" data-anchor-id="la-regla-de-la-cadena-y-la-diferenciación-automática"><span class="header-section-number">2.7.1</span> La regla de la cadena y la diferenciación automática</h3>
+<p>Una red es una composición de funciones sencillas: una transformación afín, una activación, otra transformación afín, la pérdida. Para derivar una composición se usa la <strong>regla de la cadena</strong>: si <span class="math inline">\(L\)</span> depende de <span class="math inline">\(a\)</span>, <span class="math inline">\(a\)</span> de <span class="math inline">\(z\)</span> y <span class="math inline">\(z\)</span> de <span class="math inline">\(w\)</span>, entonces</p>
+<p><span class="math display">\[
+\frac{\partial L}{\partial w} = \frac{\partial L}{\partial a}\cdot\frac{\partial a}{\partial z}\cdot\frac{\partial z}{\partial w}.
+\]</span></p>
+<p>La <strong>propagación hacia atrás</strong> aplica esta regla de la salida hacia la entrada, reutilizando los productos intermedios, de modo que obtiene el gradiente respecto de todos los parámetros con un coste parecido al de la propagación hacia delante.</p>
+<p>PyTorch lo hace por nosotros con su <strong>diferenciación automática</strong> (<em>autograd</em>). Durante la propagación hacia delante registra qué operaciones se aplicaron a los tensores marcados con <code>requires_grad=True</code>; al llamar a <code>loss.backward()</code> recorre ese registro hacia atrás y deja cada gradiente en el atributo <code>.grad</code> del parámetro.</p>
+<p><strong>Calcular no es actualizar.</strong> Conviene separar dos piezas que a veces se confunden:</p>
+<ul>
+<li><code>loss.backward()</code> <strong>calcula</strong> los gradientes y los <strong>acumula</strong> en <code>.grad</code>, sumándolos a los que hubiera. No cambia ningún parámetro.</li>
+<li>El <strong>optimizador</strong> (<code>optimizer.step()</code>) <strong>actualiza</strong> los parámetros con esos gradientes, según su regla, por ejemplo <span class="math inline">\(\theta \leftarrow \theta - \eta\,\nabla_\theta L\)</span>. Antes del siguiente lote hay que poner los gradientes a cero (<code>optimizer.zero_grad()</code>), o se sumarían a los anteriores.</li>
+</ul>
+<p>La regla de la cadena es matemática; <code>backward</code> es su cálculo automático; el optimizador es una decisión sobre cómo moverse. En el próximo módulo veremos optimizadores que eligen el paso de formas más elaboradas, pero todos reciben el mismo gradiente.</p>
+<p><strong>Interpretación.</strong> La diferenciación automática no es una aproximación numérica: calcula la derivada exacta de las operaciones que se ejecutaron, salvo el redondeo de la coma flotante. En la práctica la compararás con la derivada calculada a mano y con una aproximación por <strong>diferencias finitas</strong>, <span class="math inline">\(\dfrac{f(w + h) - f(w - h)}{2h}\)</span>, que sí tiene un error que depende de <span class="math inline">\(h\)</span>.</p>
+</section>
+<section id="lotes-y-épocas" class="level3" data-number="2.7.2">
+<h3 data-number="2.7.2" class="anchored" data-anchor-id="lotes-y-épocas"><span class="header-section-number">2.7.2</span> Lotes y épocas</h3>
+<p>Con muchos datos no se calcula el gradiente con todas las observaciones en cada paso, sino con un <strong>lote</strong> (<em>mini-batch</em>), por ejemplo de 64 observaciones elegidas al azar. El gradiente de un lote es una estimación ruidosa del gradiente completo, pero mucho más barata, y ese ruido no impide bajar por la pérdida. Una <strong>época</strong> es una pasada completa por el conjunto de entrenamiento. Si el gradiente se calcula con lotes al azar, el procedimiento se llama <strong>descenso de gradiente estocástico</strong> (SGD).</p>
+</section>
+</section>
+<section id="entrenamiento-validación-y-prueba" class="level2" data-number="2.8">
+<h2 data-number="2.8" class="anchored" data-anchor-id="entrenamiento-validación-y-prueba"><span class="header-section-number">2.8</span> Entrenamiento, validación y prueba</h2>
+<p><strong>Intuición.</strong> Una red se entrena durante muchas épocas. Al principio, cada época mejora las predicciones en datos nuevos; a partir de cierto momento, la red sigue mejorando en el entrenamiento, pero empieza a memorizar su ruido y empeora con datos nuevos. Necesitamos datos que no se usen para ajustar los pesos y que nos digan cuándo parar.</p>
+<p><strong>Definición.</strong> Separamos los datos, antes de nada, en tres conjuntos disjuntos:</p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 33%">
+<col style="width: 33%">
+<col style="width: 33%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Conjunto</th>
+<th>Para qué se usa</th>
+<th>Cuándo</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><strong>Entrenamiento</strong></td>
+<td>Calcular los gradientes y ajustar los pesos; ajustar también el preprocesamiento, como la estandarización</td>
+<td>En cada paso</td>
+</tr>
+<tr class="even">
+<td><strong>Validación</strong></td>
+<td>Tomar decisiones: elegir la época, comparar arquitecturas o tasas de aprendizaje</td>
+<td>Al final de cada época</td>
+</tr>
+<tr class="odd">
+<td><strong>Prueba</strong></td>
+<td>Estimar el rendimiento del procedimiento elegido con datos nuevos</td>
+<td>Una sola vez, al final</td>
+</tr>
+</tbody>
+</table>
+<p>En clasificación, las tres particiones se hacen <strong>estratificadas</strong>, como en la Parte 2. La estandarización se ajusta con el entrenamiento y se aplica, sin reajustarla, a validación y prueba.</p>
+<p><strong>Elegir la época.</strong> Al final de cada época calculamos la pérdida en validación, sin actualizar nada y sin calcular gradientes. Guardamos una <strong>copia de los pesos</strong> de la época con menor pérdida de validación y, al terminar, la restauramos. Este procedimiento es el núcleo de la <strong>parada temprana</strong>, que estudiaremos en el próximo módulo junto con otras formas de <strong>regularización</strong>. La época elegida también es una decisión tomada con la validación: por eso la estimación final se hace con la prueba.</p>
+<p><strong>Interpretación.</strong> Las dos curvas de pérdida, la de entrenamiento y la de validación, se leen juntas. Si las dos bajan, el modelo aún aprende. Si la de entrenamiento sigue bajando y la de validación sube, la red está sobreajustando. Si las dos se estancan altas, el modelo o el entrenamiento no consiguen captar la señal.</p>
+</section>
+<section id="cómo-medir-un-clasificador-probabilístico" class="level2" data-number="2.9">
+<h2 data-number="2.9" class="anchored" data-anchor-id="cómo-medir-un-clasificador-probabilístico"><span class="header-section-number">2.9</span> Cómo medir un clasificador probabilístico</h2>
+<p>En la práctica compararemos tres modelos con dos métricas, siempre sobre las mismas filas.</p>
+<ul>
+<li>La <strong>precisión media</strong> (<em>average precision</em>, AP) resume la curva de precisión y sensibilidad: es la media de la precisión obtenida al ir bajando el umbral, ponderada por el aumento de sensibilidad. Un modelo que diera la misma puntuación a todos los casos tendría una AP igual a la <strong>prevalencia</strong> de la clase positiva. Esa es su referencia: una AP de 0,45 con una prevalencia de 0,40 es poco mejor que no saber nada.</li>
+<li>La <strong>pérdida logarítmica</strong> mide la calidad de las probabilidades. La referencia natural es la de predecir siempre la prevalencia <span class="math inline">\(\pi\)</span>, que da <span class="math inline">\(-[\pi\log\pi + (1-\pi)\log(1-\pi)]\)</span>; con <span class="math inline">\(\pi = 0{,}40\)</span>, unos <span class="math inline">\(0{,}673\)</span>. Un modelo útil debe quedar por debajo.</li>
+</ul>
+<p>La AP valora el <strong>orden</strong> de los casos; la pérdida logarítmica, además, si las <strong>probabilidades</strong> son razonables. Un modelo puede ordenar bien y dar probabilidades exageradas, y entonces la AP es alta pero la pérdida logarítmica empeora.</p>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Tip</span>Ideas clave
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<ul>
+<li>Un tensor es una cuadrícula de números con forma, tipo y dispositivo. La primera dimensión suele ser la del lote, y casi todos los errores de principiante son errores de forma.</li>
+<li>El <em>broadcasting</em> extiende las dimensiones que valen 1 sin avisar: comprueba siempre la forma del resultado.</li>
+<li>Una neurona es una transformación afín seguida de una activación. Con salida lineal y pérdida cuadrática es una regresión lineal; con salida logística y pérdida logarítmica, una regresión logística.</li>
+<li>Sin activaciones no lineales, cualquier número de capas equivale a una sola transformación afín. Con ReLU, la red puede aprender umbrales, formas en U e interacciones.</li>
+<li>El ciclo de entrenamiento es: hacia delante, pérdida, hacia atrás y actualización. <code>backward</code> calcula los gradientes; el optimizador cambia los parámetros.</li>
+<li>El entrenamiento ajusta los pesos, la validación decide (por ejemplo, la época) y la prueba se consulta una sola vez, al final.</li>
+<li>La AP se compara con la prevalencia y la pérdida logarítmica con la de predecir siempre la prevalencia.</li>
+</ul>
+</div>
+</div>
+</section>
+<section id="autoevaluación" class="level2" data-number="2.10">
+<h2 data-number="2.10" class="anchored" data-anchor-id="autoevaluación"><span class="header-section-number">2.10</span> Autoevaluación</h2>
+<div class="eb-cuestionario">
+<div class="eb-cuestionario-ayuda">
+<p>Intenta responder cada pregunta antes de desplegar la respuesta.</p>
+</div>
+<div class="eb-pregunta" data-correcta="c">
+<p><strong>1.</strong> Un lote <code>X</code> tiene forma <code>(64, 6)</code>, los pesos de una capa <code>W</code> tienen forma <code>(6, 32)</code> y su sesgo <code>b</code>, forma <code>(32,)</code>. ¿Qué forma tiene <code>X @ W + b</code>?</p>
+<ol type="a">
+<li><code>(6, 32)</code></li>
+<li><code>(64, 6)</code></li>
+<li><code>(64, 32)</code></li>
+<li>Da error, porque <code>b</code> no tiene la misma forma que <code>X @ W</code>.</li>
+</ol>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-3-contents" aria-controls="callout-3" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Tip</span>Respuesta
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-3" class="callout-3-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p><span class="eb-clave">Respuesta correcta: c.</span> <code>X @ W</code> combina una forma <code>(64, 6)</code> con <code>(6, 32)</code>: las dimensiones interiores coinciden y el resultado es <code>(64, 32)</code>, una fila por máquina y una columna por neurona. El sesgo, de forma <code>(32,)</code>, se extiende por <em>broadcasting</em> a las 64 filas, así que no hay error y la forma no cambia.</p>
+</div>
+</div>
+</div>
+</div>
+<div class="eb-pregunta" data-correcta="a">
+<p><strong>2.</strong> Una red tiene tres capas lineales seguidas, sin ninguna activación entre ellas. ¿Qué puede aprender?</p>
+<ol type="a">
+<li>Lo mismo que una sola capa lineal: una transformación afín de la entrada.</li>
+<li>Más que una regresión lineal, porque tiene más parámetros.</li>
+<li>Cualquier función continua, si las capas son suficientemente anchas.</li>
+<li>Nada, porque sin activación no se pueden calcular los gradientes.</li>
+</ol>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-4-contents" aria-controls="callout-4" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Tip</span>Respuesta
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-4" class="callout-4-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p><span class="eb-clave">Respuesta correcta: a.</span> La composición de transformaciones afines es otra transformación afín: <span class="math inline">\(X(W_1W_2W_3) + \text{constante}\)</span>. Tener más parámetros no añade capacidad si se combinan siempre de forma lineal. La capacidad de aproximar funciones complicadas aparece con las activaciones no lineales. Los gradientes sí se pueden calcular: la identidad también es derivable.</p>
+</div>
+</div>
+</div>
+</div>
+<div class="eb-pregunta" data-correcta="b">
+<p><strong>3.</strong> En un ciclo de entrenamiento en PyTorch, ¿qué hace exactamente <code>loss.backward()</code>?</p>
+<ol type="a">
+<li>Actualiza los pesos con el descenso de gradiente.</li>
+<li>Calcula los gradientes de la pérdida respecto de los parámetros y los acumula en su atributo <code>.grad</code>, sin cambiar los parámetros.</li>
+<li>Pone a cero los gradientes del paso anterior.</li>
+<li>Calcula la pérdida en el conjunto de validación.</li>
+</ol>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-5-contents" aria-controls="callout-5" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Tip</span>Respuesta
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-5" class="callout-5-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p><span class="eb-clave">Respuesta correcta: b.</span> <code>backward</code> aplica la regla de la cadena hacia atrás y suma cada gradiente al atributo <code>.grad</code> del parámetro. La actualización la hace el optimizador con <code>optimizer.step()</code>, y la puesta a cero, <code>optimizer.zero_grad()</code>. Si se olvida esta última, los gradientes de lotes distintos se acumulan.</p>
+</div>
+</div>
+</div>
+</div>
+<div class="eb-pregunta" data-correcta="d">
+<p><strong>4.</strong> Entrenas una red 200 épocas. La pérdida de validación es mínima en la época 37 y sube después, mientras la de entrenamiento sigue bajando. ¿Qué procedimiento es correcto?</p>
+<ol type="a">
+<li>Usar los pesos de la época 200, porque son los que mejor se ajustan al entrenamiento.</li>
+<li>Calcular la pérdida de prueba en cada época y quedarte con la mejor.</li>
+<li>Repetir el entrenamiento cambiando la semilla hasta que la pérdida de prueba mejore.</li>
+<li>Restaurar los pesos guardados de la época 37 y evaluar con la prueba una sola vez.</li>
+</ol>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-6-contents" aria-controls="callout-6" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Tip</span>Respuesta
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-6" class="callout-6-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p><span class="eb-clave">Respuesta correcta: d.</span> La subida de la pérdida de validación mientras la de entrenamiento baja indica sobreajuste. La época se elige con la validación y la prueba se usa al final, una vez. Las opciones b y c usan la prueba para decidir: la cifra final dejaría de estimar el rendimiento con datos nuevos.</p>
+</div>
+</div>
+</div>
+</div>
+<div class="eb-pregunta" data-correcta="c">
+<p><strong>5.</strong> En un conjunto de validación, el 38 % de las máquinas están en riesgo. Un modelo obtiene una precisión media (AP) de <span class="math inline">\(0{,}41\)</span>. ¿Cómo se interpreta?</p>
+<ol type="a">
+<li>Es un buen resultado, porque la AP de un modelo al azar es 0.</li>
+<li>Es un mal resultado, porque una AP útil debe superar <span class="math inline">\(0{,}5\)</span>.</li>
+<li>Apenas mejora la referencia, porque un modelo que no ordena las máquinas obtiene una AP cercana a la prevalencia, <span class="math inline">\(0{,}38\)</span>.</li>
+<li>No se puede interpretar sin la exactitud.</li>
+</ol>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-7-contents" aria-controls="callout-7" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Tip</span>Respuesta
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-7" class="callout-7-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p><span class="eb-clave">Respuesta correcta: c.</span> La AP de un modelo que da la misma puntuación a todas las máquinas es igual a la proporción de positivos. Por eso la referencia de la AP es la prevalencia, no 0 ni 0,5. Una AP de 0,41 frente a 0,38 indica que el modelo apenas ordena mejor que el azar.</p>
+</div>
+</div>
+</div>
+</div>
+</div>
+</section>
+<section id="cierre" class="level2" data-number="2.11">
+<h2 data-number="2.11" class="anchored" data-anchor-id="cierre"><span class="header-section-number">2.11</span> Cierre</h2>
+<p>Ya tienes las piezas con las que se construyen todas las redes del curso: tensores con formas que encajan, neuronas que combinan una transformación afín con una activación, capas que se encadenan gracias a las activaciones no lineales y un ciclo de entrenamiento que calcula gradientes y actualiza los pesos, vigilado por la validación. En la <a href="../../notebooks/01_fundamentos_redes/practica.html">práctica</a> lo comprobarás con PyTorch: compararás tensores con NumPy, verificarás la diferenciación automática, recuperarás con descenso de gradiente la solución de mínimos cuadrados y entrenarás tu primera red para detectar máquinas en riesgo en la planta sintética.</p>
+<p>En el próximo módulo, <a href="../../notebooks/02_entrenamiento_redes/teoria.html"><strong>entrenamiento y regularización</strong></a>, veremos cómo elegir la tasa de aprendizaje, qué aportan optimizadores como Adam, cómo se inicializan los pesos y cómo frenar el sobreajuste con <em>dropout</em>, penalización de los pesos y parada temprana.</p>
+
+
+</section>
+
+</main> <!-- /main -->
+<script>
+/* Navegación del libro (F5.2). Se carga al final de cada página desde
+   _quarto.yml (format.html.include-after-body). Solo complementa el menú
+   lateral nativo de Quarto; no cambia su estructura ni su plegado.
+
+   1. Teclado: Quarto genera las cabeceras de grupo («4 Inferencia») como
+      enlaces sin href, que no reciben el foco. Se convierten en botones
+      accesibles (tabindex, role, aria-controls) que se activan con Intro o
+      Espacio; el plegado lo sigue haciendo Bootstrap (data-bs-toggle). La
+      flecha duplicada queda fuera del orden de tabulación.
+   2. Pie de página «anterior / siguiente»: como el menú usa etiquetas cortas
+      («Práctica»), se les antepone el grupo: «4 Inferencia · Práctica». */
+function mejorarNavegacion() {
+  "use strict";
+  var sidebar = document.getElementById("quarto-sidebar");
+  if (!sidebar) return;
+
+  sidebar.querySelectorAll(".sidebar-item-section > .sidebar-item-container").forEach(function (box) {
+    var label = box.querySelector("a.sidebar-item-text[data-bs-toggle='collapse']");
+    var toggle = box.querySelector("a.sidebar-item-toggle");
+    if (!label) return;
+    var target = (label.getAttribute("data-bs-target") || "").replace("#", "");
+    label.setAttribute("role", "button");
+    label.setAttribute("tabindex", "0");
+    if (target) label.setAttribute("aria-controls", target);
+    label.addEventListener("keydown", function (event) {
+      if (event.key === "Enter" || event.key === " ") {
+        event.preventDefault();
+        label.click();
+      }
+    });
+    if (toggle) {
+      toggle.setAttribute("tabindex", "-1");
+      toggle.setAttribute("aria-hidden", "true");
+      toggle.removeAttribute("role");
+    }
+  });
+
+  document.querySelectorAll(".nav-page a.pagination-link").forEach(function (link) {
+    var match = Array.prototype.find.call(sidebar.querySelectorAll("a.sidebar-link[href]"), function (a) {
+      return a.href === link.href;
+    });
+    var section = match && match.closest(".sidebar-item-section");
+    var group = section && section.querySelector(":scope > .sidebar-item-container .menu-text");
+    var title = link.querySelector(".chapter-title");
+    if (!group || !title) return;
+    var nombre = group.cloneNode(true);
+    nombre.querySelectorAll(".eb-menu-count").forEach(function (n) { n.remove(); }); // contador de F5.3
+    var full = nombre.textContent.trim() + " · " + title.textContent.trim();
+    title.textContent = full;
+    link.setAttribute("aria-label", full);
+  });
+}
+
+// El pie «anterior / siguiente» se escribe después de este script: esperar al DOM completo.
+if (document.readyState === "loading") {
+  document.addEventListener("DOMContentLoaded", mejorarNavegacion);
+} else {
+  mejorarNavegacion();
+}
+
+/* F5.3: cuestionarios y progreso. Un único archivo compartido
+   (assets/curso.js, copiado como recurso en _quarto.yml) que se carga desde
+   la raíz del libro con la ruta relativa que Quarto publica en
+   <meta name="quarto:offset">. */
+(function () {
+  var meta = document.querySelector('meta[name="quarto:offset"]');
+  var script = document.createElement("script");
+  script.src = (meta ? meta.getAttribute("content") : "./") + "assets/curso.js";
+  document.body.appendChild(script);
+})();
+</script>
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "Copiado");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "Copiado");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp('/' + window.location.host + '/');
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+     var links = window.document.querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+        }
+      }
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          let top = null;
+          let height = null;
+          let parent = null;
+          if (lineIds.length > 0) {
+              //compute the position of the single el (top and bottom and make a div)
+              const el = window.document.getElementById(lineIds[0]);
+              top = el.offsetTop;
+              height = el.offsetHeight;
+              parent = el.parentElement.parentElement;
+            if (lineIds.length > 1) {
+              const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+              const bottom = lastEl.offsetTop + lastEl.offsetHeight;
+              height = bottom - top;
+            }
+            if (top !== null && height !== null && parent !== null) {
+              // cook up a div (if necessary) and position it 
+              let div = window.document.getElementById("code-annotation-line-highlight");
+              if (div === null) {
+                div = window.document.createElement("div");
+                div.setAttribute("id", "code-annotation-line-highlight");
+                div.style.position = 'absolute';
+                parent.appendChild(div);
+              }
+              div.style.top = top - 2 + "px";
+              div.style.height = height + 4 + "px";
+              div.style.left = 0;
+              let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+              if (gutterDiv === null) {
+                gutterDiv = window.document.createElement("div");
+                gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+                gutterDiv.style.position = 'absolute';
+                const codeCell = window.document.getElementById(targetCell);
+                const gutter = codeCell.querySelector('.code-annotation-gutter');
+                gutter.appendChild(gutterDiv);
+              }
+              gutterDiv.style.top = top - 2 + "px";
+              gutterDiv.style.height = height + 4 + "px";
+            }
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+<nav class="page-navigation">
+  <div class="nav-page nav-page-previous">
+      <a href="../../index.html" class="pagination-link" aria-label="Inicio">
+        <i class="bi bi-arrow-left-short"></i> <span class="nav-page-text"><span class="chapter-number">1</span>&nbsp; <span class="chapter-title">Inicio</span></span>
+      </a>          
+  </div>
+  <div class="nav-page nav-page-next">
+      <a href="../../notebooks/01_fundamentos_redes/practica.html" class="pagination-link" aria-label="Práctica">
+        <span class="nav-page-text"><span class="chapter-number">3</span>&nbsp; <span class="chapter-title">Práctica</span></span> <i class="bi bi-arrow-right-short"></i>
+      </a>
+  </div>
+</nav>
+</div> <!-- /content -->
+
+
+
+
+<footer class="footer"><div class="nav-footer"><div class="nav-footer-center"><div class="toc-actions d-sm-block d-md-none"><ul><li><a href="https://github.com/JulioUQ/curso-deep-learning/issues/new" class="toc-action"><i class="bi bi-github"></i>Informar sobre problema</a></li></ul></div></div></div></footer></body></html>
