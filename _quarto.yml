@@ -39,10 +39,9 @@ book:
   date: today
   page-navigation: true
   repo-url: "https://github.com/JulioUQ/curso-deep-learning"
-  # «edit» queda fuera hasta que las páginas existan en main: el enlace de
-  # edición apunta a main y daría 404. Restaurar como [edit, issue] tras
-  # fusionar en main la primera página publicada.
-  repo-actions: [issue]
+  # «edit» apunta al archivo fuente de cada página en main (las páginas ya
+  # están allí); «issue» abre una incidencia nueva. Como en la Parte 2.
+  repo-actions: [edit, issue]
   sidebar:
     logo: assets/logo.svg
     logo-alt: "Logotipo del curso: una red neuronal de tres capas con un camino resaltado de la entrada a la salida"
