@@ -665,6 +665,25 @@ main a.eb-card-link:not(.sidebar-link):not(.nav-link):hover {
   border-radius: var(--eb-radius-sm);
 }
 
+/* Cabeceras de los bloques plegables (soluciones): con teclado son botones
+   (prepararPlegables en assets/curso.js) y muestran el foco; con ratón no
+   cambian. */
+.callout > .callout-header[data-bs-toggle="collapse"]:focus-visible {
+  outline: 3px solid var(--eb-primary);
+  outline-offset: 2px;
+  border-radius: var(--eb-radius-sm);
+}
+
+/* Botones de la barra superior en pantallas estrechas («Alternar barra
+   lateral» y «Buscar»): Bootstrap les quita el contorno; se recupera solo
+   con teclado (:focus-visible). */
+button.quarto-btn-toggle:focus-visible,
+button.quarto-search-button:focus-visible {
+  outline: 3px solid var(--eb-primary);
+  outline-offset: 2px;
+  border-radius: var(--eb-radius-sm);
+}
+
 /* Páginas de cada grupo: sangría con una guía vertical discreta */
 #quarto-sidebar .sidebar-section.depth1 {
   margin: 0.15rem 0 var(--eb-space-2) 0.7rem;

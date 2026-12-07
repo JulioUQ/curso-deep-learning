@@ -517,6 +517,45 @@
   }
 
   /* ---------------------------------------------------------------- */
+  /* Bloques plegables (soluciones y respuestas con collapse="true").   */
+  /* Quarto genera su cabecera como un div con data-bs-toggle, fuera del */
+  /* orden de tabulación y con aria-label «Toggle callout». Se convierte */
+  /* en un botón accesible: tabindex, rol, nombre en español (el título  */
+  /* del bloque) y Enter o Espacio. El plegado lo sigue haciendo         */
+  /* Bootstrap, como con el clic; aria-expanded se sincroniza también    */
+  /* con los eventos del panel. Mismo marcado en Quarto 1.10 y 1.11.     */
+  /* ---------------------------------------------------------------- */
+  function prepararPlegables() {
+    document.querySelectorAll(".callout > .callout-header[data-bs-toggle='collapse']").forEach(function (cab) {
+      if (cab.hasAttribute("data-eb-plegable")) return;
+      cab.setAttribute("data-eb-plegable", "");
+      var titulo = cab.querySelector(".callout-title-container");
+      var copia = titulo ? titulo.cloneNode(true) : null;
+      if (copia) copia.querySelectorAll(".screen-reader-only").forEach(function (n) { n.remove(); });
+      var nombre = copia ? copia.textContent.replace(/\s+/g, " ").trim() : "";
+      cab.setAttribute("role", "button");
+      cab.setAttribute("tabindex", "0");
+      cab.setAttribute("aria-label", nombre || "Mostrar u ocultar");
+      cab.addEventListener("keydown", function (evento) {
+        if (evento.target !== cab) return;
+        if (evento.key === "Enter" || evento.key === " " || evento.key === "Spacebar") {
+          evento.preventDefault();          // Espacio no desplaza la página
+          if (!evento.repeat) cab.click();  // una pulsación, un cambio
+        }
+      });
+      var panel = document.getElementById(cab.getAttribute("aria-controls") || "");
+      if (panel) {
+        panel.addEventListener("shown.bs.collapse", function (e) {
+          if (e.target === panel) cab.setAttribute("aria-expanded", "true");
+        });
+        panel.addEventListener("hidden.bs.collapse", function (e) {
+          if (e.target === panel) cab.setAttribute("aria-expanded", "false");
+        });
+      }
+    });
+  }
+
+  /* ---------------------------------------------------------------- */
   function iniciar() {
     var datos = leer();
     var grupos = leerEstructura();
@@ -527,6 +566,7 @@
       guardar(datos);
     }
     document.querySelectorAll(".eb-cuestionario").forEach(function (c) { prepararCuestionario(c, datos); });
+    prepararPlegables();
     if (actual) tarjetaLeccion(grupos, actual, datos);
     pintarMenu(grupos, datos);
     panelPortada(grupos, datos);
