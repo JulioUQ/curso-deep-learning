@@ -114,7 +114,30 @@ $env:QUARTO_PYTHON = (Resolve-Path .\venv\Scripts\python.exe).Path
 quarto preview
 ```
 
-`quarto preview` renderiza el libro y lo abre en el navegador con recarga automática; `quarto render` genera el sitio en `_book/`, y `.\venv\Scripts\python.exe .github\scripts\comprobar_sitio.py` lo revisa. Cada práctica se abre con Jupyter desde su propia carpeta, porque importa el paquete del curso con la ruta relativa `../../src`. En el portátil en que se preparó, cada práctica tarda entre uno y cuatro minutos en CPU.
+`quarto preview` renderiza el libro y lo abre en el navegador con recarga automática; `quarto render` genera el sitio en `_book/`, y `.\venv\Scripts\python.exe .github\scripts\comprobar_sitio.py` lo revisa.
+
+**Ejecutar los cuadernos con el Python del entorno.** Jupyter tiene que arrancar desde el venv y el cuaderno tiene que usar un kernel que apunte a ese mismo intérprete. Evita `jupyter lab` o `.\venv\Scripts\python.exe -m jupyter …` si hay otro Jupyter instalado en el sistema: la orden `jupyter` busca sus subcomandos en el `PATH` y puede acabar usando el Jupyter global y su kernel `python3`, con otra versión de Python y de PyTorch. Los módulos `jupyterlab` y `nbconvert` se ejecutan siempre con el intérprete que los llama. Primero se registra, una sola vez, un kernel propio dentro del venv (`--sys-prefix`, sin tocar el Python global); su nombre distinto evita que lo tape un kernel `python3` del usuario:
+
+```powershell
+.\venv\Scripts\python.exe -m ipykernel install --sys-prefix --name curso-dl --display-name "Python 3.12 (curso Deep Learning)"
+.\venv\Scripts\python.exe -m jupyterlab
+```
+
+En JupyterLab, abre la práctica desde su carpeta (cada una importa el paquete del curso con la ruta relativa `../../src`) y elige el kernel «Python 3.12 (curso Deep Learning)» en *Kernel › Change Kernel*. Para comprobarlo, ejecuta en una celda nueva, sin guardarla en el cuaderno:
+
+```python
+import sys, torch; print(sys.executable); print(sys.version.split()[0], torch.__version__, torch.version.cuda)
+```
+
+Debe mostrar la ruta `...\curso-deep-learning\venv\Scripts\python.exe`, Python 3.12, una versión de torch terminada en `+cpu` y `None`. Para ejecutar una práctica entera sin abrir el navegador, como hace la integración continua, desde su carpeta y guardando la copia ejecutada fuera del repositorio:
+
+```powershell
+cd notebooks\01_fundamentos_redes
+..\..\venv\Scripts\python.exe -m nbconvert --to notebook --execute --ExecutePreprocessor.kernel_name=curso-dl --output-dir $env:TEMP\cuadernos-ejecutados practica.ipynb
+cd ..\..
+```
+
+En el portátil en que se preparó, cada práctica tarda entre uno y cuatro minutos en CPU.
 
 **Google Colab.** Cada práctica empieza con un apartado «Ejecutar este cuaderno» con dos enlaces directos a su versión en `main`: abrirla en Colab y verla o descargarla en GitHub. Colab abre solo el cuaderno y ya trae PyTorch, NumPy, pandas, matplotlib y scikit-learn, pero no el paquete del curso: la primera celda de código descarga una copia parcial del repositorio (solo `src/`, sin las carpetas `Módulo *` ni sus objetos LFS) en `/content/curso-deep-learning` y la añade a la ruta de importación; si se vuelve a ejecutar, reutiliza esa copia. En un ordenador, la misma celda usa `../../src` y no descarga nada. El apartado explica también cómo subir el paquete a mano, sin descargar el repositorio. La ejecución completa en Colab **no se ha probado**: se ha comprobado que los enlaces abren cada cuaderno y se ha simulado la preparación fuera de Colab.
 
