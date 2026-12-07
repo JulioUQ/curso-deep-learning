@@ -1,0 +1,3 @@
+# Deep Learning con Python (Parte 3): herramientas de desarrollo y CI.
+# Se instala junto con requirements.txt, después de requirements-cpu.txt.
+pytest>=8

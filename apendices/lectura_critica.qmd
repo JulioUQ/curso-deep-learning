@@ -1,0 +1,262 @@
+---
+title: "Lectura crítica de artículos"
+---
+
+Leer un artículo de *deep learning* no es comprobar si el modelo «funciona»,
+sino entender **qué pregunta responde**, **qué aporta de nuevo** y **cuánto
+apoyan sus experimentos lo que afirma**. Esta guía propone seis preguntas que
+sirven para cualquier artículo empírico y las aplica al artículo que presentó
+el Transformer [@vaswani2017attention], la arquitectura que estudiamos en el
+[Módulo 5](../notebooks/05_transformadores/teoria.qmd).
+
+## Una guía en seis preguntas
+
+| Pregunta | Qué buscar en el artículo | Señales de alerta |
+|---|---|---|
+| 1. ¿Qué pregunta responde? | El problema, dicho con tus palabras en una frase, y la tarea concreta en la que se mide | Una pregunta general («mejorar el lenguaje») medida en una tarea muy concreta |
+| 2. ¿Cuál es la contribución? | Qué parte es nueva y qué parte se toma de trabajos anteriores | Ideas propias y técnicas conocidas presentadas sin distinguir |
+| 3. ¿Con qué se compara? | Los modelos de referencia, de dónde salen sus cifras y en qué condiciones se obtuvieron | Comparadores con otros datos, otro preprocesamiento u otro presupuesto, sin decirlo |
+| 4. ¿Cómo se hicieron los experimentos? | Datos, particiones, métricas, hiperparámetros, qué se eligió con qué conjunto, hardware | Decisiones tomadas con la prueba; ajustes solo para el método propio |
+| 5. ¿Qué evidencia hay de cada afirmación? | Para cada afirmación, el experimento que la apoya y su tamaño de efecto | Diferencias pequeñas de una sola ejecución, sin variabilidad |
+| 6. ¿Qué límites tiene? | Qué no se probó y en qué condiciones podría no cumplirse | Conclusiones generales a partir de una tarea, unos datos o una escala |
+
+Al terminar, conviene escribir dos listas separadas: **lo que el artículo
+afirma** y **lo que tú puedes comprobar** con tus datos, tu código o tu
+presupuesto.
+
+## Aplicación: «Attention Is All You Need»
+
+**Ficha.** Ashish Vaswani, Noam Shazeer, Niki Parmar, Jakob Uszkoreit, Llion
+Jones, Aidan N. Gomez, Łukasz Kaiser e Illia Polosukhin, «Attention Is All You
+Need», *Advances in Neural Information Processing Systems 30* (NIPS 2017),
+pp. 5998–6008. La versión de las actas está en la
+[página del artículo en NeurIPS](https://papers.nips.cc/paper/2017/hash/3f5ee243547dee91fbd053c1c4a845aa-Abstract.html),
+y el preprint público, en arXiv con el identificador
+[1706.03762](https://arxiv.org/abs/1706.03762).
+
+::: {.callout-note appearance="simple"}
+## Qué versión leer
+
+Esta guía sigue la **versión de las actas** y su numeración de secciones. El
+preprint de arXiv se revisó después varias veces: su última versión da una
+cifra algo distinta en la traducción del inglés al francés (41,8 BLEU en lugar
+de 41,0) y añade un experimento de análisis sintáctico del inglés
+(*constituency parsing*) que las actas no contienen. Además, el resumen que
+muestra la página de NeurIPS no coincide con el del PDF de las actas: da
+otras cifras (27,5 y 41,1 BLEU). Antes de citar una cifra, comprueba de qué
+versión sale.
+:::
+
+### 1. La pregunta
+
+La tarea del artículo es la **traducción automática**: convertir una frase de
+una lengua en otra, una tarea de transducción de secuencias. En 2017, los
+mejores sistemas usaban redes recurrentes o convolucionales con un codificador
+y un decodificador, unidos por un mecanismo de atención. El artículo pregunta
+si se puede **prescindir por completo de la recurrencia y de las
+convoluciones**, con un modelo basado solo en atención, sin perder calidad y
+entrenando más deprisa gracias a que el cálculo se paraleliza mejor.
+
+Es una pregunta sobre **calidad y coste a la vez**. Leerla así evita dos
+errores: tomar el artículo como una prueba de que la atención «entiende» el
+lenguaje, o como una comparación entre arquitecturas en igualdad de
+presupuesto.
+
+### 2. La contribución
+
+Con nuestras palabras, el artículo aporta:
+
+- **Una arquitectura completa**, el Transformer: un codificador y un
+  decodificador hechos de bloques con autoatención multicabeza y una red
+  interna por posición, con conexiones residuales y normalización (sección 3).
+- **La atención de producto escalar escalado** y su versión **multicabeza**,
+  con la división por $\sqrt{d_k}$ que vimos en el
+  [Módulo 5](../notebooks/05_transformadores/teoria.qmd#consultas-claves-y-valores).
+- **Una codificación posicional sinusoidal** para que el modelo pueda usar el
+  orden (sección 3.5), con la alternativa de posiciones aprendidas.
+- **Un análisis del coste** de la autoatención frente a las capas recurrentes y
+  convolucionales: operaciones por capa, operaciones que no se pueden
+  paralelizar y longitud del camino entre dos posiciones lejanas (sección 4).
+
+La atención como tal no es nueva: los modelos de traducción anteriores ya la
+usaban para unir el codificador y el decodificador. Tampoco lo son las
+conexiones residuales, la normalización por capas, Adam o el *dropout*. Lo
+nuevo es **construir el modelo entero con atención** y mostrar que, con las
+piezas bien combinadas, basta.
+
+### 3. Los comparadores
+
+- **Traducción (sección 6.1).** El Transformer se compara con los mejores
+  sistemas publicados en las mismas tareas: modelos recurrentes,
+  convolucionales y de mezcla de expertos, solos y en conjuntos (*ensembles*).
+  Las cifras de los comparadores **proceden de sus propios artículos**: no se
+  volvieron a entrenar con el mismo hardware ni con el mismo preprocesamiento.
+- **Variaciones del propio modelo (sección 6.2).** El modelo base se modifica
+  de una en una: número de cabezas, dimensión de las claves, tamaño del
+  modelo, *dropout* y tipo de codificación posicional. Funcionan como
+  **ablaciones**: aíslan qué aporta cada pieza.
+
+Falta una referencia sencilla del estilo de las del curso, pero en traducción
+el estado del arte publicado hace ese papel: la pregunta es si el Transformer
+lo alcanza o lo supera.
+
+### 4. El protocolo experimental
+
+- **Datos.** Dos tareas públicas de WMT 2014: inglés a alemán, con unos
+  4,5 millones de pares de frases, e inglés a francés, con unos 36 millones.
+  Los textos se dividen en subpalabras con un vocabulario de unas 37 000 y
+  32 000 unidades.
+- **Particiones.** Las cifras principales se dan en el conjunto de prueba
+  estándar de la tarea (newstest2014). Las variaciones del modelo se miden en
+  el de desarrollo (newstest2013), y con él se eligen también los parámetros
+  de la búsqueda de traducciones: el tamaño del haz y la penalización por
+  longitud.
+- **Métrica.** BLEU, que compara las traducciones generadas con traducciones
+  de referencia contando fragmentos de palabras en común. Las variaciones
+  informan también de la perplejidad en desarrollo.
+- **Entrenamiento.** Adam, con una tasa de aprendizaje que sube durante los
+  primeros 4000 pasos y después baja; *dropout* y suavizado de etiquetas como
+  regularización; promedio de los últimos pesos guardados para obtener el
+  modelo final.
+- **Hardware y coste.** Una máquina con ocho GPU: unas 12 horas para el modelo
+  base y 3,5 días para el grande. El coste de cada sistema se **estima** en
+  operaciones de coma flotante multiplicando el tiempo de entrenamiento, el
+  número de GPU y una capacidad supuesta para cada modelo de GPU.
+
+Lo que no aparece: repeticiones con distintas semillas, medidas de
+variabilidad de BLEU ni un reentrenamiento de los comparadores en las mismas
+condiciones.
+
+### 5. La evidencia
+
+- **Calidad en traducción.** En inglés a alemán, el modelo grande obtiene
+  28,4 BLEU, más de 2 puntos por encima de los mejores resultados publicados,
+  conjuntos incluidos; el modelo base también los supera. En inglés a francés,
+  el modelo grande obtiene 41,0 BLEU, el mejor resultado de un modelo único en
+  ese momento. Es una evidencia sólida para la pregunta: tareas estándar,
+  conjunto de prueba estándar y diferencias grandes frente al estado del arte.
+- **Coste.** El artículo estima que alcanza esos resultados con una fracción
+  del coste de entrenamiento de los comparadores. La conclusión cualitativa es
+  convincente, pero las cifras son **estimaciones**, no medidas en las mismas
+  máquinas.
+- **Ablaciones.** Una sola cabeza empeora el resultado, y demasiadas también;
+  reducir la dimensión de las claves perjudica; los modelos más grandes y el
+  *dropout* ayudan. Cambiar las posiciones sinusoidales por **posiciones
+  aprendidas** da resultados casi idénticos. Son diferencias de décimas de BLEU
+  en desarrollo, de una sola ejecución cada una.
+- **Interpretabilidad.** El artículo sugiere que la autoatención podría dar
+  modelos más interpretables y muestra ejemplos de mapas de atención. Es una
+  observación cualitativa sobre ejemplos escogidos, no un experimento.
+
+### 6. Los límites
+
+- **Una tarea, dos pares de lenguas.** Las dos traducciones parten del inglés y
+  usan muchos datos. El artículo no prueba qué ocurre con pocos datos ni con
+  otras tareas; aplicarlo a otras tareas y modalidades queda como trabajo
+  futuro.
+- **Sin variabilidad.** Sin repeticiones, las diferencias pequeñas de las
+  ablaciones (por ejemplo, entre posiciones sinusoidales y aprendidas) no se
+  pueden distinguir del azar del entrenamiento.
+- **El coste crece con la longitud.** La autoatención compara todas las
+  posiciones entre sí, así que su coste crece con el cuadrado de la longitud
+  de la secuencia. El artículo lo reconoce en la sección 4 y propone, como
+  trabajo futuro, restringir la atención a un vecindario.
+- **No se prueba quitar las posiciones.** La ablación compara dos formas de
+  dar posiciones, no un modelo con posiciones frente a uno sin ellas.
+- **Los pesos de atención no son explicaciones.** Que unas cabezas parezcan
+  seguir la sintaxis no demuestra que la predicción dependa de ellas. Trabajos
+  posteriores, como @jain2019attention, mostraron que pesos de atención muy
+  distintos pueden dar las mismas predicciones. El
+  [Módulo 5](../notebooks/05_transformadores/teoria.qmd#qué-dicen-y-qué-no-dicen-los-pesos-de-atención)
+  insiste en la misma cautela.
+
+## La tarea del artículo y la del Módulo 5
+
+En la [práctica del Módulo 5](../notebooks/05_transformadores/practica.ipynb)
+usamos la misma idea en otra tarea, a otra escala:
+
+| | Artículo | Módulo 5 |
+|---|---|---|
+| Tarea | Traducir frases: generar una secuencia a partir de otra | Clasificar partes de mantenimiento en dos clases |
+| Arquitectura | Codificador y decodificador, seis bloques cada uno; el decodificador usa la máscara causal | Solo codificador, un bloque, máscara de relleno y media de los tokens válidos |
+| Tamaño | Decenas de millones de parámetros (modelo base) | Unos diez mil parámetros |
+| Datos | Millones de pares de frases reales | 1600 partes sintéticos de diez plantillas |
+| Métrica | BLEU sobre la prueba estándar | F1 macro, con tres semillas |
+| Partición | Conjuntos de desarrollo y prueba de la tarea | Cada plantilla entera en una sola partición |
+
+Por eso las cifras de un lado no dicen nada sobre las del otro. Lo que sí se
+traslada son los **mecanismos** (consultas, claves y valores, cabezas,
+posiciones, máscaras) y las **preguntas de evaluación**.
+
+### Con y sin posiciones: qué se puede observar
+
+El artículo compara dos maneras de dar posiciones; el Módulo 5 compara
+**tener posiciones o no tenerlas**, con todo lo demás igual
+([práctica del Módulo 5](../notebooks/05_transformadores/practica.ipynb#con-y-sin-información-posicional)).
+Esa comparación permite observar tres cosas:
+
+1. **Una propiedad del modelo, comprobada antes de entrenar.** Sin posiciones,
+   desordenar los tokens de un parte no cambia la salida del Transformer; con
+   posiciones, sí. Es la invariancia al orden que explica la
+   [teoría](../notebooks/05_transformadores/teoria.qmd#codificación-posicional).
+2. **Lo que el modelo puede representar.** En las plantillas de orden, `T02` y
+   `T09`, las dos formas de cada parte tienen exactamente las mismas palabras y
+   etiquetas opuestas. En el **entrenamiento**, el Transformer sin posiciones
+   se queda entre 0,566 y 0,599 de exactitud en esas plantillas, cerca del
+   azar; con posiciones llega a 0,948, 0,683 y 1,000 según la semilla.
+3. **Que la validación no mide el efecto del orden.** En validación, la
+   diferencia entre las dos versiones es pequeña y no tiene la misma dirección
+   en todas las semillas.
+
+### Qué queda sin comprobar
+
+La partición por plantilla, fijada antes de entrenar, dejó **las dos
+plantillas de orden en el entrenamiento**. Ni la validación ni la prueba
+contienen pares que solo se distingan por el orden. Por eso el curso no puede
+decir si la codificación posicional ayuda a **generalizar a frases nuevas
+cuyo sentido depende del orden**: solo muestra que permite ajustar las que ya
+ha visto.
+
+El [proyecto integrador](../notebooks/07_proyecto_integrador/practica.ipynb#tarea-5.-partes-escritos-módulo-5)
+aporta un dato parcial: allí los partes se reparten por máquina, así que `T02`
+y `T09` aparecen en validación, y el Transformer acierta el 85,6 % de esos
+partes frente al 66,1 % de TF-IDF. Pero son plantillas que también estaban en
+el entrenamiento: mide frases nuevas de plantillas conocidas, no plantillas
+nuevas. Para responder a la pregunta haría falta reservar para la evaluación
+al menos una plantilla de orden que el entrenamiento no contenga.
+
+## Lo que afirma el artículo y lo que puedes comprobar en el Módulo 5
+
+| Afirmación del artículo | ¿Se puede comprobar en la práctica? | Qué se observa |
+|---|---|---|
+| Un modelo basado solo en atención alcanza el estado del arte en traducción | No: otra tarea, otra escala y datos sintéticos | — |
+| La atención multicabeza mejora a una sola cabeza | No directamente: la práctica usa cuatro cabezas y no las varía | Se puede plantear como ejercicio con las mismas semillas y particiones |
+| Las posiciones aprendidas y las sinusoidales dan resultados casi iguales | No: la práctica solo usa sinusoidales | Se puede plantear como ejercicio; con tres semillas, la variación entre ellas sería la referencia |
+| La autoatención necesita alguna información de posición para usar el orden | Sí, de forma indirecta | Sin posiciones, la salida no cambia al desordenar los tokens, y el ajuste a `T02` y `T09` se queda cerca del azar |
+| Los mapas de atención reflejan estructura de las frases | Solo como observación | Los pesos cambian entre dos frases con las mismas palabras, pero no muestran por qué el modelo decide |
+
+## Preguntas para leer el artículo
+
+Puedes contestarlas con la versión de las actas en la mano:
+
+1. ¿Qué tarea resuelve el artículo y qué datos usa? ¿Cuántos pares de frases
+   tiene cada tarea?
+2. ¿Qué piezas del Transformer son nuevas y cuáles se toman de trabajos
+   anteriores?
+3. ¿Por qué se divide el producto escalar por $\sqrt{d_k}$? ¿El artículo lo
+   demuestra con un experimento o lo presenta como una sospecha razonada?
+4. ¿Para qué sirve la máscara del decodificador? ¿Por qué el Módulo 5 no la
+   necesita?
+5. ¿Qué tres criterios usa la sección 4 para comparar la autoatención con las
+   capas recurrentes y convolucionales? ¿En qué caso es más cara la
+   autoatención?
+6. ¿Con qué conjunto se eligen el tamaño del haz y la penalización por
+   longitud? ¿Y con cuál se miden las variaciones del modelo?
+7. ¿De dónde salen las cifras de los comparadores? ¿Cómo se estima el coste de
+   entrenamiento de cada sistema?
+8. ¿Qué variaciones del modelo empeoran el resultado y cuáles lo dejan casi
+   igual? ¿Qué tamaño tienen esas diferencias?
+9. ¿Por qué eligen las posiciones sinusoidales si las aprendidas dan casi lo
+   mismo? ¿Qué experimento haría falta para comprobar ese motivo?
+10. ¿Qué afirmación del artículo se apoya solo en ejemplos escogidos? ¿Qué
+    experimento la pondría a prueba?

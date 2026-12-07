@@ -1,0 +1,125 @@
+project:
+  type: book
+  output-dir: _book
+  # Páginas que se renderizan, declaradas una a una: el libro no debe incluir
+  # nada del material original del repositorio (carpetas «Módulo *»,
+  # Referencias/ y utils/) ni otros archivos sueltos. Cada página nueva se
+  # añade aquí y en book.chapters (o book.appendices) en el mismo cambio.
+  render:
+    - index.qmd
+    - notebooks/01_fundamentos_redes/teoria.qmd
+    - notebooks/01_fundamentos_redes/practica.ipynb
+    - notebooks/02_entrenamiento_redes/teoria.qmd
+    - notebooks/02_entrenamiento_redes/practica.ipynb
+    - notebooks/03_redes_convolucionales/teoria.qmd
+    - notebooks/03_redes_convolucionales/practica.ipynb
+    - notebooks/04_redes_recurrentes/teoria.qmd
+    - notebooks/04_redes_recurrentes/practica.ipynb
+    - notebooks/05_transformadores/teoria.qmd
+    - notebooks/05_transformadores/practica.ipynb
+    - notebooks/06_modelos_generativos/teoria.qmd
+    - notebooks/06_modelos_generativos/practica.ipynb
+    - notebooks/07_proyecto_integrador/practica.ipynb
+    - apendices/que_arquitectura_usar.qmd
+    - apendices/lectura_critica.qmd
+    - apendices/datos_planta.qmd
+    - apendices/ampliaciones.qmd
+    - apendices/notacion.qmd
+    - apendices/glosario.qmd
+  # Solo se copian como recursos los archivos declarados aquí y los que
+  # enlazan las páginas renderizadas; el material original no se declara.
+  resources:
+    - assets/curso.js   # cuestionarios y progreso, cargado por navegacion.html
+
+lang: es
+
+book:
+  title: "Deep Learning con Python"
+  author: "Julio Úbeda Quesada"
+  date: today
+  page-navigation: true
+  repo-url: "https://github.com/JulioUQ/curso-deep-learning"
+  # «edit» queda fuera hasta que las páginas existan en main: el enlace de
+  # edición apunta a main y daría 404. Restaurar como [edit, issue] tras
+  # fusionar en main la primera página publicada.
+  repo-actions: [issue]
+  sidebar:
+    logo: assets/logo.svg
+    logo-alt: "Logotipo del curso: una red neuronal de tres capas con un camino resaltado de la entrada a la salida"
+    collapse-level: 1
+  # El libro completo: la portada, los Módulos 1 a 6, el proyecto integrador
+  # y los seis apéndices. Misma estructura que la Parte 2: «part» numerada
+  # con un espacio de no separación tras el número (styles.css pinta la
+  # primera letra como insignia), el proyecto como parte sin número y los
+  # apéndices en book.appendices. El menú solo enlaza a páginas que existen.
+  chapters:
+    - href: index.qmd
+      text: "Inicio"
+    - part: "1 Fundamentos de las redes neuronales"
+      chapters:
+        - href: notebooks/01_fundamentos_redes/teoria.qmd
+          text: "Teoría"
+        - href: notebooks/01_fundamentos_redes/practica.ipynb
+          text: "Práctica"
+    - part: "2 Entrenamiento y regularización"
+      chapters:
+        - href: notebooks/02_entrenamiento_redes/teoria.qmd
+          text: "Teoría"
+        - href: notebooks/02_entrenamiento_redes/practica.ipynb
+          text: "Práctica"
+    - part: "3 Redes convolucionales"
+      chapters:
+        - href: notebooks/03_redes_convolucionales/teoria.qmd
+          text: "Teoría"
+        - href: notebooks/03_redes_convolucionales/practica.ipynb
+          text: "Práctica"
+    - part: "4 Secuencias y redes recurrentes"
+      chapters:
+        - href: notebooks/04_redes_recurrentes/teoria.qmd
+          text: "Teoría"
+        - href: notebooks/04_redes_recurrentes/practica.ipynb
+          text: "Práctica"
+    - part: "5 Atención y transformadores"
+      chapters:
+        - href: notebooks/05_transformadores/teoria.qmd
+          text: "Teoría"
+        - href: notebooks/05_transformadores/practica.ipynb
+          text: "Práctica"
+    - part: "6 Modelos generativos"
+      chapters:
+        - href: notebooks/06_modelos_generativos/teoria.qmd
+          text: "Teoría"
+        - href: notebooks/06_modelos_generativos/practica.ipynb
+          text: "Práctica"
+    - part: "Proyecto integrador"
+      chapters:
+        - href: notebooks/07_proyecto_integrador/practica.ipynb
+          text: "Mantenimiento correctivo en 24 horas"
+  appendices:
+    - href: apendices/que_arquitectura_usar.qmd
+      text: "¿Qué arquitectura usar?"
+    - href: apendices/lectura_critica.qmd
+      text: "Lectura crítica"
+    - href: apendices/datos_planta.qmd
+      text: "Datos de la planta"
+    - href: apendices/ampliaciones.qmd
+      text: "Ampliaciones"
+    - href: apendices/notacion.qmd
+      text: "Notación"
+    - href: apendices/glosario.qmd
+      text: "Glosario"
+
+format:
+  html:
+    theme: cosmo
+    toc: true
+    number-sections: true
+    code-fold: true
+    css: styles.css
+    include-after-body: assets/navegacion.html
+
+execute:
+  freeze: auto
+
+# Fuentes citadas en los apéndices, con [@clave], como en la Parte 2.
+bibliography: references.bib
