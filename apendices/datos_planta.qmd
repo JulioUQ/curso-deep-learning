@@ -1,0 +1,374 @@
+---
+title: "Datos de la planta sintética"
+---
+
+Todas las prácticas del curso usan datos de una **planta industrial
+sintética**: un simulador sencillo que genera, en memoria y con una semilla
+explícita, tablas de máquinas, imágenes de inspección, series de sensores y
+partes de mantenimiento escritos. No hay nada que descargar, ninguna
+credencial y ningún conjunto de datos guardado en el repositorio: cada
+cuaderno genera lo que necesita al ejecutarse.
+
+Este apéndice es el contrato de esos datos. Describe qué representa cada fila,
+sus claves, sus columnas con unidades y tipos, cómo se definen las etiquetas,
+qué ruido se ha introducido a propósito y cómo deben repartirse las
+observaciones entre entrenamiento, validación y prueba.
+
+::: {.callout-warning}
+## Un simulador no es una planta
+
+Las relaciones del simulador se han elegido para que los modelos tengan algo
+que aprender y para que ciertos errores (repartir mal las particiones, usar
+información futura) se noten. No proceden de mediciones reales. Lo que
+concluyas con estos datos sirve para comparar procedimientos dentro del curso;
+**no permite concluir cómo funciona una planta real** ni qué variables
+anticipan una avería en ella.
+:::
+
+## Cómo se usan
+
+El generador está en el paquete del curso, `dl_toolkit` (carpeta `src/` del
+repositorio). Desde un cuaderno de `notebooks/NN_tema/`:
+
+```python
+import sys
+sys.path.append("../../src")
+
+from dl_toolkit.synthetic_plant import SEMILLA_DESARROLLO, generar_instantanea
+
+datos = generar_instantanea(n=2000, semilla=SEMILLA_DESARROLLO)
+```
+
+Cada modalidad tiene su propia función, para que una práctica solo pague el
+coste de lo que usa:
+
+- **`generar_instantanea`** (Módulos 1 y 2). Cada fila es una máquina en un
+  instante; clave `maquina_id`. Por defecto, 2000 máquinas, en menos de
+  0,1 s.
+- **`generar_imagenes`** (Módulos 3 y 6). Cada fila es una imagen de una
+  pieza; clave `imagen_id`, agrupada por `pieza_id`. Por defecto, 600 piezas
+  con 3 imágenes cada una, en 0,5 s.
+- **`generar_series`** (Módulo 4). Cada fila es una máquina en una hora;
+  clave (`maquina_id`, `instante`). Por defecto, 12 máquinas durante 60 días,
+  en 0,2 s.
+- **`generar_partes`** (Módulo 5). Cada fila es un parte escrito; clave
+  `parte_id`, agrupada por `plantilla_id`. Por defecto, 1600 partes, en menos
+  de 0,1 s.
+- **`generar_proyecto`** (proyecto integrador). Cada fila de la tabla de
+  predicciones es una máquina en una fecha; clave (`maquina_id`,
+  `instante_prediccion`). Por defecto, 30 máquinas durante 60 días, en 0,5 s.
+
+Los tiempos se midieron en un portátil, solo con CPU, y son orientativos.
+
+## Semillas y reproducibilidad
+
+- **Semilla de desarrollo:** `SEMILLA_DESARROLLO = 2026`. Es la que usan por
+  defecto todas las funciones y todas las prácticas.
+- **Misma semilla, mismos datos.** Dos llamadas con los mismos parámetros
+  devuelven exactamente las mismas filas. Con otra semilla se obtiene otra
+  muestra del mismo simulador.
+- **El orden no importa.** Cada modalidad usa su propio flujo aleatorio,
+  derivado de la semilla y de un código fijo de la modalidad. Generar primero
+  las imágenes y después la tabla da los mismos resultados que hacerlo al
+  revés.
+- **Los parámetros forman parte de la muestra.** `generar_instantanea(n=500)`
+  no son las 500 primeras filas de `generar_instantanea(n=2000)`: cambia el
+  tamaño y cambia toda la muestra.
+- **Versiones.** Los valores exactos se han comprobado con NumPy 2.5.5 y
+  pandas 3.1.2. NumPy no garantiza que sus generadores den los mismos números
+  en todas las versiones futuras; las propiedades descritas aquí (esquema,
+  rangos, proporciones, ausencia de información futura) sí deben mantenerse.
+
+## Instantánea tabular (Módulo 1) {#sec-instantanea}
+
+Cada fila es una máquina distinta observada en un mismo instante. La tarea es
+predecir si está **en riesgo**.
+
+| Columna | Unidad, tipo y valores posibles |
+|---|---|
+| `maquina_id` | Texto: `MT00001`, `MT00002`… (único por fila) |
+| `temperatura_c` | °C; decimal con 1 cifra; de 40 a 110 |
+| `vibracion_mm_s` | mm/s (valor eficaz); decimal con 2 cifras; de 0,3 a 20 |
+| `presion_bar` | bar; decimal con 2 cifras; de 2 a 10 |
+| `carga_pct` | % de la capacidad nominal; decimal con 1 cifra; de 20 a 100 |
+| `horas_desde_mantenimiento` | h; entero; de 0 a 720 |
+| `antiguedad_anios` | años; decimal con 1 cifra; de 0,5 a 20 |
+| `en_riesgo` | Entero: 0 (no) o 1 (sí) |
+
+: Esquema de `generar_instantanea`. Los seis predictores son las columnas de la segunda a la séptima. {.striped}
+
+**Cómo se forma la etiqueta.** La probabilidad de riesgo depende de los
+valores reales de la máquina de cuatro formas no lineales:
+
+- un umbral en la temperatura, que solo pesa por encima de lo habitual;
+- una interacción entre vibración y carga;
+- un efecto en U de la presión, con riesgo tanto por defecto como por exceso;
+- un efecto que se acelera con las horas desde el último mantenimiento.
+
+La antigüedad tiene un efecto pequeño. Después, la etiqueta se **sortea** con
+esa probabilidad: dos máquinas idénticas pueden recibir etiquetas distintas.
+
+**Lo que se obtiene con la semilla de desarrollo.** Con 2000 filas hay 1230
+máquinas sin riesgo y 770 en riesgo (38,5 %). En una partición interna 70/30
+de esos datos, el área bajo la curva ROC (AUC) es:
+
+- 0,500 para la referencia, que predice siempre la clase mayoritaria;
+- 0,744 para una regresión logística;
+- 0,875 para un perceptrón multicapa pequeño.
+
+Ningún predictor por sí solo pasa de 0,69. Estas cifras son una comprobación
+de que hay señal, no resultados del Módulo 1: la práctica los obtendrá con su
+propio protocolo.
+
+## Imágenes de inspección (Módulos 3 y 6) {#sec-imagenes}
+
+`generar_imagenes` devuelve un `LoteImagenes` con dos campos alineados fila a
+fila:
+
+- `imagenes`: array `float32` de forma `(N, 1, 32, 32)`, un canal en el
+  formato de PyTorch, con valores entre 0 y 1;
+- `metadatos`: una tabla con una fila por imagen.
+
+| Columna | Tipo | Significado |
+|---|---|---|
+| `imagen_id` | texto | `PZ00001-v0`, `PZ00001-v1`… |
+| `pieza_id` | texto | Pieza fotografiada; agrupa la original y sus variantes |
+| `variante` | entero | 0 para la imagen original; 1, 2… para las variantes |
+| `es_original` | lógico | `True` solo en la variante 0 |
+| `defecto` | texto | `sin_defecto`, `grieta` o `mancha` |
+
+: Metadatos de las imágenes. {.striped}
+
+Cada pieza tiene una imagen original y, por defecto, dos variantes: la misma
+imagen girada, reflejada, desplazada, con otro brillo y otro ruido. Las clases
+están equilibradas entre las piezas originales (200 por clase con los valores
+por defecto).
+
+Una variante es la misma pieza vista de otra forma. Si una variante cae en
+entrenamiento y otra en prueba, la prueba deja de medir piezas nuevas.
+**Todas las imágenes de una pieza deben ir a la misma partición.**
+
+## Series de sensores (Módulo 4) {#sec-series}
+
+`generar_series` devuelve una tabla en formato largo: una fila por máquina
+(`MS001`, `MS002`…) y hora. Está ordenada por `maquina_id` y, dentro de cada
+máquina, por `instante`, sin huecos ni horas repetidas. El reloj simulado
+empieza el lunes 5 de enero de 2026 a las 00:00; las fechas son ficticias.
+
+| Columna | Unidad | Tipo |
+|---|---|---|
+| `maquina_id` | — | texto |
+| `instante` | fecha y hora (cada hora en punto) | fecha |
+| `temperatura_c` | °C | decimal |
+| `vibracion_mm_s` | mm/s (valor eficaz) | decimal |
+| `presion_bar` | bar | decimal |
+| `carga_pct` | % de la capacidad nominal | decimal |
+
+: Esquema de `generar_series`. {.striped}
+
+Detrás de cada máquina hay un estado de **degradación** que no se observa
+directamente:
+
+- crece con el uso, más deprisa con carga alta y en las máquinas más antiguas;
+- empuja hacia arriba la temperatura y la vibración y hacia abajo la presión;
+- la carga sigue un ciclo diario.
+
+Cuando hay un mantenimiento, la degradación vuelve a un valor bajo. Por eso
+las señales muestran caídas bruscas, que forman parte de la serie y no son
+errores.
+
+## Partes de mantenimiento (Módulo 5) {#sec-partes}
+
+| Columna | Tipo | Significado |
+|---|---|---|
+| `parte_id` | texto | `PT00001`… |
+| `plantilla_id` | texto | Plantilla de la que procede el texto, de `T01` a `T10` |
+| `texto` | texto | Parte breve en español |
+| `requiere_intervencion` | entero | 1 si el parte describe un problema pendiente; 0 si no |
+
+: Esquema de `generar_partes`. {.striped}
+
+Cada plantilla tiene dos formas con casi las mismas palabras y etiquetas
+opuestas. A veces cambia una negación:
+
+> «Se revisa el filtro: hay holgura.» (1) frente a «Se revisa el filtro: no hay holgura.» (0)
+
+Otras veces cambia el orden de los hechos y **no** cambia ninguna palabra:
+
+> «Primero se ajustó la bomba y después apareció ruido metálico.» (1) frente a
+> «Primero apareció ruido metálico y después se ajustó la bomba.» (0)
+
+Los componentes, los síntomas y las coletillas («Turno de noche.», «Sin
+otras incidencias.») se sortean. Las clases quedan casi equilibradas: con la
+semilla de desarrollo, 829 partes con 0 y 771 con 1.
+
+Un modelo que solo cuenta palabras no puede distinguir las dos formas de las
+plantillas de orden (`T02` y `T09`). Además, aprende reglas como «"no" indica
+que no hay problema», que fallan en `T07` («…y no se ha corregido»). Para
+medir si un modelo generaliza a frases nuevas, y no a plantillas ya vistas,
+**cada plantilla debe ir entera a una sola partición**.
+
+## Proyecto integrador {#sec-proyecto}
+
+`generar_proyecto` simula un conjunto de máquinas (`MP001`, `MP002`…) durante
+`n_dias` días a partir de un **único estado de degradación compartido**. De él
+salen a la vez las señales, los partes, las inspecciones y las averías, así
+que todas las fuentes usan los mismos `maquina_id`. El resultado, un
+`Proyecto`, tiene seis tablas:
+
+- **`sensores`**: una fila por máquina y hora, con las columnas de
+  `generar_series`.
+- **`partes`**: una fila por parte escrito, con `parte_id`, `maquina_id`,
+  `instante_registro`, `plantilla_id`, `texto` y `requiere_intervencion`.
+- **`inspecciones`**: una fila por inspección de una pieza, con
+  `inspeccion_id`, `maquina_id`, `instante`, `pieza_id` y `defecto`.
+- **`imagenes`**: array `float32` de forma `(N, 1, 32, 32)`, alineado fila a
+  fila con `inspecciones`.
+- **`eventos`**: una fila por mantenimiento, con `maquina_id`, `instante` y
+  `tipo` (`preventivo` o `correctivo`).
+- **`predicciones`**: una fila por máquina y fecha de predicción, con
+  `maquina_id`, `instante_prediccion` y la etiqueta `correctivo_24h`.
+
+### La etiqueta
+
+Las **fechas de predicción** son las 06:00 de cada día, desde el tercero hasta
+el penúltimo, para que siempre haya al menos 48 horas de historia y 24 horas
+de futuro simulado.
+
+La etiqueta `correctivo_24h` de una máquina en una fecha `t` vale 1 si esa
+máquina tiene un mantenimiento **correctivo** en el intervalo
+(`t`, `t` + 24 h], y 0 en otro caso. Los preventivos no cuentan. La etiqueta
+se calcula solo con la tabla `eventos`, mediante `etiquetar_correctivo_24h`.
+
+### Qué se puede usar en cada fecha
+
+En una fecha de predicción `t` solo están disponibles:
+
+- las medidas de `sensores` con `instante` ≤ `t`;
+- los `partes` con `instante_registro` ≤ `t`;
+- las `inspecciones` (y sus imágenes) con `instante` ≤ `t`.
+
+La tabla `eventos` **no es un predictor**: describe el futuro que se quiere
+predecir. Tres decisiones del simulador evitan que la información futura se
+cuele en esas fuentes:
+
+- **Las medidas no dependen del futuro.** Las señales de una hora dependen
+  solo de la degradación hasta esa hora. Simular más días no cambia nada de lo
+  ya simulado.
+- **Los eventos ocurren entre dos medidas.** Un evento de la hora `h` ocurre
+  después de su medida y se registra a las `h`:30. Por eso nunca coincide con
+  una fecha de predicción.
+- **Los partes de avería son posteriores a la avería.** Los partes que
+  describen una reparación (plantillas `R01` y `R02`) se registran entre 1 y
+  6 horas después del evento correctivo. En una fecha anterior a la avería
+  todavía no existen.
+
+**Lo que se obtiene con la semilla de desarrollo** (30 máquinas y 60 días):
+
+- 43 200 medidas, 1304 partes y 898 inspecciones;
+- 119 correctivos y 54 preventivos;
+- 1710 filas de `predicciones`, de las que 116 tienen etiqueta 1 (6,8 %).
+
+Medida a medida, la señal de un sensor en `t` alcanza un AUC de entre 0,82 y
+0,84: hay señal, pero no basta una regla trivial.
+
+### Lote de desarrollo y lote final
+
+El [proyecto integrador](../notebooks/07_proyecto_integrador/practica.ipynb)
+usa dos lotes del mismo simulador, con el mismo calendario: 60 días desde el
+5 de enero de 2026, con fechas de predicción del 7 de enero al 4 de marzo
+(57 por máquina).
+
+- **Lote de desarrollo.** Semilla 2026 y 120 máquinas (`MP001` a `MP120`):
+  6840 filas de `predicciones`, 448 de ellas con etiqueta 1. Todo el trabajo
+  (variables, modelos, combinación y regla de alertas) se hace con él. Se
+  reparte **por máquina**, con una permutación de semilla 2026: 80 máquinas a
+  entrenamiento (4560 filas, 289 positivas) y 40 a validación (2280 filas,
+  159 positivas). Las dos particiones **comparten el mismo periodo**: lo que
+  no cruza la frontera es la máquina, no la fecha.
+- **Lote final.** Semilla 3031 y 40 máquinas nuevas, renombradas de `MF001` a
+  `MF040` para que no se confundan con las de desarrollo: 2280 filas, 136 de
+  ellas con etiqueta 1. Su semilla, su tamaño y su prefijo se fijaron antes
+  de generarlo, junto con el procedimiento completo, y se evaluó una sola vez.
+
+Este protocolo no es el corte cronológico del Módulo 4 (ver
+[Particiones](#particiones)): mide si el procedimiento sirve para **máquinas
+nuevas del mismo simulador y del mismo periodo**, no si se mantiene cuando
+pasa el tiempo. El orden temporal se respeta **dentro de cada fila**: sus
+variables solo usan datos de instante ≤ `t`.
+
+**Comprobación por truncamiento.** El proyecto lo verifica en una muestra:
+elige al azar 60 filas de validación y, para cada una, recorta los sensores,
+las inspecciones y los partes de su máquina a instante ≤ `t` (los partes, por
+`instante_registro`). Con esas tablas cortadas recalcula, con una
+implementación lenta y directa, la ventana de sensores de 48 horas y la
+última inspección y el último parte de las 72 horas previas, y comprueba que
+coinciden con las variables calculadas a partir de las tablas completas. Las
+60 filas coinciden. Es una comprobación por muestreo de cómo se construyen las
+variables con los datos del simulador, no una prueba sobre todas las filas ni
+sobre registros reales, cuyos retrasos habría que comprobar aparte.
+
+## Particiones
+
+Las funciones del módulo `dl_toolkit.splits` aplican cada regla, y sus
+comprobaciones detienen la práctica con un error si la regla no se cumple:
+
+- **Instantánea.** Las filas son máquinas independientes: basta una partición
+  aleatoria, estratificada por la clase.
+- **Imágenes.** Una pieza y todas sus variantes van a la misma partición:
+  `particion_por_grupos` y `comprobar_grupos_disjuntos`, con `pieza_id`.
+- **Partes.** Cada plantilla va a una sola partición: las mismas funciones,
+  con `plantilla_id`.
+- **Series (Módulo 4).** Las ventanas se reparten en tramos de tiempo
+  sucesivos, con un hueco entre tramos, y se descartan las que cruzan una
+  frontera: `crear_ventanas`, `particion_cronologica` y
+  `comprobar_ventanas_separadas`.
+- **Proyecto.** El desarrollo se reparte por máquina entre entrenamiento y
+  validación, y ninguna máquina de desarrollo aparece en el lote final:
+  `comprobar_grupos_disjuntos`, con `maquina_id`, en los dos casos.
+
+Las dos reglas responden a preguntas distintas:
+
+- La **partición cronológica del Módulo 4** usa las mismas máquinas en
+  entrenamiento, validación y prueba, en tramos de tiempo sucesivos y con un
+  hueco entre ellos. Mide cómo predice el modelo el futuro de máquinas que ya
+  conoce.
+- El **protocolo del proyecto** usa máquinas distintas en un periodo
+  compartido: entrenamiento y validación cubren las mismas fechas, y el lote
+  final, máquinas nuevas del mismo simulador. Mide si el procedimiento sirve
+  para máquinas que el modelo nunca ha visto. No mide si sigue funcionando
+  meses después: para eso haría falta además un corte en el tiempo.
+
+## Ruido introducido a propósito
+
+- **Ruido de medida.** Los predictores de la instantánea y las señales de los
+  sensores se observan con ruido, así que lo medido no es exactamente el
+  estado real.
+- **Etiquetas sorteadas.** En la instantánea, `en_riesgo` se sortea con una
+  probabilidad. En el proyecto, las averías se sortean con una tasa que crece
+  con la degradación. Ningún modelo puede acertarlas todas: existe un error
+  mínimo que no depende del modelo.
+- **Variación sin significado.** Las variantes de las imágenes cambian giro,
+  reflejo, posición, brillo y ruido, pero no el defecto. Las coletillas de los
+  partes («Turno de mañana.», «Sin otras incidencias.») no cambian la
+  etiqueta.
+- **Componentes y síntomas sorteados.** En los partes del proyecto, el
+  componente y el síntoma no siguen a la degradación; solo la forma del parte
+  (problema o no) depende de ella.
+
+## Limitaciones
+
+- **Todo es una simplificación.** Las relaciones son funciones sencillas
+  elegidas para enseñar; una planta real tiene más variables, sensores que
+  fallan, datos ausentes y cambios de comportamiento.
+- **No hay datos ausentes, valores imposibles ni errores de registro.** Las
+  prácticas no enseñan a limpiar datos; eso se trató en la Parte 2.
+- **Los textos son poco variados.** Proceden de diez plantillas con
+  vocabulario cerrado. Sirven para estudiar la negación y el orden, no para
+  medir la comprensión del lenguaje.
+- **Las imágenes son muy pequeñas.** Son de 32 × 32 píxeles en escala de
+  grises y tienen dos tipos de defecto dibujados por el simulador.
+- **Las fechas son ficticias.** No hay estacionalidad semanal ni anual, solo
+  un ciclo diario de carga.
+- **Las cifras de este apéndice comprueban la señal, no la anticipan.** Los
+  resultados de cada práctica se obtendrán con su propio protocolo.

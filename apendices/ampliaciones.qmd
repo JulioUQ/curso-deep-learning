@@ -1,0 +1,266 @@
+---
+title: "Ampliaciones"
+---
+
+El curso se queda a propósito en redes pequeñas, entrenadas desde cero en una
+CPU, sin descargas ni credenciales. Este apéndice orienta hacia cuatro
+ampliaciones habituales en la práctica profesional: **aprendizaje por
+transferencia**, **ajuste de modelos preentrenados**, **destilación** y
+**búsqueda de hiperparámetros**. Para cada una indica qué módulo la prepara,
+qué cambiaría en el experimento y qué hay que verificar antes de empezar.
+
+::: {.callout-warning appearance="simple"}
+## Fuera del recorrido obligatorio
+
+Nada de este apéndice forma parte de las prácticas ni de su comprobación
+automática: la integración continua del repositorio **no ejecuta ni comprueba
+estas ampliaciones**. No hay cuadernos ni archivos de requisitos para ellas.
+Los fragmentos de código son bloques de texto, no celdas: Quarto no los
+ejecuta al construir el libro, y pueden necesitar paquetes que el entorno del
+curso no instala.
+
+Si pruebas alguna, hazlo en un **entorno virtual aparte**, para no alterar el
+del curso. Antes de descargar pesos, aceptar condiciones de uso o usar una GPU
+en la nube, comprueba las licencias y los permisos que se indican en cada
+sección. No escribas nunca contraseñas ni claves de acceso en un cuaderno.
+:::
+
+## Resumen
+
+- **Aprendizaje por transferencia** (lo prepara el
+  [M3](../notebooks/03_redes_convolucionales/teoria.qmd)). Un extractor de
+  características entrenado con otros datos sustituye a la CNN pequeña.
+  Verificar: `torchvision`, la descarga y la licencia de los pesos y el
+  preprocesamiento que esperan.
+- **Ajuste de un modelo preentrenado** (lo prepara el
+  [M5](../notebooks/05_transformadores/teoria.qmd)). Un Transformer
+  preentrenado, con su propio tokenizador, se ajusta a los partes. Verificar:
+  `transformers`, la descarga del modelo, la licencia de su ficha, el idioma y
+  la GPU, casi necesaria.
+- **Destilación** (la preparan el
+  [M2](../notebooks/02_entrenamiento_redes/teoria.qmd) y el
+  [M5](../notebooks/05_transformadores/teoria.qmd)). Una red pequeña aprende
+  de las probabilidades de un modelo mayor. Verificar: solo el entorno del
+  curso, si el maestro es un modelo del curso.
+- **Búsqueda de hiperparámetros** (la prepara el
+  [M2](../notebooks/02_entrenamiento_redes/teoria.qmd#cómo-comparar-configuraciones)).
+  Muchas configuraciones, elegidas con una regla y un presupuesto fijados.
+  Verificar: el tiempo de cálculo; `scikit-learn` basta y Optuna es opcional.
+
+Las cuatro comparten una regla: **la partición y la prueba no cambian**. Cada
+ampliación se compara con el procedimiento del curso en las mismas
+particiones, con la referencia sencilla de siempre, y la prueba se consulta
+una sola vez, al final.
+
+## Aprendizaje por transferencia
+
+**Idea.** Una red convolucional entrenada con millones de imágenes de otro
+dominio aprende, en sus primeras capas, detectores de bordes, texturas y
+formas que sirven para otras tareas. Se puede **congelar** esa parte y
+entrenar solo una capa final con los datos propios, o descongelar algunas
+capas más. @yosinski2014transferable estudiaron cuánto se transfiere cada capa
+y cómo se degrada la transferencia cuando la tarea original y la nueva se
+parecen poco.
+
+**Qué módulo la prepara.** El [Módulo 3](../notebooks/03_redes_convolucionales/teoria.qmd#piezas-variantes-y-aumento-de-datos):
+formas de los tensores de imagen, filtros, *pooling* y partición por pieza.
+Congelar parámetros usa lo visto sobre gradientes en el
+[Módulo 1](../notebooks/01_fundamentos_redes/teoria.qmd#la-regla-de-la-cadena-y-la-diferenciación-automática).
+
+**Qué cambiaría en el experimento.**
+
+- Las imágenes de la planta tienen **un canal y 32 × 32 píxeles**. Los modelos
+  preentrenados de `torchvision` esperan tres canales, otra resolución y una
+  normalización concreta: hay que repetir el canal y aplicar las
+  transformaciones asociadas a los pesos.
+- La comparación natural es con la [CNN del Módulo 3](../notebooks/03_redes_convolucionales/practica.ipynb),
+  con la misma partición por pieza y las variantes solo en entrenamiento. La
+  pregunta es si unos pesos aprendidos con fotografías ayudan con piezas
+  sintéticas en escala de grises, algo que no está garantizado.
+- El modelo preentrenado tiene muchos más parámetros: el tiempo por época
+  crece mucho, sobre todo si se descongelan capas.
+
+```python
+# Fragmento no ejecutado: necesita torchvision y descargar pesos.
+from torch import nn
+from torchvision.models import resnet18, ResNet18_Weights
+
+# Los pesos se descargan en la primera llamada.
+pesos = ResNet18_Weights.DEFAULT
+modelo = resnet18(weights=pesos)
+# El preprocesamiento que esperan esos pesos.
+preprocesar = pesos.transforms()
+
+# Congelar el extractor de características.
+for parametro in modelo.parameters():
+    parametro.requires_grad = False
+# Nueva capa final: sin defecto, grieta, mancha.
+modelo.fc = nn.Linear(modelo.fc.in_features, 3)
+
+# x: lote de la planta, forma (n, 1, 32, 32), valores entre 0 y 1.
+# Tres canales, y la resolución y la normalización esperadas.
+x3 = preprocesar(x.repeat(1, 3, 1, 1))
+```
+
+**Qué verificar.**
+
+- **Dependencias.** `torchvision`, que no está en los requisitos del curso, en
+  una versión compatible con la de PyTorch instalada.
+- **Descarga y almacenamiento.** Los pesos se descargan a una carpeta de caché
+  la primera vez; hace falta conexión y espacio en disco. Anota el
+  identificador exacto de los pesos usados: el alias `DEFAULT` puede cambiar
+  entre versiones.
+- **Licencia.** La documentación de `torchvision` advierte que los pesos
+  preentrenados pueden tener licencias o condiciones derivadas de los datos
+  con que se entrenaron, y que comprobar si se pueden usar en cada caso es
+  responsabilidad de quien los usa.
+- **Fuentes oficiales.** [Modelos y pesos preentrenados de torchvision](https://docs.pytorch.org/vision/stable/models.html)
+  y el [tutorial de aprendizaje por transferencia de PyTorch](https://docs.pytorch.org/tutorials/beginner/transfer_learning_tutorial.html).
+
+## Ajuste de un modelo preentrenado
+
+**Idea.** Un Transformer se **preentrena** con enormes cantidades de texto en
+una tarea que no necesita etiquetas, como adivinar palabras tapadas, y después
+se **ajusta** (*fine-tuning*) con pocos ejemplos etiquetados de la tarea
+propia, actualizando todos sus pesos o parte de ellos. @devlin2019bert
+mostraron que este esquema mejoraba los resultados en muchas tareas de
+comprensión del lenguaje.
+
+**Qué módulo la prepara.** El [Módulo 5](../notebooks/05_transformadores/teoria.qmd#el-bloque-transformer-y-la-clasificación):
+bloques codificadores, máscara de relleno y clasificación con un vector por
+frase.
+
+**Qué cambiaría en el experimento.**
+
+- El modelo trae **su propio tokenizador**, normalmente de subpalabras, en
+  lugar del vocabulario aprendido con el entrenamiento. Eso cambia el problema
+  de las palabras desconocidas: en el Módulo 5, «persiste» era `<unk>` en
+  validación; un modelo preentrenado probablemente la conozca.
+- Los partes están en **español**: hace falta un modelo preentrenado con texto
+  en español o multilingüe.
+- La partición **por plantilla** se mantiene. Que un modelo preentrenado acierte
+  más en las plantillas de validación es justo lo que hay que medir, con la
+  clase mayoritaria y TF-IDF como referencias y varias semillas.
+- El coste por época sube varios órdenes de magnitud: con cientos de millones
+  de parámetros, una GPU pasa de opcional a casi necesaria.
+
+**Qué verificar.**
+
+- **Dependencias.** La biblioteca `transformers` de Hugging Face y sus
+  dependencias, fuera de los requisitos del curso.
+- **Descarga y licencia.** Cada modelo tiene una **ficha** (*model card*) con
+  su licencia, sus datos de entrenamiento y sus limitaciones conocidas. Léela
+  antes de descargarlo; algunos modelos exigen aceptar condiciones o iniciar
+  sesión, y entonces dejan de cumplir la regla de no usar credenciales.
+- **GPU en la nube.** Si usas una GPU de un servicio como Colab, revisa sus
+  condiciones de uso y sus límites, y no subas datos que no puedas compartir.
+- **Fuentes oficiales.** [Ajuste de modelos en la documentación de Transformers](https://huggingface.co/docs/transformers/training)
+  y [fichas de modelo en Hugging Face](https://huggingface.co/docs/hub/model-cards).
+
+## Destilación
+
+**Idea.** Un modelo grande o un conjunto de modelos (el **maestro**) produce
+probabilidades para cada ejemplo. Una red pequeña (el **alumno**) se entrena
+para imitarlas, además de las etiquetas. Las probabilidades del maestro,
+suavizadas con una **temperatura** $T > 1$, contienen más información que la
+etiqueta: dicen qué clases incorrectas son más parecidas a la correcta.
+@hinton2015distilling propusieron esta forma de comprimir un conjunto de
+modelos en uno solo.
+
+**Qué módulo la prepara.** El [Módulo 2](../notebooks/02_entrenamiento_redes/teoria.qmd)
+(pérdidas, regularización, comparación de configuraciones) y el
+[Módulo 5](../notebooks/05_transformadores/practica.ipynb), donde cada red se
+entrenó con tres semillas: las tres versiones del Transformer forman un
+maestro natural.
+
+**Qué cambiaría en el experimento.**
+
+- La pérdida combina la entropía cruzada con las etiquetas y la divergencia
+  entre las probabilidades suavizadas del alumno y del maestro.
+- El maestro se entrena primero y se **congela**. Sus probabilidades se
+  calculan solo para los ejemplos de entrenamiento; la validación sigue
+  sirviendo para elegir la época del alumno, y la prueba, para la estimación
+  final.
+- La comparación justa es entre el alumno destilado y **el mismo alumno
+  entrenado solo con las etiquetas**, con las mismas semillas.
+
+```python
+# Fragmento no ejecutado: pérdida de destilación con PyTorch.
+import torch.nn.functional as F
+
+def perdida_destilacion(logits_alumno, logits_maestro, y,
+                        T=2.0, alfa=0.5):
+    log_p_alumno = F.log_softmax(logits_alumno / T, dim=1)
+    p_maestro = F.softmax(logits_maestro / T, dim=1)
+    # T² mantiene la escala del gradiente al cambiar T.
+    blandas = F.kl_div(log_p_alumno, p_maestro,
+                       reduction="batchmean") * T * T
+    duras = F.cross_entropy(logits_alumno, y)
+    return alfa * blandas + (1 - alfa) * duras
+```
+
+**Qué verificar.**
+
+- **Dependencias.** Si el maestro es un modelo del curso, basta el entorno del
+  curso y una CPU. Si el maestro es un modelo preentrenado, se aplica todo lo
+  dicho en las dos secciones anteriores.
+- **Coste.** Entrenar el maestro, calcular sus probabilidades y entrenar el
+  alumno con varias semillas: el presupuesto se multiplica.
+- **Fuente oficial.** [Tutorial de destilación de conocimiento de PyTorch](https://docs.pytorch.org/tutorials/beginner/knowledge_distillation_tutorial.html).
+
+## Búsqueda de hiperparámetros
+
+**Idea.** En el curso, la tasa de aprendizaje, la anchura o el *dropout* se
+fijaron con pocas pruebas. Una búsqueda sistemática prueba muchas
+configuraciones y elige la mejor en validación. @bergstra2012random mostraron
+que, con el mismo presupuesto, **sortear configuraciones al azar** suele
+encontrar modelos tan buenos o mejores que una rejilla, porque pocos
+hiperparámetros importan de verdad y la rejilla malgasta pruebas en los
+demás.
+
+**Qué módulo la prepara.** El [Módulo 2](../notebooks/02_entrenamiento_redes/teoria.qmd#cómo-comparar-configuraciones):
+cambiar una cosa cada vez, mismas particiones, mismo presupuesto de épocas y
+variación entre semillas como referencia.
+
+**Qué cambiaría en el experimento.**
+
+- **Fijar antes de empezar** el espacio de búsqueda, el número de
+  configuraciones, las semillas y la regla de selección (por ejemplo, la mayor
+  métrica media de validación, o la configuración más sencilla a menos de una
+  desviación típica de la mejor).
+- **Más búsqueda, más optimismo.** Con muchas configuraciones, la mejor cifra
+  de validación aprovecha también el ruido de la validación. Por eso la prueba
+  sigue intacta hasta el final, y conviene volver a entrenar la configuración
+  elegida con otras semillas antes de evaluarla.
+- Con particiones por grupos o por tiempo, la búsqueda **respeta la misma
+  partición**: una validación cruzada aleatoria rompería las reglas del
+  [apéndice de datos](datos_planta.qmd#particiones).
+
+```python
+# Fragmento no ejecutado: sorteo de configuraciones con scikit-learn.
+from scipy.stats import loguniform
+from sklearn.model_selection import ParameterSampler
+
+espacio = {
+    "tasa": loguniform(1e-4, 1e-2),
+    "dropout": [0.0, 0.1, 0.3],
+    "anchura": [16, 32, 64],
+}
+candidatos = list(ParameterSampler(espacio, n_iter=20,
+                                   random_state=2026))
+# Cada candidato se entrena con las mismas particiones y
+# semillas; se anota su métrica de validación y se elige
+# con la regla fijada antes de empezar.
+```
+
+**Qué verificar.**
+
+- **Dependencias.** `ParameterSampler` está en `scikit-learn`, que el curso ya
+  instala. Herramientas como Optuna añaden estrategias más eficientes y la
+  posibilidad de cortar pronto las configuraciones malas, pero son una
+  dependencia más.
+- **Coste.** Veinte configuraciones con tres semillas son sesenta
+  entrenamientos. Calcula el tiempo con una sola ejecución antes de lanzar la
+  búsqueda.
+- **Fuentes oficiales.** [Ajuste de hiperparámetros en scikit-learn](https://scikit-learn.org/stable/modules/grid_search.html)
+  y la [documentación de Optuna](https://optuna.readthedocs.io/en/stable/).

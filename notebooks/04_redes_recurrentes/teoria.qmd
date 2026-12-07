@@ -1,0 +1,236 @@
+---
+title: "Secuencias y redes recurrentes"
+---
+
+::: {.callout-note appearance="simple"}
+## Objetivos del módulo
+
+- Distinguir la longitud de la ventana del horizonte de pronóstico y señalar qué datos están disponibles en el instante de pronóstico.
+- Construir referencias sencillas, persistencia y estacional, y usarlas como listón para cualquier modelo.
+- Explicar cómo una red recurrente actualiza su estado paso a paso con pesos compartidos en el tiempo.
+- Describir el entrenamiento a través del tiempo y por qué cuesta mantener información de pasos lejanos.
+- Explicar qué aportan las puertas de LSTM y GRU, sin dar por hecho que siempre rindan mejor.
+- Diseñar una validación cronológica con hueco entre particiones y distinguir el pronóstico de máquinas conocidas de la generalización a máquinas nuevas.
+:::
+
+## Introducción
+
+En el [Módulo 3](../03_redes_convolucionales/teoria.qmd) vimos que una red convolucional aprovecha la estructura **espacial** de una imagen: los píxeles vecinos están relacionados, y el mismo filtro sirve en cualquier posición. Muchos datos de la planta tienen otra estructura, la **temporal**. Los sensores de cada máquina miden cada hora la temperatura, la vibración, la presión y la carga, y cada lectura depende de las anteriores: la carga sigue un ciclo diario, la degradación hace subir la temperatura durante días y un mantenimiento la devuelve de golpe a un valor bajo.
+
+Con estos datos, la pregunta típica es un **pronóstico**: a partir de lo medido hasta ahora, ¿qué temperatura tendrá la máquina en cada una de las próximas 24 horas? Para responderla hay que resolver tres cuestiones que no aparecían en los módulos anteriores:
+
+- **Qué datos se pueden usar.** En el instante del pronóstico solo existe el pasado. Cualquier dato posterior, aunque esté en la tabla, es información que el modelo no tendría en la planta.
+- **Cómo resumir el pasado.** Las redes recurrentes recorren la secuencia hora a hora y van actualizando un **estado**, con los mismos pesos en cada paso, igual que la convolución reutiliza un filtro en cada posición.
+- **Cómo evaluar sin hacer trampa.** Las observaciones de una serie no son independientes: repartirlas al azar entre entrenamiento y prueba mezcla el pasado con el futuro.
+
+El mapa resume el recorrido de un pronóstico con una red recurrente.
+
+```{mermaid}
+flowchart TD
+    A[Historial de la<br/>máquina hasta t] --> B[Ventana:<br/>últimas L horas]
+    B --> C[Estado recurrente:<br/>se actualiza<br/>hora a hora]
+    C --> D[Último estado:<br/>resumen de<br/>la ventana]
+    D --> E[Capa lineal]
+    E --> F[Temperatura de<br/>t+1 a t+24]
+```
+
+## Ventana, horizonte e instante de pronóstico
+
+**Intuición.** Pronosticar exige fijar tres cosas: **cuándo** se pronostica, **cuánto pasado** se mira y **cuánto futuro** se predice. Confundirlas es una de las formas más habituales de usar, sin darse cuenta, información que no estaría disponible.
+
+**Formalización.** Sea $y_t$ la temperatura medida en la hora $t$ y $x_t$ el vector de las cuatro señales de esa hora.
+
+- El **instante de pronóstico** $t$ es la última hora cuya medida ya conocemos.
+- La **ventana** de longitud $L$ son las entradas $x_{t-L+1}, \dots, x_t$: las $L$ últimas horas, incluida la propia $t$.
+- El **horizonte** $h$ indica cuántas horas después de $t$ está el valor que se predice. Con horizontes de 1 a $H$, el modelo produce $\hat y_{t+1}, \dots, \hat y_{t+H}$.
+
+En el curso usamos un pronóstico **directo con varias salidas**: la red produce de una vez los 24 valores, uno por horizonte. La alternativa, predecir solo la hora siguiente y realimentar la predicción para llegar más lejos, acumula los errores de cada paso.
+
+**Ejemplo con horas concretas.** El 12 de febrero a las 14:00 acaba de llegar la medida de esa hora. Con una ventana de $L = 6$ horas y horizonte $H = 24$:
+
+| Papel | Horas |
+|---|---|
+| Entradas disponibles (ventana) | del 12 de febrero a las 09:00 al 12 de febrero a las 14:00 (6 medidas) |
+| Instante de pronóstico $t$ | 12 de febrero, 14:00 |
+| Valores que se quieren predecir | del 12 de febrero a las 15:00 al 13 de febrero a las 14:00 (24 valores) |
+
+La medida de las 15:00 todavía no existe a las 14:00: no puede ser una entrada. Si la ventana fuera de 48 horas, empezaría el 10 de febrero a las 15:00, pero se predecirían las mismas 24 horas. Por eso la longitud de la ventana y el horizonte se eligen por separado: la primera es una decisión sobre el modelo; el segundo viene dado por la pregunta.
+
+**Error frecuente.** Calcular un predictor con datos de todo el día, como la media diaria de la temperatura, y usarlo para predecir horas de ese mismo día. Para pronosticar las 18:00 desde las 14:00, la media del día incluye horas que todavía no han ocurrido.
+
+## Referencias sencillas
+
+Antes de entrenar una red conviene saber cuánto aciertan dos reglas que no aprenden nada:
+
+- **Persistencia:** el futuro será igual que el presente, $\hat y_{t+h} = y_t$. Suele ser difícil de superar a una hora vista.
+- **Estacional de 24 horas:** cada hora será igual que la misma hora del día anterior, $\hat y_{t+h} = y_{t+h-24}$. Para $h = 1, \dots, 24$, la hora usada va de $t - 23$ a $t$: siempre es pasado. Aprovecha el ciclo diario, pero copia también el ruido del día anterior.
+
+En el ejemplo anterior, la referencia estacional pronostica las 15:00 del 12 de febrero con la medida de las 15:00 del 11 de febrero, y las 14:00 del 13 de febrero con la de las 14:00 del 12, que es $y_t$. En el horizonte 24, persistencia y estacional coinciden.
+
+Un modelo solo aporta lo que mejora sobre estas referencias. Si no las supera, su complejidad no está justificada.
+
+## El estado recurrente
+
+**Intuición.** Un perceptrón multicapa trataría la ventana como un vector de $L \times 4$ números, sin saber que la hora 3 va después de la 2. Una **red recurrente** (RNN) lee la ventana en orden, hora a hora, y mantiene un **estado** que resume lo leído hasta ese momento. En cada paso combina la entrada nueva con el estado anterior.
+
+**Formalización.** Con una entrada $x_k$ en el paso $k$ y un estado $h_{k-1}$ del paso anterior, una RNN simple calcula
+
+$$
+h_k = \tanh\left(W_x x_k + W_h h_{k-1} + b\right),
+$$
+
+empezando con $h_0 = 0$. Las matrices $W_x$ y $W_h$ y el sesgo $b$ son **los mismos en todos los pasos**: es el equivalente temporal de compartir los pesos de un filtro en todas las posiciones de una imagen. Por eso el número de parámetros no depende de la longitud de la ventana. Tras el último paso, una capa lineal transforma $h_L$ en las 24 predicciones.
+
+**Ejemplo a mano.** Con un estado de un solo valor, $W_x = 0{,}5$, $W_h = 0{,}8$, $b = 0$, y la entrada $x = (1, 0, 0)$, un impulso en el primer paso:
+
+- $h_1 = \tanh(0{,}5 \cdot 1 + 0{,}8 \cdot 0) = \tanh(0{,}5) \approx 0{,}462$;
+- $h_2 = \tanh(0{,}5 \cdot 0 + 0{,}8 \cdot 0{,}462) = \tanh(0{,}370) \approx 0{,}354$;
+- $h_3 = \tanh(0{,}8 \cdot 0{,}354) = \tanh(0{,}283) \approx 0{,}276$.
+
+El estado **recuerda** el impulso después de que la entrada vuelva a cero, pero el recuerdo se debilita en cada paso: se multiplica por 0,8 y pasa por la tangente hiperbólica, que lo encoge un poco más. Con un $W_h$ pequeño, la red olvida enseguida; con uno grande, el estado puede saturarse en $\pm 1$.
+
+**Parámetros.** Con 4 señales de entrada y un estado de 32 valores, $W_x$ tiene $32 \times 4$ pesos, $W_h$ tiene $32 \times 32$ y hay 32 sesgos (PyTorch usa dos vectores de sesgo, 64 valores). En total, 1216 parámetros en la capa recurrente, tanto para ventanas de 12 horas como de 1000.
+
+## Entrenar a través del tiempo
+
+**Intuición.** Para entrenar una RNN se **despliega** en el tiempo: la red con $L$ pasos se trata como una red de $L$ capas que comparten los pesos. La retropropagación recorre ese despliegue de la última hora a la primera, y el gradiente de cada peso compartido suma las contribuciones de todos los pasos. Este procedimiento se llama **retropropagación a través del tiempo**.
+
+**Por qué cuesta recordar lo lejano.** El efecto de la entrada del paso $k$ sobre el último estado pasa por todos los pasos intermedios. En cada uno, el gradiente se multiplica por un factor que, en el ejemplo de un valor, es $W_h \cdot (1 - h_j^2)$:
+
+- si el factor es menor que 1, como $0{,}8 \cdot (1 - 0{,}35^2) \approx 0{,}70$, después de 20 pasos queda $0{,}70^{20} \approx 0{,}0008$: el gradiente **se desvanece**, y la red apenas aprende a usar la información de 20 horas atrás;
+- si es mayor que 1, el gradiente **explota** y el entrenamiento se vuelve inestable. Recortar la norma del gradiente (*gradient clipping*) limita este segundo problema.
+
+Esto no significa que una RNN no pueda usar el pasado lejano, sino que le cuesta aprenderlo. Cuando la información útil está en las últimas horas, el problema apenas se nota.
+
+## Las puertas de LSTM y GRU
+
+**Intuición.** Las redes **LSTM** (*long short-term memory*) y **GRU** (*gated recurrent unit*) añaden **puertas**: valores entre 0 y 1, calculados en cada paso a partir de la entrada y el estado, que deciden cuánto se conserva, cuánto se escribe y cuánto se lee.
+
+- **LSTM.** Mantiene, además del estado, una **celda** de memoria. La **puerta de olvido** decide qué parte de la celda se conserva; la **puerta de entrada**, qué información nueva se añade; y la **puerta de salida**, qué parte de la celda pasa al estado. Como la celda se actualiza sumando, sin pasar por una tangente hiperbólica en cada paso, el gradiente puede recorrer muchos pasos sin desvanecerse si la puerta de olvido está cerca de 1.
+- **GRU.** Es una versión más compacta, sin celda separada: una **puerta de actualización** mezcla el estado anterior con un candidato nuevo, y una **puerta de reinicio** decide cuánto del estado anterior se usa para calcular ese candidato.
+
+**Lo que cuestan.** Cada puerta tiene sus propias matrices. Con 4 entradas y un estado de 32, la capa LSTM tiene 4864 parámetros y la GRU, 3648, cuatro y tres veces más que la RNN simple.
+
+**Cuándo ayudan.** Las puertas ayudan cuando la tarea depende de información lejana, por ejemplo, de un mantenimiento ocurrido muchas horas antes del final de la ventana. Si lo útil está en las últimas horas, sus parámetros extra pueden no aportar nada y, con pocos datos, hacer que la red sobreajuste antes. **Ninguna de las tres arquitecturas es mejor en todos los casos:** se comparan con la validación, con las mismas ventanas, las mismas entradas y el mismo procedimiento de entrenamiento.
+
+## Validación cronológica
+
+**Por qué no repartir al azar.** En los módulos anteriores, las filas eran máquinas o piezas independientes. En una serie, la medida de las 15:00 se parece mucho a la de las 14:00. Si se reparten las **ventanas** al azar, dos ventanas que empiezan con una hora de diferencia comparten casi todas sus horas, y es fácil que una caiga en entrenamiento y la otra en prueba. La prueba contendría temperaturas que el modelo ya vio como entrada o como objetivo. Además, el modelo usaría el futuro para predecir el pasado, algo imposible en la planta.
+
+**Partición por tramos de tiempo.** La regla es ordenar el tiempo y cortarlo en tramos sucesivos: entrenamiento, validación y prueba. Una ventana pertenece a un tramo solo si **todas** sus medidas, desde la primera entrada hasta el último objetivo, están dentro de él; las que cruzan un corte se **descartan**.
+
+**El hueco.** Entre tramos se deja un **hueco**, un periodo cuyas medidas no se usan. Así, el último objetivo del entrenamiento y la primera entrada de la validación quedan separados, y la evaluación no se beneficia de que dos horas contiguas se parezcan. Un hueco al menos igual al horizonte es una elección prudente.
+
+**Ejemplo.** Con 60 días de datos, cortes el 10 y el 23 de febrero y un hueco de 24 horas: el entrenamiento usa medidas hasta el 9 de febrero a las 23:00; la validación, desde el 11 de febrero a las 00:00 hasta el 22 de febrero a las 23:00; y la prueba, desde el 24 de febrero a las 00:00. Las medidas del 10 y del 23 de febrero no se usan. En la práctica, eso supone descartar alrededor del 14 % de las ventanas posibles.
+
+**Dos preguntas distintas.** Una partición cronológica con **las mismas máquinas** en los tres tramos mide cómo se pronostica el **futuro de máquinas conocidas**: el modelo ha visto el pasado de cada máquina. Para saber si el modelo sirve en **máquinas nuevas** hay que reservar máquinas enteras que no aparezcan en el entrenamiento. Las dos evaluaciones son legítimas, pero responden a preguntas diferentes, y la cifra de una no sustituye a la de la otra.
+
+**Error frecuente.** Ajustar el escalado (medias y desviaciones típicas) con toda la serie antes de cortarla. El escalado debe calcularse solo con el tramo de entrenamiento y aplicarse después a los demás. Y las métricas se calculan en las unidades originales, en °C, devolviendo las predicciones a la escala de partida.
+
+::: {.callout-tip}
+## Ideas clave
+
+- En el instante de pronóstico $t$ solo existe el pasado. La **ventana** es cuánto pasado se mira; el **horizonte**, cuánto futuro se predice.
+- La persistencia y la referencia estacional son el listón mínimo: un modelo solo aporta lo que mejora sobre ellas.
+- Una red recurrente actualiza un estado hora a hora con los mismos pesos en todos los pasos, así que su tamaño no depende de la longitud de la ventana.
+- Se entrena desplegándola en el tiempo; el gradiente puede desvanecerse o explotar a lo largo de muchos pasos.
+- Las puertas de LSTM y GRU facilitan conservar información lejana, a cambio de más parámetros. Que ayuden o no se comprueba con la validación.
+- Las ventanas se reparten por tramos de tiempo, con hueco, y se descartan las que cruzan un corte. Repartirlas al azar contamina la evaluación.
+- Pronosticar el futuro de máquinas conocidas y generalizar a máquinas nuevas son preguntas distintas.
+:::
+
+## Autoevaluación
+
+:::: {.eb-cuestionario}
+
+::: {.eb-cuestionario-ayuda}
+Intenta responder cada pregunta antes de desplegar la respuesta.
+:::
+
+::: {.eb-pregunta data-correcta="b"}
+**1.** Son las 20:00 del 3 de marzo y acaba de llegar la medida de esa hora. Usas una ventana de 12 horas y un horizonte de 6. ¿Qué horas son entradas y qué horas se predicen?
+
+a. Entradas de 08:00 a 20:00; se predicen las horas de 21:00 a 02:00.
+b. Entradas de 09:00 a 20:00 del 3 de marzo; se predicen las horas de 21:00 del 3 de marzo a 02:00 del 4 de marzo.
+c. Entradas de 09:00 a 20:00; se predicen las horas de 20:00 a 01:00.
+d. Entradas de 15:00 a 02:00; se predicen las horas de 21:00 a 02:00.
+
+::: {.callout-tip collapse="true"}
+## Respuesta
+
+[Respuesta correcta: b.]{.eb-clave} La ventana de 12 horas termina en el instante de pronóstico e incluye la hora de las 20:00, así que empieza a las 09:00 (la opción a tiene 13 horas). Se predicen las 6 horas siguientes, de 21:00 a 02:00. La hora de las 20:00 ya se conoce y no se predice. La opción d usa como entradas horas futuras.
+:::
+:::
+
+::: {.eb-pregunta data-correcta="d"}
+**2.** Pronosticas la temperatura de las próximas 24 horas desde el instante $t$. ¿Cuál de estas reglas usa **solo** información disponible en $t$?
+
+a. Predecir cada hora con la media de la temperatura de ese mismo día.
+b. Predecir $t + h$ con la temperatura de la hora $t + h + 1$.
+c. Predecir cada hora con la media de las 24 horas siguientes a $t$.
+d. Predecir $t + h$ con la temperatura de la misma hora del día anterior, $y_{t+h-24}$.
+
+::: {.callout-tip collapse="true"}
+## Respuesta
+
+[Respuesta correcta: d.]{.eb-clave} Para $h$ entre 1 y 24, la hora $t + h - 24$ va de $t - 23$ a $t$: siempre es pasado. Es la referencia estacional. La media del día (a) incluye, salvo a medianoche, horas posteriores a $t$; las opciones b y c usan directamente el futuro.
+:::
+:::
+
+::: {.eb-pregunta data-correcta="a"}
+**3.** Una RNN simple con ventanas de 72 horas no aprende a usar un patrón que aparece al principio de la ventana, aunque ese patrón anuncia la temperatura futura. ¿Cuál es la explicación más probable?
+
+a. Al retropropagar a través de muchos pasos, el gradiente se multiplica por factores menores que 1 y llega casi nulo a los primeros pasos.
+b. La RNN no ve las primeras horas, porque solo usa la última entrada.
+c. Los pesos de los primeros pasos son distintos y tienen menos datos para entrenarse.
+d. Las RNN solo pueden trabajar con ventanas de menos de 24 horas.
+
+::: {.callout-tip collapse="true"}
+## Respuesta
+
+[Respuesta correcta: a.]{.eb-clave} El último estado sí depende de todas las horas de la ventana, pero la señal de error que llega a los primeros pasos se desvanece. Los pesos son los mismos en todos los pasos (c es falsa), y no hay un límite fijo de longitud (d). Las puertas de LSTM y GRU, o una ventana más corta si lo útil está cerca, son alternativas razonables, que habría que comparar con la validación.
+:::
+:::
+
+::: {.eb-pregunta data-correcta="c"}
+**4.** Con la misma ventana, las mismas entradas y el mismo entrenamiento, una LSTM obtiene en validación un error algo mayor que una RNN simple, y su curva de validación empeora tras pocas épocas. ¿Qué conclusión es razonable?
+
+a. La LSTM está mal programada, porque siempre debe superar a la RNN.
+b. Hay que elegir la LSTM de todos modos, porque es la arquitectura más moderna.
+c. En esta tarea, las puertas no aportan lo bastante para compensar sus parámetros extra, y la LSTM sobreajusta antes; se elige con la validación, y con una sola semilla la diferencia debe leerse con cautela.
+d. La RNN ha visto los datos de validación durante el entrenamiento.
+
+::: {.callout-tip collapse="true"}
+## Respuesta
+
+[Respuesta correcta: c.]{.eb-clave} Las puertas ayudan a conservar información lejana, pero no garantizan un mejor resultado. Si lo útil está en las últimas horas, sus parámetros extra pueden servir sobre todo para memorizar el entrenamiento. La elección se hace con la validación, y una diferencia pequeña obtenida con una sola semilla puede cambiar con otra.
+:::
+:::
+
+::: {.eb-pregunta data-correcta="b"}
+**5.** Tienes ventanas de 48 horas con un paso de una hora. Alguien reparte las ventanas al azar: 75 % para entrenar y 25 % para evaluar. ¿Qué problema tiene?
+
+a. Ninguno, si las proporciones de cada partición son las correctas.
+b. Ventanas vecinas comparten casi todas sus horas, así que la evaluación contendrá temperaturas que el modelo ya vio en el entrenamiento, y además usará el futuro para predecir el pasado.
+c. Solo es un problema si las máquinas de entrenamiento y de evaluación son distintas.
+d. El problema es que el 25 % es poco; con un 50 % para evaluar desaparecería.
+
+::: {.callout-tip collapse="true"}
+## Respuesta
+
+[Respuesta correcta: b.]{.eb-clave} Dos ventanas que empiezan con una hora de diferencia comparten 47 horas de entrada. Al repartirlas al azar, casi todas las ventanas de evaluación tendrán horas en común con alguna de entrenamiento. La solución es una partición por tramos de tiempo, con hueco y descartando las ventanas que cruzan un corte. Cambiar las proporciones no resuelve nada.
+:::
+:::
+
+::::
+
+## Cierre
+
+Ya sabes qué datos puede usar un pronóstico, cómo resume una red recurrente una ventana y cómo evaluar sin mezclar el pasado con el futuro. En la [práctica](practica.ipynb) lo aplicarás a las series de los sensores de la planta:
+
+- construirás las ventanas dentro de cada máquina y comprobarás su orden, su frecuencia y sus límites;
+- repartirás las ventanas por tramos de tiempo, con hueco, y comprobarás que ninguna medida cruza particiones;
+- compararás la persistencia y la referencia estacional con Ridge, un MLP, una RNN, una LSTM y una GRU;
+- verás cómo crece el error con el horizonte y cuándo una referencia sencilla resulta competitiva.
+
+Una red recurrente resume toda la ventana en un estado que se actualiza paso a paso, y lo que no cabe en ese estado se pierde. El [próximo módulo](../05_transformadores/teoria.qmd) presenta otra forma de leer secuencias: la **atención**, que permite a cada posición consultar directamente cualquier otra, sin depender de un estado que lo arrastre todo hasta el final.

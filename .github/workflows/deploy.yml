@@ -1,0 +1,111 @@
+# Publicación del libro en GitHub Pages (Parte 3: Deep Learning con Python).
+#
+# Basado en .github/workflows/deploy.yml de la Parte 2 (curso de Aprendizaje
+# Automático, commit 1b8e65a): se dispara solo con un push a main (al integrar
+# un PR) y publica el libro en la rama gh-pages con quarto-dev/quarto-actions.
+# Diferencias con la Parte 2, para usar el mismo entorno que ci-check.yml:
+#   - Quarto fijado en 1.10.18, la versión probada en local y en ci-check.yml;
+#   - entorno virtual con Python 3.12, torch CPU instalado en su propia orden
+#     (requirements-cpu.txt) y después requirements.txt, con QUARTO_PYTHON y el
+#     kernel python3 apuntando a ese entorno.
+# Como en la Parte 2:
+#   - el checkout no descarga los objetos LFS del material original;
+#   - el libro se renderiza en un paso propio y se revisa con el mismo
+#     comprobador que ci-check.yml (.github/scripts/comprobar_sitio.py);
+#   - la acción de publicación recibe render: false, que ejecuta
+#     `quarto publish gh-pages --no-render`: publica exactamente el _book/ que
+#     acaba de comprobarse, sin volver a renderizar.
+# No ejecuta los cuadernos: Quarto publica sus salidas versionadas, que
+# ci-check.yml ya ha ejecutado en el PR.
+#
+# Requisitos de GitHub (no los crea este archivo):
+#   - El GITHUB_TOKEN necesita contents: write para empujar a gh-pages; se pide
+#     abajo, en el propio workflow. No hace falta ningún otro secreto.
+#   - La rama gh-pages debe existir antes del primer despliegue: la acción de
+#     Quarto no la crea y falla si falta (en las Partes 1 y 2 se creó vacía).
+#   - GitHub Pages debe servir la rama gh-pages, carpeta / (Settings › Pages).
+
+name: deploy
+
+on:
+  push:
+    branches: [main]
+
+permissions:
+  contents: write
+
+# Un solo despliegue a la vez; uno nuevo espera a que termine el anterior.
+concurrency:
+  group: deploy-gh-pages
+  cancel-in-progress: false
+
+jobs:
+  build-deploy:
+    # Doble garantía: aunque se añadan otros disparadores, solo publica main.
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      # El legado guarda vídeos y comprimidos en Git LFS; no se descargan.
+      GIT_LFS_SKIP_SMUDGE: "1"
+    steps:
+      - name: Checkout (sin LFS)
+        uses: actions/checkout@v4
+        with:
+          lfs: false
+
+      - name: Instalar Quarto
+        uses: quarto-dev/quarto-actions/setup@v2
+        with:
+          # Misma versión que ci-check.yml y que la probada en local.
+          version: 1.10.18
+
+      - name: Instalar Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Crear entorno virtual
+        run: |
+          python -m venv "$RUNNER_TEMP/venv"
+          # A partir de aquí python, jupyter y Quarto usan el venv.
+          echo "$RUNNER_TEMP/venv/bin" >> "$GITHUB_PATH"
+          echo "QUARTO_PYTHON=$RUNNER_TEMP/venv/bin/python" >> "$GITHUB_ENV"
+
+      - name: Instalar dependencias (torch CPU primero)
+        run: |
+          python -m pip install --upgrade pip
+          # El índice CPU de PyTorch se usa solo en esta orden.
+          python -m pip install -r requirements-cpu.txt
+          python -m pip install -r requirements.txt
+
+      - name: Comprobar el entorno y registrar el kernel
+        run: |
+          python -m pip check
+          python -m ipykernel install --sys-prefix --name python3 --display-name "Python 3 (venv)"
+          python - <<'EOF'
+          import os, sys
+          import torch
+          from jupyter_client.kernelspec import KernelSpecManager
+          print("Python", sys.version.split()[0], "en", sys.prefix)
+          print("torch", torch.__version__, "| CUDA:", torch.version.cuda)
+          assert torch.version.cuda is None, "torch no es la compilación CPU"
+          assert sys.prefix != sys.base_prefix, "no se está usando el venv"
+          argv0 = KernelSpecManager().get_kernel_spec("python3").argv[0]
+          assert os.path.realpath(argv0) == os.path.realpath(sys.executable), (
+              f"el kernel usa {argv0}, no {sys.executable}")
+          EOF
+
+      - name: Renderizar el libro
+        run: quarto render
+
+      - name: Comprobar el sitio generado
+        run: python .github/scripts/comprobar_sitio.py
+
+      - name: Publicar en gh-pages (sin volver a renderizar)
+        uses: quarto-dev/quarto-actions/publish@v2
+        with:
+          target: gh-pages
+          render: false
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

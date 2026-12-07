@@ -1,0 +1,176 @@
+---
+title: "¿Qué arquitectura usar?"
+---
+
+Esta guía resume las arquitecturas del curso según la **tarea**, la
+**estructura de los datos** y el **presupuesto de cómputo**. No señala una
+arquitectura «mejor» en general: propone, para cada caso, una **referencia
+sencilla** que hay que batir, un **modelo** que probar y la **comprobación**
+que hay que hacer antes de adoptarlo. Qué funciona mejor con unos datos
+concretos se decide con la validación, con las mismas particiones para todos
+los candidatos, no con esta tabla.
+
+## Antes de elegir
+
+1. **¿Cuál es la pregunta?** Escríbela en una frase, con la unidad de
+   observación y el momento de la decisión. «¿Qué máquinas necesitarán un
+   correctivo en las próximas 24 horas, vistas a las 06:00?» no pide lo mismo
+   que «¿tiene esta pieza un defecto?».
+2. **¿Qué estructura tienen los datos?** Una fila de variables, una imagen,
+   una serie ordenada en el tiempo o un texto. La estructura sugiere la
+   arquitectura: cada una de las del curso aprovecha una regularidad concreta
+   (vecindad entre píxeles, orden temporal, relaciones entre palabras).
+3. **¿Qué se sabe en el momento de predecir?** Excluye los identificadores y
+   todo lo que se conozca después de la respuesta. Ver la
+   [ventana y el instante de pronóstico](../notebooks/04_redes_recurrentes/teoria.qmd#ventana-horizonte-e-instante-de-pronóstico)
+   y el [protocolo del proyecto](../notebooks/07_proyecto_integrador/practica.ipynb#tarea-2.-protocolo-de-entrenamiento-y-controles-contra-fugas-módulos-2-y-4).
+4. **¿Qué grupos no deben cruzar las particiones?** Piezas con sus variantes,
+   plantillas de texto, tramos de tiempo o máquinas. Ver
+   [Particiones](datos_planta.qmd#particiones).
+5. **¿Cuánto cómputo hay?** Todo el curso funciona en CPU, sin descargas. Si
+   una idea solo es viable con GPU o con pesos preentrenados, queda fuera del
+   recorrido obligatorio: ver [Ampliaciones](ampliaciones.qmd).
+
+## Diagrama de orientación
+
+```{mermaid}
+%%| fig-cap: "Orientación según la estructura de los datos y la tarea"
+flowchart TD
+    A{¿Qué datos?} -->|Tabla de variables| T[Logística y MLP<br/>M1, M2]
+    A -->|Imágenes| I[Logística sobre píxeles<br/>y CNN · M3]
+    A -->|Series temporales| S[Persistencia, Ridge<br/>y RNN, LSTM, GRU · M4]
+    A -->|Textos| X[TF-IDF y<br/>Transformer · M5]
+    A -->|Varias fuentes| P[Cada fuente por separado<br/>y después combinar · Proyecto]
+    G{¿Generar o<br/>comprimir?} --> M[PCA, autoencoder,<br/>GAN, difusión · M6]
+```
+
+## Guía por tipo de datos
+
+Para cada caso: la **referencia** que hay que batir, el **modelo** que probar
+después, la **comprobación** antes de adoptarlo y un **ejemplo** del curso.
+
+### Tabla de variables: clasificar o predecir un número
+
+- **Referencia:** la prevalencia (o la media) y una **regresión logística** (o
+  lineal).
+- **Modelo:** un **MLP** pequeño, con la época elegida en validación.
+- **Comprobación:** ¿mejora la AP y la pérdida logarítmica frente a la
+  logística, con las mismas filas? ¿La curva de validación muestra
+  sobreajuste?
+- **Ejemplo:** [M1, de la neurona a la red](../notebooks/01_fundamentos_redes/teoria.qmd#de-la-neurona-a-la-red),
+  y su [práctica](../notebooks/01_fundamentos_redes/practica.ipynb).
+
+### Entrenamiento inestable o que sobreajusta
+
+- **Referencia:** la misma red con la tasa y el lote por defecto.
+- **Modelo:** una sola modificación cada vez: tasa, *dropout*, penalización
+  de los pesos o BatchNorm.
+- **Comprobación:** ¿la mejora supera la variación entre semillas, con las
+  mismas particiones y el mismo presupuesto de épocas?
+- **Ejemplo:** [M2, cómo comparar configuraciones](../notebooks/02_entrenamiento_redes/teoria.qmd#cómo-comparar-configuraciones).
+
+### Imágenes: clasificar o detectar un defecto
+
+- **Referencia:** la clase mayoritaria y una **regresión logística sobre los
+  píxeles**.
+- **Modelo:** una **CNN** pequeña.
+- **Comprobación:** partición por pieza, con las variantes solo en
+  entrenamiento. ¿Mejora a un MLP con más parámetros? ¿Se ve el defecto a la
+  resolución usada?
+- **Ejemplo:** [M3, capa densa sobre píxeles frente a convolución](../notebooks/03_redes_convolucionales/teoria.qmd#capa-densa-sobre-píxeles-frente-a-convolución).
+
+### Series temporales: pronosticar
+
+- **Referencia:** la **persistencia**, la referencia **estacional** de 24 horas
+  y una regresión **Ridge** sobre la ventana.
+- **Modelo:** una **RNN**, una LSTM o una GRU.
+- **Comprobación:** partición cronológica con hueco. ¿La red mejora a las
+  referencias en cada horizonte, en las unidades originales?
+- **Ejemplo:** [M4, referencias sencillas](../notebooks/04_redes_recurrentes/teoria.qmd#referencias-sencillas).
+
+### Textos: clasificar
+
+- **Referencia:** la clase mayoritaria y **TF-IDF con regresión logística**.
+- **Modelo:** un **Transformer** pequeño con codificación posicional.
+- **Comprobación:** partición por plantilla. ¿Mejora con varias semillas?
+  ¿Hace falta el orden o bastan las palabras?
+- **Ejemplo:** [M5, lo que TF-IDF no ve](../notebooks/05_transformadores/teoria.qmd#lo-que-tf-idf-no-ve).
+
+### Comprimir o generar datos
+
+- **Referencia:** **PCA** con la misma dimensión latente.
+- **Modelo:** un **autoencoder**, una **GAN** o un modelo de **difusión**.
+- **Comprobación:** reconstrucción con el mismo error y la misma escala;
+  muestras fijadas de antemano y evaluadas con varios criterios.
+- **Ejemplo:** [M6, de PCA al autoencoder](../notebooks/06_modelos_generativos/teoria.qmd#de-pca-al-autoencoder).
+
+### Varias fuentes sobre la misma unidad
+
+- **Referencia:** cada fuente por separado, con su propia referencia.
+- **Modelo:** una **combinación** con un metamodelo sencillo.
+- **Comprobación:** predicciones fuera de pliegue para el metamodelo. ¿La
+  combinación mejora a la mejor fuente sola?
+- **Ejemplo:** [proyecto, combinar las modalidades](../notebooks/07_proyecto_integrador/practica.ipynb#tarea-7.-combinar-las-modalidades-y-fijar-el-procedimiento).
+
+## El presupuesto de cómputo
+
+Las redes del curso son pequeñas a propósito: caben en una CPU de portátil y
+se entrenan en segundos o pocos minutos. Algunas cifras de las prácticas, como
+orden de magnitud:
+
+| Modelo del curso | Parámetros | Dónde |
+|---|---|---|
+| CNN de dos bloques para imágenes de 32 × 32 | 4323 | [Práctica del M3](../notebooks/03_redes_convolucionales/practica.ipynb) |
+| MLP sobre los mismos píxeles | 65 795 | [Práctica del M3](../notebooks/03_redes_convolucionales/practica.ipynb) |
+| Capa GRU con 4 entradas y estado de 32 | 3648 | [M4: las puertas de LSTM y GRU](../notebooks/04_redes_recurrentes/teoria.qmd#las-puertas-de-lstm-y-gru) |
+| Transformer de un bloque para partes escritos | 10 466 | [Práctica del M5](../notebooks/05_transformadores/practica.ipynb) |
+
+Tres consecuencias para elegir:
+
+- **Más parámetros no garantizan más acierto.** En el Módulo 3, la CNN de 4323
+  parámetros superó con claridad a un MLP de 65 795. La arquitectura que
+  aprovecha la estructura de los datos importa más que el tamaño.
+- **El coste incluye las repeticiones.** Una comparación honesta entrena cada
+  candidato con varias semillas o en varios pliegues. En el Módulo 5, cada red
+  se entrenó con tres semillas porque una sola daba conclusiones distintas
+  según cuál tocara; en el proyecto, las predicciones fuera de pliegue fueron
+  la parte más cara del cuaderno.
+- **Si el presupuesto no alcanza**, es mejor reducir la red, la resolución o la
+  ventana, y comprobar que la señal sigue ahí, que recortar las repeticiones o
+  la validación.
+
+## Cuándo una sola modalidad basta
+
+En el [proyecto integrador](../notebooks/07_proyecto_integrador/practica.ipynb)
+cada máquina tenía tres fuentes: sensores, partes escritos e imágenes de
+inspección. Parecería natural combinar las tres con la red más potente de cada
+módulo. La validación dijo otra cosa:
+
+- Los **sensores** solos, con una **regresión logística** sobre resúmenes de
+  la ventana, alcanzaron una AP de validación de 0,372, por encima de una GRU
+  (0,363), más cara.
+- La **imagen** apenas anticipaba la avería (AP 0,097, frente a una prevalencia
+  de 0,070), aunque la CNN detectaba los defectos casi sin error: un defecto
+  describe el pasado de la pieza, no el futuro de la máquina.
+- La **combinación** de las tres fuentes con un metamodelo (0,350) no mejoró a
+  los sensores solos, y la regla fijada de antemano eligió la opción más
+  sencilla.
+
+La lección no es que combinar sea inútil, sino que **cada fuente y cada
+arquitectura tienen que ganarse su sitio en la validación**. Un modelo
+excelente en su subtarea (detectar defectos) puede aportar poco a la pregunta
+de verdad (anticipar averías).
+
+## Recordatorios
+
+- Empieza siempre por la referencia sencilla y anota su cifra: es la vara con
+  la que se mide todo lo demás.
+- Cambia una cosa cada vez y fija el criterio de selección antes de comparar.
+  Si dos candidatos difieren menos que la variación entre semillas o
+  particiones, no declares un ganador.
+- La partición depende de la estructura de los datos, no de la arquitectura:
+  una CNN y una regresión logística se evalúan con la misma partición por
+  pieza.
+- Un resultado en la planta sintética sirve para comparar procedimientos, no
+  para concluir qué arquitectura funcionaría en una planta real. Ver
+  [Un simulador no es una planta](datos_planta.qmd).
