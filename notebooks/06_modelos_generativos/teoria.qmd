@@ -1,0 +1,242 @@
+---
+title: "Modelos generativos"
+---
+
+::: {.callout-note appearance="simple"}
+## Objetivos del módulo
+
+- Distinguir la reconstrucción de un dato, su representación latente y la generación de datos nuevos.
+- Comparar PCA con un autoencoder en condiciones equivalentes y explicar por qué reconstruir bien no basta para generar.
+- Describir una GAN mediante los papeles del generador y del discriminador, interpretar sus pérdidas con contexto y reconocer el colapso de modos.
+- Separar, en un modelo de difusión, el proceso fijo que añade ruido de la red que aprende a retirarlo.
+- Evaluar muestras generadas con cuadrículas, diversidad y distancia al vecino de entrenamiento más próximo, y reconocer los límites de cada criterio.
+:::
+
+## Introducción
+
+Hasta el [Módulo 5](../05_transformadores/teoria.qmd), todos los modelos del curso **reconocen**: reciben un dato y devuelven una clase o un valor. Un parte de mantenimiento entraba en el Transformer y salía una probabilidad de que requiriera intervención. Un **modelo generativo** da la vuelta a la pregunta: aprende cómo son los datos de entrenamiento para **producir datos nuevos** parecidos. La máscara causal del Módulo 5, que impide a cada posición ver las siguientes, es lo que permite a un Transformer generar texto palabra a palabra. En este módulo nos quedamos con las imágenes de inspección del Módulo 3.
+
+El punto de partida es conocido. En la Parte 2, el **análisis de componentes principales (PCA)** resumía cada dato en unas pocas componentes y lo reconstruía a partir de ellas. Esa idea, comprimir y reconstruir, es la puerta de entrada a los modelos generativos. Primero veremos qué le falta para generar. Después veremos dos familias que sí generan: las redes generativas antagónicas (GAN) y los modelos de difusión.
+
+El mapa resume el recorrido del módulo.
+
+```{mermaid}
+flowchart TD
+    A[Reconstruir:<br/>imagen, código<br/>y otra vez imagen] --> B[Representar:<br/>el código resume<br/>la pieza]
+    B --> C[Generar:<br/>un código nuevo<br/>da una pieza nueva]
+    C --> D[GAN: generador<br/>contra discriminador]
+    D --> E[Difusión: añadir ruido<br/>y aprender a retirarlo]
+    E --> F[Evaluar: cuadrícula,<br/>diversidad y vecinos]
+```
+
+## Reconstruir, representar y generar
+
+Las tres palabras describen tareas distintas, aunque a menudo las resuelva el mismo modelo:
+
+- **Reconstruir** es recuperar un dato concreto después de comprimirlo. Se mide comparando la reconstrucción con el original, por ejemplo con el error cuadrático medio por píxel (ECM).
+- **Representar** es describir el dato con un **código latente**: unos pocos números que lo resumen. Un buen código pone cerca piezas parecidas y separa las distintas.
+- **Generar** es producir un dato **que no existía**, sin un original con el que compararlo. Se juzga por su parecido con el conjunto de datos reales y por su variedad, no con una respuesta correcta.
+
+**Ejemplo.** Una imagen de inspección de 16 × 16 píxeles tiene 256 valores. Un codificador la resume en 8 números: ese es su **código latente**. Un decodificador convierte esos 8 números en 256 píxeles. Si se le da el código de una imagen real, se obtiene su **reconstrucción**. Si se le da un código **inventado**, se obtiene, con suerte, una **pieza nueva**.
+
+## De PCA al autoencoder
+
+**PCA** es un codificador y un decodificador **lineales**. Codificar es restar la media del entrenamiento y proyectar sobre las $k$ direcciones de mayor varianza. Decodificar es sumar esas direcciones, ponderadas por el código, a la media. Entre todas las compresiones lineales a $k$ números, PCA es la que da el menor error cuadrático de reconstrucción en los datos con los que se ajusta.
+
+Un **autoencoder** sustituye las dos proyecciones por redes: un **codificador** que lleva la imagen a $k$ números y un **decodificador** que la reconstruye. Se entrena para que la salida se parezca a la entrada, con la entrada como objetivo:
+
+$$\min_{\theta}\ \frac{1}{n}\sum_{i=1}^{n} \lVert x_i - \mathrm{dec}_\theta(\mathrm{enc}_\theta(x_i)) \rVert^2 .$$
+
+Con activaciones no lineales, puede aprender compresiones que PCA no alcanza. Sin ellas, y con este error, aprendería lo mismo que PCA.
+
+**Qué permite compararlos.** La comparación es justa solo si comparten todo salvo el método:
+
+- la misma **dimensión latente**, porque con más números cualquier método reconstruye mejor;
+- las mismas **imágenes**: ajustados solo con el entrenamiento y medidos con las mismas piezas de evaluación;
+- la misma **escala y el mismo error**: los píxeles entre 0 y 1 y el ECM por píxel en los dos.
+
+Aun así, la comparación no mide el coste. PCA se calcula de forma directa y guarda $k + 1$ vectores. El autoencoder tiene decenas de miles de parámetros y necesita un entrenamiento cuyo resultado depende de la semilla y del presupuesto de épocas.
+
+**Ejemplo interpretado.** En una imagen de 16 × 16, una grieta ocupa unos 8 de los 256 píxeles y es unos 0,15 más oscura que el disco. Un método que la borre por completo, y reproduzca bien todo lo demás, solo añade $8 \cdot 0{,}15^2 / 256 \approx 0{,}0007$ al ECM. Es una cantidad comparable a la diferencia entre dos métodos razonables. **Un ECM bajo puede convivir con haber perdido justo el defecto**: el error medio está dominado por la forma, el tamaño y el brillo del disco, que ocupan casi todos los píxeles. Por eso, además de la cifra, hay que mirar las reconstrucciones.
+
+## Por qué reconstruir bien no basta para generar
+
+Un decodificador solo ha visto, durante el entrenamiento, los códigos de imágenes reales. Esos códigos no llenan todo el espacio latente: ocupan una región con una forma que nadie ha fijado. Si sorteamos un código de una distribución sencilla, por ejemplo una normal con la media y la desviación de los códigos de entrenamiento, puede caer:
+
+- **entre** códigos reales, donde el decodificador interpola y suele dar mezclas borrosas de varias piezas;
+- **fuera** de la región ocupada, donde la salida no tiene por qué parecerse a ninguna pieza.
+
+El objetivo del autoencoder solo pide reconstruir los datos que tiene; no dice nada sobre los demás puntos del espacio latente. **Reconstruir bien y generar bien son objetivos distintos.**
+
+Con PCA la situación es más sencilla. Sus códigos son combinaciones lineales y, si se sortean de una normal con la varianza de cada componente, el resultado es un modelo generativo lineal clásico. Pero una combinación lineal de componentes no tiene por qué ser una pieza plausible: puede dar discos con sombras o arcos que ninguna pieza real tiene.
+
+Los **autoencoders variacionales** (VAE) atacan el problema obligando a los códigos a parecerse a una distribución conocida, de la que después se puede muestrear. En la práctica aparecen como ejercicio conceptual.
+
+## Redes generativas antagónicas (GAN)
+
+**Intuición.** Una GAN enfrenta a dos redes:
+
+- el **generador** recibe un vector de ruido aleatorio $z$ y produce una imagen $G(z)$;
+- el **discriminador** recibe una imagen y estima la probabilidad $D(x)$ de que sea real y no generada.
+
+El discriminador aprende a separar imágenes reales de generadas. El generador aprende a producir imágenes que el discriminador tome por reales. Ninguna de las dos ve una «imagen correcta» para cada $z$: el generador solo recibe, a través del discriminador, la señal de cuánto se notan sus imágenes.
+
+**Formalización.** Con la entropía cruzada binaria, el discriminador minimiza
+
+$$L_D = -\log D(x_{\text{real}}) - \log\bigl(1 - D(G(z))\bigr),$$
+
+y el generador, en la versión habitual,
+
+$$L_G = -\log D(G(z)).$$
+
+Se entrenan por turnos, lote a lote: un paso del discriminador y un paso del generador.
+
+**Por qué las pérdidas necesitan contexto.** En las redes de los módulos anteriores, una pérdida de validación más baja indicaba un modelo mejor. En una GAN, cada pérdida se mide frente a un **rival que también cambia**. Si el discriminador ya no distingue y da $D = 0{,}5$ a todo, las pérdidas valen
+
+$$L_D = 2\log 2 = \log 4 \approx 1{,}39, \qquad L_G = \log 2 \approx 0{,}69 .$$
+
+Llegar a esos valores es compatible con imágenes perfectas, pero también con un discriminador demasiado débil para notar los defectos. Una pérdida del generador que baja puede indicar mejores imágenes o un discriminador que empeora. Además, no hay una pérdida de validación que diga qué época elegir. Por eso las pérdidas de una GAN se leen **junto con muestras** generadas siempre con los mismos códigos $z$, en varios momentos del entrenamiento.
+
+**El colapso de modos.** Al generador le basta con engañar al discriminador, no con cubrir toda la variedad de los datos. Si encuentra unas pocas imágenes que el discriminador acepta, puede producir solo esas, sea cual sea $z$. Se manifiesta así:
+
+- códigos $z$ distintos dan imágenes casi iguales;
+- faltan tipos enteros de datos, por ejemplo todas las piezas con mancha;
+- a veces, el generador salta de un tipo a otro a lo largo de las épocas, sin cubrirlos todos a la vez.
+
+Se detecta mirando muchas muestras, midiendo su diversidad y estimando qué tipos aparecen.
+
+## Modelos de difusión
+
+Un modelo de difusión separa dos procesos de naturaleza distinta.
+
+**El proceso que añade ruido es fijo; no se aprende.** En $T$ pasos, la imagen se mezcla con ruido gaussiano según un calendario de varianzas $\beta_1, \ldots, \beta_T$. La imagen en el paso $t$ se obtiene directamente de la original $x_0$:
+
+$$x_t = \sqrt{\bar\alpha_t}\, x_0 + \sqrt{1 - \bar\alpha_t}\, \varepsilon, \qquad \bar\alpha_t = \prod_{s \le t} (1 - \beta_s), \qquad \varepsilon \sim \mathcal{N}(0, I).$$
+
+$\sqrt{\bar\alpha_t}$ es la fracción de la imagen que queda en el paso $t$. Al principio vale casi 1; al final, casi 0, y $x_T$ es prácticamente ruido puro.
+
+**Ejemplo.** Si en un paso $\bar\alpha_t = 0{,}25$, entonces $x_t = 0{,}5\, x_0 + 0{,}87\, \varepsilon$: la mitad de la imagen y mucho ruido. Un píxel del disco, que vale unos 0,4 en la escala de $-1$ a $1$ (0,7 en la de 0 a 1), aporta 0,2, y el ruido, con su desviación típica, unos $\pm 0{,}87$. La grieta, unas décimas más oscura, queda enterrada.
+
+**El modelo que aprende a retirarlo es una red.** Recibe una imagen con ruido $x_t$ y el paso $t$, y estima qué hay que quitar: el ruido $\varepsilon$ o, de forma equivalente, la imagen limpia $x_0$. Se entrena con imágenes reales: se sortea un paso, se añade el ruido con la fórmula de arriba y se pide a la red que lo deshaga. Basta una red para todos los pasos, porque recibe $t$ como entrada.
+
+**Generar es aplicar la red muchas veces.** Se parte de ruido puro $x_T$ y se recorren los pasos hacia atrás. En cada uno, la red estima la imagen limpia, se calcula a partir de ella una imagen algo menos ruidosa $x_{t-1}$, y se añade un poco de ruido nuevo. Tras $T$ pasos queda una muestra. Generar una imagen cuesta $T$ evaluaciones de la red, frente a una sola en una GAN, pero el entrenamiento es un problema de regresión estable, sin un rival que cambie.
+
+El modelo de referencia, DDPM, usa una red convolucional en forma de U y del orden de mil pasos. En la práctica usaremos una versión didáctica mucho más pequeña, con las simplificaciones identificadas.
+
+## Evaluar muestras generadas
+
+Una muestra generada no tiene una respuesta correcta con la que compararse, así que ninguna cifra única dice si un modelo generativo es bueno. Se combinan varios criterios, cada uno con sus límites, y se aplican a una **muestra fijada antes de mirar los resultados**: escoger las mejores imágenes después de verlas daría una impresión falsa.
+
+- **Cuadrículas de muestras.** Muestran de un vistazo si las imágenes tienen la forma esperada, si hay artefactos y si se parecen entre sí. Son subjetivas y solo enseñan unas pocas muestras: una cuadrícula atractiva puede esconder que faltan tipos enteros de piezas.
+- **Diversidad.** La distancia media entre pares de muestras indica si son variadas o casi iguales, que es el síntoma del colapso de modos. Depende de dónde se mida: en píxeles, el ruido de cada imagen cuenta como variedad. Y **más no siempre es mejor**: un modelo que produce imágenes absurdas también es muy diverso. Hay que compararla con la diversidad de imágenes reales medida igual.
+- **Distancia al vecino de entrenamiento más próximo.** Para cada muestra, la distancia a la imagen de entrenamiento más parecida. Una distancia mucho menor que la de las imágenes reales de validación puede indicar que el modelo **copia** el entrenamiento. Pero **no lo prueba**: una imagen promedio, borrosa, queda cerca de muchas imágenes a la vez sin copiar ninguna. Una distancia grande tampoco prueba novedad: puede deberse a artefactos. Además, la distancia en píxeles no coincide con la percepción: un desplazamiento de un píxel cambia mucho la distancia y poco la imagen.
+- **Un clasificador entrenado con datos reales** puede estimar qué tipos de pieza aparecen en las muestras. Primero hay que medir su acierto con imágenes reales que no haya visto. Aun así, sus etiquetas sobre imágenes generadas son **orientativas**: esas imágenes pueden estar fuera de lo que conoce, y un clasificador puede asignarlas a una clase con mucha confianza sin que tenga sentido.
+
+Existen métricas más elaboradas, como la distancia de Fréchet entre características de una red preentrenada, pero dependen de esa red y de sus datos de entrenamiento. Este curso no las usa, porque trabaja sin pesos preentrenados.
+
+::: {.callout-tip}
+## Ideas clave
+
+- Reconstruir, representar y generar son tareas distintas: un modelo puede reconstruir muy bien y generar mal.
+- PCA y un autoencoder se comparan con la misma dimensión latente, las mismas imágenes y el mismo error en la misma escala. El autoencoder puede comprimir mejor gracias a la no linealidad, a cambio de entrenarse.
+- Un ECM bajo puede convivir con haber perdido el detalle que importa, como una grieta de pocos píxeles.
+- En una GAN, un generador y un discriminador se entrenan uno contra otro. Sus pérdidas se miden frente a un rival que cambia y se leen junto con muestras fijas; el colapso de modos aparece como falta de variedad.
+- La difusión combina un proceso fijo que añade ruido con una red que aprende a retirarlo. Para generar, se aplica esa red muchas veces a partir de ruido puro.
+- Las muestras se evalúan con varios criterios fijados de antemano. Ninguno basta solo, y una distancia baja al entrenamiento no demuestra memorización.
+:::
+
+## Autoevaluación
+
+:::: {.eb-cuestionario}
+
+::: {.eb-cuestionario-ayuda}
+Intenta responder cada pregunta antes de desplegar la respuesta.
+:::
+
+::: {.eb-pregunta data-correcta="b"}
+**1.** Un autoencoder con 8 números latentes reconstruye las imágenes de validación con un error muy bajo. Al decodificar códigos sorteados de una normal, salen imágenes borrosas o deformadas. ¿Cuál es la explicación más probable?
+
+a. El autoencoder está sobreajustado: si reconstruyera bien la validación, también generaría bien.
+b. El decodificador solo aprendió a funcionar con los códigos de imágenes reales, y muchos códigos sorteados caen en zonas del espacio latente que nunca vio.
+c. Ocho números son demasiado pocos para reconstruir una imagen; con más, las muestras serían buenas.
+d. La normal es la distribución equivocada; con una uniforme, el decodificador daría piezas plausibles.
+
+::: {.callout-tip collapse="true"}
+## Respuesta
+
+[Respuesta correcta: b.]{.eb-clave} El objetivo del autoencoder solo pide reconstruir los datos que tiene, y no dice nada de los demás puntos del espacio latente. El error bajo en validación descarta el sobreajuste (a). Más dimensiones mejorarían la reconstrucción, pero no la generación (c), y cambiar de distribución (d) no resuelve que nadie haya fijado dónde caen los códigos reales. Un VAE añade justo esa condición.
+:::
+:::
+
+::: {.eb-pregunta data-correcta="d"}
+**2.** Quieres saber si un autoencoder comprime las imágenes mejor que PCA. ¿Qué condiciones hacen justa la comparación?
+
+a. El mismo número de parámetros en los dos métodos.
+b. El mismo número de épocas de entrenamiento en los dos métodos.
+c. Inicializar el autoencoder con las componentes de PCA.
+d. La misma dimensión latente, ajustarlos solo con el entrenamiento y medir el mismo error, en la misma escala, sobre las mismas imágenes de evaluación.
+
+::: {.callout-tip collapse="true"}
+## Respuesta
+
+[Respuesta correcta: d.]{.eb-clave} La dimensión latente fija cuánto se comprime, y los mismos datos, error y escala hacen comparables las cifras. Igualar los parámetros (a) es imposible en la práctica, porque PCA guarda vectores y no se entrena, y PCA no tiene épocas (b). Inicializar con PCA (c) es una elección del autoencoder, no una condición de la comparación. La comparación justa sigue sin medir el coste: eso hay que añadirlo aparte.
+:::
+:::
+
+::: {.eb-pregunta data-correcta="a"}
+**3.** Tras 100 épocas, la pérdida del discriminador de una GAN oscila cerca de 1,39 y la del generador cerca de 0,69, y ya no cambian. ¿Qué puedes concluir?
+
+a. Solo que el discriminador ya no separa las imágenes reales de las generadas mejor que el azar; hay que mirar las muestras para saber si son buenas.
+b. Que el generador produce imágenes indistinguibles de las reales y se puede dejar de entrenar.
+c. Que el entrenamiento ha fallado, porque las pérdidas deberían seguir bajando.
+d. Que hay colapso de modos, porque las pérdidas no cambian.
+
+::: {.callout-tip collapse="true"}
+## Respuesta
+
+[Respuesta correcta: a.]{.eb-clave} Son los valores que dan $D = 0{,}5$: $\log 4$ y $\log 2$. Ese equilibrio es compatible con imágenes perfectas, pero también con un discriminador demasiado débil para notar los defectos (b). En una GAN, las pérdidas no tienen por qué bajar (c), porque cada red se mide contra un rival que mejora. Y unas pérdidas estables no indican por sí solas colapso de modos (d): eso se ve en la variedad de las muestras.
+:::
+:::
+
+::: {.eb-pregunta data-correcta="c"}
+**4.** En un modelo de difusión, ¿qué se aprende durante el entrenamiento?
+
+a. El calendario de ruido $\beta_t$, para que la imagen se destruya lo más despacio posible.
+b. Una red distinta para cada paso, que añade el ruido de ese paso.
+c. Una red que recibe una imagen con ruido y el paso $t$, y estima el ruido o la imagen limpia.
+d. Un discriminador que distingue las imágenes con ruido de las limpias.
+
+::: {.callout-tip collapse="true"}
+## Respuesta
+
+[Respuesta correcta: c.]{.eb-clave} El proceso que añade ruido está fijado por el calendario, que se elige antes de entrenar (a), y no necesita ninguna red (b): $x_t$ se obtiene directamente de $x_0$. Lo único que se aprende es la red que deshace ese proceso, una sola para todos los pasos, porque recibe $t$ como entrada. No hay discriminador (d): eso es de las GAN.
+:::
+:::
+
+::: {.eb-pregunta data-correcta="b"}
+**5.** Las muestras de un modelo están, en mediana, más cerca de su vecino de entrenamiento más próximo que las imágenes reales de validación. ¿Qué conclusión está justificada?
+
+a. El modelo ha memorizado el entrenamiento y copia sus imágenes.
+b. Es una señal para mirar las muestras y sus vecinos. Puede deberse a copias, pero también a muestras promedio, borrosas, que quedan cerca de muchas imágenes a la vez.
+c. El modelo es mejor que los demás, porque sus muestras se parecen más a los datos reales.
+d. Ninguna: la distancia al vecino no aporta información sobre un modelo generativo.
+
+::: {.callout-tip collapse="true"}
+## Respuesta
+
+[Respuesta correcta: b.]{.eb-clave} Una distancia baja es compatible con copiar (a), pero no lo demuestra: una imagen promedio, sin detalles, está cerca de muchas imágenes de entrenamiento sin copiar ninguna. Tampoco indica calidad (c): una copia exacta tendría distancia cero y no sería una pieza nueva. Y sí aporta información (d), como señal que hay que contrastar con la cuadrícula, la diversidad y los vecinos concretos.
+:::
+:::
+
+::::
+
+## Cierre
+
+Ya sabes distinguir reconstruir, representar y generar, por qué un buen autoencoder no es todavía un buen generador, cómo se enfrentan el generador y el discriminador de una GAN y cómo un modelo de difusión aprende a retirar ruido. En la [práctica](practica.ipynb) lo aplicarás a las imágenes de inspección de la planta:
+
+- repartirás las imágenes por pieza y las reducirás a 16 × 16, comprobando que los defectos siguen viéndose;
+- compararás PCA y un autoencoder con ocho números latentes y verás qué detalles pierde cada uno;
+- entrenarás una GAN pequeña y un modelo de difusión didáctico, y leerás sus pérdidas junto con sus muestras;
+- evaluarás una muestra fijada de antemano con una cuadrícula, la diversidad, la distancia al vecino de entrenamiento y un clasificador orientativo.
+
+Con este módulo termina el recorrido por las arquitecturas. Queda el **[proyecto integrador](../07_proyecto_integrador/practica.ipynb)**, en el que reunirás lo aprendido en un problema completo de la planta: preparar los datos, repartirlos sin fugas, elegir y entrenar un modelo, y evaluarlo diciendo con claridad qué demuestran sus resultados y qué no.

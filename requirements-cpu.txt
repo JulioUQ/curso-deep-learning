@@ -1,0 +1,15 @@
+# Deep Learning con Python (Parte 3): PyTorch, compilación solo CPU.
+#
+# Este archivo se instala SOLO, en su propia orden de pip, y antes que
+# requirements.txt:
+#   python -m pip install -r requirements-cpu.txt
+#
+# El índice de abajo sustituye a PyPI únicamente durante esa orden, de modo
+# que el índice de PyTorch se usa solo para torch (y las dependencias que el
+# propio torch declara). Fuente: https://pytorch.org/get-started/locally/
+# (Stable, Pip, Python, CPU). La vía obligatoria no necesita torchvision.
+#
+# El mínimo no se ha probado: la versión verificada figura en CLAUDE.md.
+
+--index-url https://download.pytorch.org/whl/cpu
+torch>=2.6

@@ -1,0 +1,265 @@
+---
+title: "Atención y transformadores"
+---
+
+::: {.callout-note appearance="simple"}
+## Objetivos del módulo
+
+- Explicar qué información conserva TF-IDF y qué añaden las representaciones que dependen del contexto y de la posición.
+- Calcular a mano la atención de producto escalar escalado a partir de consultas, claves y valores.
+- Describir la atención multicabeza y la codificación posicional, y explicar por qué un Transformer sin posiciones no distingue el orden.
+- Distinguir la máscara de relleno de la máscara causal y decidir cuándo corresponde cada una.
+- Describir los componentes de un bloque Transformer y cómo se obtiene una predicción de clasificación.
+- Interpretar los pesos de atención con cautela, sin tomarlos como prueba de causalidad ni como explicación completa de una decisión.
+:::
+
+## Introducción
+
+En el [Módulo 4](../04_redes_recurrentes/teoria.qmd), una red recurrente leía una ventana hora a hora y resumía todo lo visto en un **estado** que se actualizaba en cada paso. Para usar la información de una hora lejana, esa información tenía que sobrevivir a todos los pasos intermedios, y el entrenamiento a través del tiempo lo hacía difícil.
+
+La **atención** propone otra forma de leer una secuencia: en lugar de arrastrar un estado de principio a fin, cada posición **consulta directamente** a todas las demás y decide de cuáles tomar información. Los **Transformers**, construidos sobre la atención, son hoy la arquitectura dominante para texto.
+
+En este módulo cambiamos de datos. Los operarios de la planta escriben **partes de mantenimiento** breves, y queremos clasificarlos según si describen un problema que **requiere intervención**. En la Parte 2 resolvimos tareas de texto con TF-IDF, que representa un documento por las palabras que contiene. Veremos qué le falta a esa representación y cómo la atención lo recupera.
+
+El mapa resume cómo un Transformer pequeño clasifica un parte.
+
+```{mermaid}
+flowchart TD
+    A[Parte en texto] --> B[Tokens y<br/>embeddings]
+    B --> C[Más codificación<br/>posicional]
+    C --> D[Bloque Transformer:<br/>atención con máscara<br/>y red interna]
+    D --> E[Media de los<br/>tokens válidos]
+    E --> F[Capa lineal:<br/>requiere o no<br/>intervención]
+```
+
+## Lo que TF-IDF no ve
+
+**Ejemplo.** Dos partes de la planta:
+
+> 1. «Primero se ajustó la bomba y después apareció ruido metálico.»
+> 2. «Primero apareció ruido metálico y después se ajustó la bomba.»
+
+Tienen **exactamente las mismas palabras**, pero no significan lo mismo. En el primero, el ruido apareció después del ajuste: el problema sigue ahí y **requiere intervención**. En el segundo, el ajuste fue la respuesta al ruido: el problema está atendido.
+
+**Lo que conserva TF-IDF.** Representa cada parte por un vector con una componente por palabra del vocabulario: cuántas veces aparece la palabra, ponderada por lo rara que es en el corpus. Conserva **qué palabras** hay y cuánto informan. No conserva **dónde** están ni con qué otras se combinan. Los dos partes del ejemplo tienen el mismo vector, así que cualquier clasificador sobre TF-IDF les dará la misma predicción, sea cual sea su calidad.
+
+Usar pares de palabras contiguas (bigramas) recupera parte del orden local: «ruido metálico» y «después se» no aparecen igual en los dos partes. Pero no capta relaciones entre palabras alejadas, y el número de bigramas posibles crece muy deprisa.
+
+**Lo que añaden las representaciones contextuales.** En una red, cada palabra empieza como un ***embedding***: un vector aprendido, el mismo para «apareció» en cualquier frase. Las capas de atención transforman ese vector en otro que **depende del contexto**: el vector de «apareció» en el primer parte incorpora información de «después» y de lo que vino antes, y en el segundo, de «primero». Con una **codificación posicional**, además, cada vector sabe en qué lugar de la frase está. Así, dos frases con las mismas palabras pueden acabar con representaciones distintas.
+
+## Consultas, claves y valores
+
+**Intuición.** Cada posición de la secuencia hace tres papeles a la vez:
+
+- una **consulta** ($q$): lo que esta posición busca en las demás;
+- una **clave** ($k$): lo que esta posición ofrece para que la encuentren;
+- un **valor** ($v$): la información que esta posición entrega a quien la elija.
+
+La consulta de una posición se compara con las claves de todas; cuanto más se parecen, más peso recibe el valor correspondiente. La salida es una **media ponderada de los valores**. Las tres se obtienen del mismo *embedding* con tres proyecciones lineales aprendidas, $q = x W^Q$, $k = x W^K$ y $v = x W^V$.
+
+**Formalización.** Con las consultas, claves y valores de todas las posiciones en las matrices $Q$, $K$ y $V$, y $d_k$ la dimensión de las claves:
+
+$$
+\mathrm{Atención}(Q, K, V) = \mathrm{softmax}\!\left(\frac{Q K^\top}{\sqrt{d_k}}\right) V .
+$$
+
+- $Q K^\top$ da una **puntuación** por cada par de posiciones: el producto escalar entre la consulta de una y la clave de otra.
+- Se divide por $\sqrt{d_k}$ porque, con vectores largos, los productos escalares crecen y la softmax se satura: casi todo el peso iría a una sola posición y los gradientes serían casi nulos.
+- La **softmax**, aplicada a cada fila, convierte las puntuaciones en pesos positivos que suman 1.
+
+**Ejemplo a mano.** En el parte «no hay holgura», tomamos vectores de dimensión $d_k = 2$, ya proyectados:
+
+| Token | Clave $k$ | Valor $v$ |
+|---|---|---|
+| no | $(1, 0)$ | $(1, 0)$ |
+| hay | $(0, 1)$ | $(0, 1)$ |
+| holgura | $(0, 0)$ | $(0, 1)$ |
+
+La consulta de «holgura» es $q = (2, 0)$: busca algo parecido a la clave de «no».
+
+1. **Puntuaciones:** $q \cdot k$ vale $2$, $0$ y $0$; divididas por $\sqrt{2}$, quedan $1{,}414$, $0$ y $0$.
+2. **Softmax:** $e^{1{,}414} \approx 4{,}11$ y $e^0 = 1$, así que los pesos son $4{,}11/6{,}11 \approx 0{,}673$ para «no» y $1/6{,}11 \approx 0{,}164$ para «hay» y para «holgura».
+3. **Salida:** $0{,}673 \cdot (1, 0) + 0{,}164 \cdot (0, 1) + 0{,}164 \cdot (0, 1) = (0{,}673;\ 0{,}327)$.
+
+La nueva representación de «holgura» contiene, sobre todo, información de «no»: ahora «sabe» que está negada. En «hay holgura», sin «no», la misma consulta repartiría su peso de otra forma y la salida sería distinta. En la práctica comprobarás estas cifras con PyTorch.
+
+En la **autoatención** (*self-attention*), consultas, claves y valores salen de la misma secuencia: cada token consulta a los demás tokens de su propia frase.
+
+## Atención multicabeza
+
+**Intuición.** Una sola atención produce, para cada posición, una única media ponderada. Pero una palabra puede necesitar varias cosas a la vez: qué la niega, qué ocurrió antes, a qué componente se refiere. La **atención multicabeza** ejecuta varias atenciones en paralelo, cada una con sus propias proyecciones.
+
+**Formalización.** Con $h$ cabezas y *embeddings* de dimensión $d$, cada cabeza trabaja en dimensión $d_k = d / h$:
+
+$$
+\mathrm{cabeza}_i = \mathrm{Atención}(X W_i^Q,\ X W_i^K,\ X W_i^V), \qquad
+\mathrm{MultiCabeza}(X) = [\mathrm{cabeza}_1, \dots, \mathrm{cabeza}_h]\, W^O .
+$$
+
+Las salidas de las cabezas se concatenan y una última proyección $W^O$ las mezcla. Con $d = 32$ y $h = 4$, cada cabeza trabaja con vectores de 8 dimensiones, y las cuatro matrices de $32 \times 32$, con sus sesgos, suman 4224 parámetros, los mismos que con una sola cabeza de 32.
+
+## Codificación posicional
+
+**El problema.** La atención no tiene noción de orden. Si se desordenan los tokens de una frase, cada salida es la misma que antes, solo que en otro lugar: la atención es **equivariante a las permutaciones**. Y si después se hace la **media** de todas las posiciones para clasificar, el resultado es **idéntico**: el clasificador completo es invariante al orden, como TF-IDF. Los dos partes del ejemplo inicial recibirían la misma predicción.
+
+**La solución.** Se suma a cada *embedding* un vector que depende de su posición $p$. La versión original del Transformer, cuyo artículo se analiza en el apéndice de [lectura crítica](../../apendices/lectura_critica.qmd), usa senos y cosenos de distintas frecuencias:
+
+$$
+\mathrm{PE}(p, 2i) = \sin\!\left(\frac{p}{10000^{2i/d}}\right), \qquad
+\mathrm{PE}(p, 2i+1) = \cos\!\left(\frac{p}{10000^{2i/d}}\right).
+$$
+
+Cada posición recibe un patrón distinto, y las posiciones cercanas, patrones parecidos. La alternativa es aprender un vector por posición, como un *embedding* más. Con cualquiera de las dos, el mismo token en otra posición entra en la atención con otro vector, y el orden pasa a importar.
+
+## Máscaras: relleno y causal
+
+Una máscara pone $-\infty$ en algunas puntuaciones antes de la softmax, para que su peso sea exactamente 0. Hay dos máscaras con propósitos distintos.
+
+**Máscara de relleno.** Para procesar un lote, todas las frases deben tener la misma longitud, así que las cortas se completan con un token de **relleno** (`<pad>`). Esas posiciones no son texto: ningún token debe atender a ellas. La máscara de relleno anula las **claves** de relleno. Además, al **agregar** las posiciones para clasificar, la media debe tomarse solo sobre los tokens válidos. Si no, el resultado dependería de cuánto relleno hubiera en el lote. Con una red recurrente pasa lo mismo: hay que clasificar con la salida del **último token válido**, no con la de la última posición del relleno.
+
+**Máscara causal.** En las tareas que **generan** una secuencia token a token, como predecir la siguiente palabra, la posición $p$ solo puede ver las posiciones $1, \dots, p$. La máscara causal anula todas las puntuaciones por encima de la diagonal: cada posición puede consultar las anteriores y a sí misma, pero no las siguientes. Sin ella, al entrenar, el modelo vería la palabra que debe predecir.
+
+**Cuándo usar cada una.**
+
+- **Clasificar un parte completo**, como en este módulo: todo el texto está disponible a la vez, así que cada palabra puede mirar a las anteriores y a las siguientes. Basta la máscara de relleno.
+- **Generar texto o predecir el siguiente token:** máscara causal, y además la de relleno si el lote tiene frases de distinta longitud.
+
+## El bloque Transformer y la clasificación
+
+Un **bloque codificador** de Transformer encadena dos subcapas, cada una con una conexión residual y una normalización:
+
+1. **Autoatención multicabeza**, con la máscara que corresponda. Se suma su salida a la entrada (conexión residual) y se normaliza con *LayerNorm*.
+2. **Red interna por posición:** dos capas lineales con una activación entre ellas, aplicadas a cada posición por separado. De nuevo, conexión residual y *LayerNorm*.
+
+El *dropout* se aplica dentro de las dos subcapas durante el entrenamiento. Las conexiones residuales dejan pasar la entrada sin cambios junto a lo que añade cada subcapa, y facilitan apilar muchos bloques.
+
+**Para clasificar** un texto se necesita un único vector por frase. Dos opciones habituales:
+
+- la **media de las salidas de los tokens válidos**, sin contar el relleno;
+- un token especial al principio de la frase, cuya salida se usa como resumen.
+
+Una capa lineal transforma ese vector en una puntuación por clase, y la entropía cruzada se usa como pérdida, como en los módulos anteriores.
+
+**Escala.** En la práctica usamos *embeddings* de 32 dimensiones, 4 cabezas, una red interna de 64 unidades y un solo bloque: unos diez mil parámetros. Los modelos de lenguaje actuales usan la misma estructura con miles de dimensiones, decenas de bloques y miles de millones de parámetros, entrenados con cantidades enormes de texto. En el curso no usamos ninguno preentrenado: la vía obligatoria funciona sin descargas.
+
+## Qué dicen y qué no dicen los pesos de atención
+
+Los pesos de atención se pueden extraer y dibujar como un mapa de calor: una fila por token que consulta y una columna por token consultado.
+
+**Qué se puede observar.** De qué posiciones copia información cada posición en esa capa y esa cabeza, y cómo cambia ese reparto entre frases parecidas.
+
+**Qué no se puede concluir.** Que el modelo decida la clase **porque** atiende a un token. Entre la atención y la predicción hay conexiones residuales, la red interna, otras cabezas, otros bloques y la agregación final. Un peso alto no mide cuánto influye esa información en la salida, y modelos con pesos de atención muy distintos pueden dar las mismas predicciones. Para saber si un token es decisivo hay que **intervenir**: quitarlo o cambiarlo y medir cómo cambia la predicción. Los mapas de atención son una pista para formular hipótesis, no una explicación completa.
+
+## Evaluar con frases nuevas
+
+Los partes de la planta salen de diez **plantillas** de frase. Dos partes de la misma plantilla tienen casi las mismas palabras, igual que una pieza y sus variantes en el Módulo 3. Si una plantilla aparece en entrenamiento y en prueba, la prueba mide si el modelo reconoce frases ya vistas, no si entiende frases nuevas. Por eso **cada plantilla va entera a una sola partición**.
+
+Con esa partición, la validación y la prueba contienen palabras que el entrenamiento no ha visto. El vocabulario se construye solo con el entrenamiento, así que esas palabras se convierten en un token **desconocido** (`<unk>`). Si la palabra desconocida es justo la que decide la clase, ningún modelo entrenado desde cero puede acertar por ella. Contar las palabras desconocidas de cada partición es parte de la evaluación.
+
+::: {.callout-tip}
+## Ideas clave
+
+- TF-IDF conserva qué palabras aparecen y cuánto informan, pero no su orden: dos partes con las mismas palabras reciben el mismo vector.
+- La atención calcula, para cada posición, una media de los valores de todas las posiciones, con pesos $\mathrm{softmax}(QK^\top/\sqrt{d_k})$.
+- Varias cabezas permiten atender a la vez a distintas relaciones; sus salidas se concatenan y se proyectan.
+- Sin codificación posicional, la atención seguida de una media es invariante al orden.
+- La máscara de relleno anula las posiciones que no son texto, también al agregar. La máscara causal impide ver el futuro y es necesaria para generar o predecir el siguiente token, no para clasificar un texto completo.
+- Un bloque Transformer combina autoatención y una red por posición, con conexiones residuales y normalización. Para clasificar, se agrega la frase en un vector y se aplica una capa lineal.
+- Los pesos de atención muestran de dónde copia información cada posición, no por qué el modelo decide.
+:::
+
+## Autoevaluación
+
+:::: {.eb-cuestionario}
+
+::: {.eb-cuestionario-ayuda}
+Intenta responder cada pregunta antes de desplegar la respuesta.
+:::
+
+::: {.eb-pregunta data-correcta="b"}
+**1.** «Se corrigió la fuga, pero volvió a aparecer» y «Volvió a aparecer la fuga, pero se corrigió» tienen las mismas palabras. ¿Qué hará una regresión logística sobre TF-IDF de unigramas?
+
+a. Clasificará bien las dos si el entrenamiento tiene suficientes ejemplos.
+b. Les dará exactamente la misma predicción, porque sus vectores TF-IDF son idénticos.
+c. Les dará predicciones opuestas, porque la última palabra tiene más peso.
+d. Fallará solo si alguna palabra no está en el vocabulario.
+
+::: {.callout-tip collapse="true"}
+## Respuesta
+
+[Respuesta correcta: b.]{.eb-clave} TF-IDF de unigramas cuenta palabras sin orden, así que las dos frases tienen el mismo vector y cualquier clasificador sobre él da la misma salida. Más datos no lo arreglan. Hace falta una representación que vea el orden: bigramas, una red recurrente o un Transformer con posiciones.
+:::
+:::
+
+::: {.eb-pregunta data-correcta="c"}
+**2.** Con $d_k = 4$, la consulta $q = (1, 1, 1, 1)$ se compara con dos claves, $k_1 = (1, 1, 1, 1)$ y $k_2 = (0, 0, 0, 0)$. ¿Qué pesos de atención resultan, aproximadamente?
+
+a. $1$ y $0$.
+b. $0{,}5$ y $0{,}5$.
+c. $0{,}88$ y $0{,}12$.
+d. $0{,}98$ y $0{,}02$.
+
+::: {.callout-tip collapse="true"}
+## Respuesta
+
+[Respuesta correcta: c.]{.eb-clave} Las puntuaciones son $4/\sqrt{4} = 2$ y $0$. La softmax da $e^2/(e^2 + 1) \approx 7{,}39/8{,}39 \approx 0{,}88$ y $1/8{,}39 \approx 0{,}12$. La opción d es la que saldría sin dividir por $\sqrt{d_k}$ ($e^4/(e^4+1) \approx 0{,}98$): sin el escalado, la softmax se acerca antes a dar todo el peso a una sola clave.
+:::
+:::
+
+::: {.eb-pregunta data-correcta="d"}
+**3.** Clasificas partes completos en lotes, y los partes tienen longitudes distintas. ¿Qué máscara necesitas?
+
+a. Solo la máscara causal, para que cada palabra no vea las siguientes.
+b. Ninguna: el relleno son ceros y no aporta nada.
+c. La máscara causal y la de relleno.
+d. La máscara de relleno, en la atención y al agregar los tokens para clasificar.
+
+::: {.callout-tip collapse="true"}
+## Respuesta
+
+[Respuesta correcta: d.]{.eb-clave} El parte completo está disponible al clasificar, así que cada palabra puede mirar a las anteriores y a las siguientes: la máscara causal sobra y quitaría información útil. El relleno, en cambio, debe ignorarse. Aunque su *embedding* sea cero, sus claves y valores, tras las proyecciones con sesgo y la codificación posicional, no lo son, y también contaría en la media final.
+:::
+:::
+
+::: {.eb-pregunta data-correcta="a"}
+**4.** Un Transformer sin codificación posicional clasifica con la media de las salidas de los tokens válidos. ¿Qué ocurre si desordenas las palabras de un parte?
+
+a. La predicción es exactamente la misma: la atención solo reordena sus salidas y la media no depende del orden.
+b. La predicción cambia, porque la atención compara cada palabra con sus vecinas inmediatas.
+c. La predicción cambia solo si el parte tiene relleno.
+d. Depende del número de cabezas.
+
+::: {.callout-tip collapse="true"}
+## Respuesta
+
+[Respuesta correcta: a.]{.eb-clave} Sin posiciones, cada salida de la atención depende de su propio token y del conjunto de los demás, no de su lugar. Desordenar la entrada desordena las salidas igual, y la media las vuelve a igualar. Este clasificador es tan ciego al orden como TF-IDF; la codificación posicional es lo que lo cambia.
+:::
+:::
+
+::: {.eb-pregunta data-correcta="c"}
+**5.** En el mapa de atención de un parte bien clasificado, la palabra «corrigió» recibe mucho peso de varias posiciones. ¿Qué conclusión está justificada?
+
+a. El modelo clasifica el parte porque ha entendido que el problema se corrigió.
+b. Si se quitara «corrigió», la predicción cambiaría seguro.
+c. En esa capa, varias posiciones copian información de «corrigió»; saber si es decisiva requiere intervenir, por ejemplo quitando o cambiando la palabra y midiendo la predicción.
+d. Las demás palabras no influyen en la predicción.
+
+::: {.callout-tip collapse="true"}
+## Respuesta
+
+[Respuesta correcta: c.]{.eb-clave} Un peso de atención alto dice de dónde copia información una posición en esa capa, no cuánto influye en la salida final: entre medias hay conexiones residuales, la red interna, otras cabezas y la agregación. Las opciones a, b y d atribuyen al mapa una explicación causal que no puede dar.
+:::
+:::
+
+::::
+
+## Cierre
+
+Ya sabes qué le falta a TF-IDF, cómo calcula la atención una media ponderada a partir de consultas, claves y valores, y qué papel tienen las cabezas, las posiciones y las máscaras. En la [práctica](practica.ipynb) lo aplicarás a los partes de mantenimiento de la planta:
+
+- repartirás los partes por plantilla y contarás las palabras desconocidas de validación y prueba;
+- comprobarás tu propia atención frente a la de PyTorch y verás que el relleno no cambia nada;
+- compararás la clase mayoritaria, TF-IDF, una bolsa de *embeddings*, una GRU y un Transformer con y sin posiciones, con varias semillas;
+- mirarás un mapa de atención con la cautela que pide.
+
+Hasta ahora, todos los modelos del curso **reconocen**: asignan una clase o un valor a un dato. El [próximo módulo](../06_modelos_generativos/teoria.qmd) da la vuelta a la pregunta y trata de **modelos generativos**, capaces de producir datos nuevos parecidos a los de entrenamiento. La máscara causal de este módulo es una de las piezas que lo hacen posible en el texto.
