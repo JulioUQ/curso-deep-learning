@@ -1,0 +1,311 @@
+---
+title: "Entrenamiento y regularización"
+---
+
+::: {.callout-note appearance="simple"}
+## Objetivos del módulo
+
+- Leer las curvas de entrenamiento y validación y distinguir un problema de optimización del sobreajuste.
+- Explicar cómo influyen la tasa de aprendizaje, el tamaño de lote y la inicialización en el entrenamiento de una red.
+- Describir SGD con momento y Adam, y comparar optimizadores de forma justa.
+- Explicar el *dropout*, la penalización de los pesos y la parada temprana, y cómo cambia la penalización según el optimizador.
+- Distinguir el papel de BatchNorm del de las técnicas de regularización, y explicar cómo cambian BatchNorm y *dropout* entre entrenamiento y evaluación.
+- Diseñar comparaciones de configuraciones con la validación, varias semillas y una única evaluación final en la prueba.
+:::
+
+## Introducción
+
+En el [Módulo 1](../01_fundamentos_redes/teoria.qmd) entrenamos una primera red con un ciclo completo: hacia delante, pérdida, hacia atrás y actualización, con la validación al final de cada época para elegir los pesos. Las curvas de aquella práctica mostraban algo que ya conocías de la [Parte 2](https://juliouq.github.io/curso-aprendizaje-automatico/): a partir de cierta época, la pérdida de entrenamiento seguía bajando mientras la de validación subía. Era **sobreajuste**, y lo esquivamos quedándonos con los pesos de la mejor época de validación.
+
+Pero aquella red funcionó con los primeros hiperparámetros razonables que probamos. No siempre es así. Una tasa de aprendizaje demasiado alta hace que la pérdida dé saltos; una demasiado baja, que no avance. Una mala inicialización puede dejar la red bloqueada desde el principio. Y con pocos datos, una red con miles de parámetros memoriza el entrenamiento en pocas épocas.
+
+Este módulo trata de las dos tareas que ocupan buena parte del trabajo con redes:
+
+- **Optimizar bien:** que la pérdida de entrenamiento baje de forma estable. Aquí intervienen la tasa de aprendizaje, el tamaño de lote, la inicialización, el optimizador y BatchNorm.
+- **Generalizar bien:** que lo aprendido sirva para datos nuevos. Aquí intervienen la regularización (*dropout* y penalización de los pesos), la parada temprana y, sobre todo, la cantidad de datos.
+
+Para distinguir un problema del otro, la herramienta principal son las curvas de pérdida. El mapa resume cómo leerlas.
+
+```{mermaid}
+flowchart TD
+    A[Saltos o estancamiento<br/>desde el principio] --> A2[Optimización:<br/>tasa, lote,<br/>inicialización]
+    A2 ~~~ B[El entrenamiento baja<br/>y la validación sube]
+    B --> B2[Sobreajuste:<br/>elegir la época,<br/>regularizar, más datos]
+    B2 ~~~ D[Las dos bajan<br/>y siguen bajando]
+    D --> D2[Falta entrenamiento:<br/>más épocas<br/>o una tasa mayor]
+```
+
+## Leer las curvas de entrenamiento y validación
+
+**Intuición.** La pérdida de entrenamiento dice si el optimizador está haciendo su trabajo: encontrar pesos que se ajusten a los datos que ve. La de validación dice si esos pesos sirven para datos que no ve. Cada problema deja una huella distinta en las dos curvas.
+
+**Definición.** Se distinguen dos familias de problemas:
+
+- Un **problema de optimización** impide que la pérdida de entrenamiento baje como debería: avanza muy despacio, se estanca alta u oscila. Afecta a las dos curvas y suele verse **desde las primeras épocas**.
+- El **sobreajuste** aparece cuando la optimización funciona demasiado bien sobre el entrenamiento: su pérdida sigue bajando mientras la de validación, tras alcanzar un mínimo, **sube**. La distancia entre las dos curvas crece con las épocas.
+
+| Lo que se ve en las curvas | Diagnóstico probable | Qué probar |
+|---|---|---|
+| Las dos bajan juntas y siguen bajando en la última época | Falta entrenamiento | Más épocas o una tasa mayor |
+| Las dos se estancan altas, cerca de la referencia | La red no aprende: tasa muy baja, mala inicialización o modelo insuficiente | Revisar tasa e inicialización |
+| Saltos grandes en las dos desde el principio, o pérdidas que crecen | Tasa demasiado alta: optimización inestable | Bajar la tasa o aumentar el lote |
+| El entrenamiento sigue bajando y la validación sube tras un mínimo | Sobreajuste | Elegir la época, regularizar, conseguir más datos |
+
+**Ejemplo.** Una red se entrena 60 épocas con una tasa alta. Desde la primera época, la pérdida de entrenamiento baja a saltos y la de validación tiene picos de 0,7 entre valores de 0,4. Al final, la validación (0,45) está por encima del entrenamiento (0,28). Aunque haya distancia entre las curvas, el diagnóstico no es sobreajuste: la inestabilidad aparece desde el principio y en las dos curvas. Primero hay que bajar la tasa; solo entonces tiene sentido preguntarse si la red sobreajusta.
+
+**Interpretación.** Una curva de validación ruidosa no basta para diagnosticar. Hay que mirar **cuándo** empieza el problema y si afecta también al entrenamiento. Y conviene comparar siempre con la pérdida de la referencia de prevalencia: una curva plana a esa altura significa que la red no ha aprendido nada.
+
+## La tasa de aprendizaje
+
+**Intuición.** La tasa de aprendizaje $\eta$ es el tamaño del paso en la dirección contraria al gradiente. Con pasos muy cortos se avanza despacio; con pasos demasiado largos se salta por encima del mínimo.
+
+**Definición.** En el descenso de gradiente, $\theta \leftarrow \theta - \eta\,\nabla_\theta L$. Si cerca del mínimo la pérdida se parece a una parábola con curvatura $c$ (su segunda derivada), cada paso multiplica la distancia al mínimo por $1 - \eta c$:
+
+- con $0 < \eta c < 1$, la distancia se reduce sin cambiar de lado;
+- con $1 < \eta c < 2$, el peso salta de un lado a otro del mínimo, pero se acerca;
+- con $\eta c > 2$, cada salto aleja más que el anterior: el entrenamiento **diverge**.
+
+**Ejemplo.** Para $L(w) = (w - 2)^2$, la curvatura es $c = 2$. Con $\eta = 0{,}1$ el factor es $0{,}8$: la distancia al mínimo se reduce un 20 % por paso. Con $\eta = 0{,}9$ el factor es $-0{,}8$: oscila, pero converge. Con $\eta = 1{,}1$ el factor es $-1{,}2$: diverge. Es lo que viste en el segundo ejercicio del Módulo 1.
+
+**Interpretación.** En una red, la curvatura cambia de una zona a otra y no se puede calcular de antemano, así que la tasa se elige **probando**, con la validación. Lo habitual es probar valores separados por un factor de 3 o de 10 (por ejemplo, 0,01, 0,03, 0,1 y 0,3) y mirar las curvas. Una tasa demasiado baja se reconoce porque las curvas siguen bajando al final; una demasiado alta, por los saltos.
+
+## El tamaño de lote
+
+**Intuición.** Cada paso usa el gradiente de un lote, que es una estimación ruidosa del gradiente de todo el entrenamiento. Cuanto mayor es el lote, menos ruidosa es la estimación, pero menos pasos se dan en cada época.
+
+**Definición.** Con $n$ ejemplos y lotes de tamaño $B$ hay $\lceil n/B \rceil$ pasos por época. El último lote tiene los ejemplos que sobran y puede ser más pequeño. Por eso la pérdida media de una época se calcula ponderando cada lote por su número de ejemplos.
+
+**Ejemplo.** Con 1800 máquinas, lotes de 64 dan 29 pasos por época (28 de 64 y uno de 8) y lotes de 512 dan 4 pasos. Con la misma tasa, en una época los lotes de 64 dan siete veces más pasos.
+
+**Interpretación.** Tasa y tamaño de lote **no se eligen por separado**. Con lotes grandes, el gradiente es más fiable y se puede usar una tasa mayor. Con lotes pequeños, el ruido del gradiente hace que la pérdida baje con oscilaciones. Ese ruido no es solo un inconveniente: también ayuda a no quedarse en zonas planas de la pérdida. En CPU y con redes pequeñas, lotes de 32 a 256 suelen ser un buen punto de partida.
+
+## La inicialización
+
+**Intuición.** El descenso de gradiente necesita un punto de partida. Si todas las neuronas de una capa empiezan iguales, reciben el mismo gradiente y siguen siendo iguales: la capa se comporta como una sola neurona. Si los pesos son demasiado grandes, las activaciones se disparan de capa en capa.
+
+**Definición.** Los pesos se inicializan **al azar**, para romper la simetría entre neuronas, con una escala que depende del número de entradas de la capa ($n_\text{ent}$). La idea es que la varianza de las activaciones no crezca ni se apague al atravesar las capas. Si las entradas tienen varianza 1 y los pesos varianza $\sigma^2$, la suma ponderada de una neurona tiene varianza de aproximadamente $n_\text{ent}\,\sigma^2$. Para mantenerla:
+
+- la **inicialización de He**, pensada para ReLU, usa $\sigma^2 = 2/n_\text{ent}$;
+- la **inicialización de Glorot o Xavier**, pensada para activaciones simétricas como la tangente hiperbólica, usa $\sigma^2 = 2/(n_\text{ent} + n_\text{sal})$.
+
+Las capas lineales de PyTorch usan por defecto una distribución uniforme entre $-1/\sqrt{n_\text{ent}}$ y $1/\sqrt{n_\text{ent}}$, de la misma escala. Los sesgos pueden empezar en cero sin problema.
+
+**Ejemplo.** En una capa con 32 entradas, la desviación típica por defecto es de unas 0,1. Con pesos de desviación típica 3, la varianza de cada suma ponderada sería unas $32 \cdot 9 \approx 290$ veces la de la entrada, y la siguiente capa la multiplicaría otra vez. Con todos los pesos a cero, en cambio, cada neurona ReLU da 0, su gradiente es 0 y la red no aprende: predice siempre lo mismo.
+
+**Interpretación.** Con la inicialización por defecto de PyTorch rara vez hay que preocuparse por esto en redes pequeñas. Pero una curva que no se mueve desde la primera época, o que empieza con pérdidas enormes, apunta a la inicialización antes que a cualquier otra cosa.
+
+## Optimizadores: SGD con momento y Adam
+
+### SGD con momento
+
+**Intuición.** Una bola que rueda por una ladera no cambia de dirección con cada piedra: acumula velocidad. El **momento** promedia los gradientes recientes, con lo que reduce las oscilaciones y acelera el avance en las direcciones en que los gradientes coinciden.
+
+**Definición.** Con coeficiente de momento $\beta$ (habitualmente 0,9), PyTorch actualiza una **velocidad** $v$ y después los parámetros:
+
+$$
+v \leftarrow \beta\, v + \nabla_\theta L, \qquad \theta \leftarrow \theta - \eta\, v.
+$$
+
+Si el gradiente se mantiene constante, $v$ tiende a $\nabla_\theta L / (1 - \beta)$: con $\beta = 0{,}9$, el paso efectivo es unas **10 veces** el de SGD con la misma tasa.
+
+**Ejemplo.** Con gradiente constante igual a 1, $\eta = 0{,}01$ y $\beta = 0{,}9$, la velocidad vale 1; 1,9; 2,71; 3,44… y se acerca a 10. El paso pasa de 0,01 a casi 0,1, el mismo que daría SGD sin momento con $\eta = 0{,}1$.
+
+### Adam
+
+**Intuición.** Adam (*adaptive moment estimation*) combina el momento con una **tasa adaptada a cada parámetro**: divide el paso por una medida del tamaño típico de su gradiente. Los parámetros con gradientes grandes dan pasos más prudentes; los que tienen gradientes pequeños, pasos relativamente mayores.
+
+**Definición.** Para cada parámetro, Adam mantiene una media móvil del gradiente, $m$, y de su cuadrado, $s$, con coeficientes $\beta_1 = 0{,}9$ y $\beta_2 = 0{,}999$. Tras corregir el sesgo inicial de esas medias ($\hat m$, $\hat s$), actualiza:
+
+$$
+\theta \leftarrow \theta - \eta\,\frac{\hat m}{\sqrt{\hat s} + \varepsilon}.
+$$
+
+Como el cociente tiene una escala cercana a 1 cuando el gradiente es estable, el tamaño del paso de cada parámetro ronda $\eta$, sea cual sea la escala de su gradiente. Su tasa por defecto es 0,001.
+
+**Interpretación.** Cada optimizador tiene su propia escala de tasas: 0,1 puede ser buena para SGD, 0,01 para SGD con momento 0,9 y 0,001 para Adam. Por eso **comparar optimizadores con la misma tasa no es justo**. Una comparación razonable busca, para cada uno, su mejor tasa en una rejilla pequeña con la validación, y después compara cada optimizador con su tasa elegida. Aun así, la diferencia entre optimizadores suele ser menor que la que produce una mala tasa, y depende del problema. La ventaja práctica de Adam es que su tasa por defecto funciona razonablemente en muchos casos.
+
+## Regularización
+
+**Intuición.** Una red con muchos parámetros y pocos datos puede ajustarse al ruido del entrenamiento. Regularizar es **limitar esa flexibilidad** a propósito, aunque empeore un poco el ajuste al entrenamiento, para que la red generalice mejor. Ya lo hiciste en la Parte 2 al limitar la profundidad de un árbol o al penalizar los coeficientes de una regresión.
+
+### *Dropout*
+
+**Definición.** Durante el entrenamiento, una capa de *dropout* con probabilidad $p$ pone a cero cada activación con probabilidad $p$, de forma independiente y distinta en cada pasada, y multiplica las que quedan por $1/(1-p)$. Así, el valor esperado de cada activación no cambia. En evaluación, la capa no hace nada: deja pasar todas las activaciones sin reescalarlas.
+
+**Ejemplo.** Con $p = 0{,}5$ y activaciones $(2, 1, 4, 3)$, una pasada de entrenamiento podría apagar la segunda y la tercera y dar $(4, 0, 0, 6)$. Otra pasada apagaría otras. En evaluación, la salida es siempre $(2, 1, 4, 3)$.
+
+**Interpretación.** Como ninguna neurona puede contar con que otra concreta esté presente, la red aprende representaciones más redundantes y robustas. Una consecuencia práctica: la pérdida de entrenamiento, medida con *dropout* activo, suele quedar **por encima** de la de validación, medida sin él. No es un error.
+
+### Penalización de los pesos
+
+**Definición.** La **penalización L2** añade a la pérdida un término proporcional al cuadrado de los pesos:
+
+$$
+L_\text{total}(\theta) = L(\theta) + \frac{\lambda}{2}\,\lVert\theta\rVert^2,
+$$
+
+cuyo gradiente añade $\lambda\theta$ al de la pérdida. Con SGD, el paso queda $\theta \leftarrow (1 - \eta\lambda)\,\theta - \eta\,\nabla_\theta L$: en cada paso, los pesos se **encogen** en un factor $1 - \eta\lambda$ antes de seguir el gradiente. Por eso esta técnica se llama también ***weight decay*** (decaimiento de los pesos), y en SGD las dos formulaciones coinciden.
+
+**Según el optimizador.** En Adam ya no coinciden:
+
+- `torch.optim.SGD(..., weight_decay=λ)` suma $\lambda\theta$ al gradiente. Equivale a la penalización L2.
+- `torch.optim.Adam(..., weight_decay=λ)` también suma $\lambda\theta$ al gradiente, pero **antes** de dividir por $\sqrt{\hat s}$. La penalización queda reescalada de forma distinta en cada parámetro, y su efecto depende de la escala de sus gradientes.
+- `torch.optim.AdamW` con `weight_decay=λ` aplica el decaimiento **aparte**: multiplica los pesos por $1 - \eta\lambda$ en cada paso y hace la actualización de Adam con el gradiente de la pérdida sin penalizar. Es la forma recomendada de usar la penalización con Adam.
+
+**Ejemplo.** Con AdamW, $\eta = 0{,}001$ y $\lambda = 1$, cada paso multiplica los pesos por 0,999. Si el gradiente no los empujara, tras 1000 pasos quedarían en un $0{,}999^{1000} \approx 37\,\%$ de su valor. Con SGD, $\eta = 0{,}1$ y $\lambda = 0{,}01$ el factor sería el mismo. El mismo número $\lambda$ significa cosas distintas en cada optimizador: los valores de `weight_decay` **no son intercambiables** entre SGD, Adam y AdamW.
+
+**Interpretación.** La penalización favorece pesos pequeños, que dan funciones más suaves. Con poca penalización apenas hay efecto; con demasiada, la red no puede ajustarse ni al entrenamiento y sus predicciones se acercan a una constante.
+
+### Parada temprana
+
+**Definición.** La **parada temprana** (*early stopping*) vigila la pérdida de validación al final de cada época. Si durante $k$ épocas seguidas (la **paciencia**) no mejora su mínimo, detiene el entrenamiento y **restaura los pesos de la mejor época**. Es la elección de la época del Módulo 1, con la posibilidad de no recorrer todas las épocas previstas.
+
+**Ejemplo.** Con paciencia 3 y pérdidas de validación 0,52; 0,45; 0,41; 0,40; 0,42; 0,41; 0,43…, el mínimo es 0,40, en la época 4. Las épocas 5, 6 y 7 no lo mejoran, así que el entrenamiento se detiene al terminar la 7 y se restauran los pesos de la 4.
+
+**Interpretación.** Elegir la época limita cuánto se adapta la red al entrenamiento, así que actúa como una regularización. La paciencia es un compromiso: con una paciencia muy pequeña, un repunte pasajero de una curva ruidosa detiene el entrenamiento antes del mínimo real; con una muy grande, se ahorra poco cálculo. Como la época se elige con la validación, la pérdida de validación de la época elegida es algo optimista: la estimación final sigue haciéndose con la prueba.
+
+## BatchNorm
+
+**Intuición.** Durante el entrenamiento, la distribución de las activaciones de cada capa cambia a medida que cambian los pesos de las capas anteriores. **BatchNorm** (*batch normalization*) normaliza esas activaciones en cada lote, de modo que cada capa recibe entradas con una escala estable.
+
+**Definición.** En **modo de entrenamiento**, para cada neurona, BatchNorm resta la media del lote, divide por su desviación típica y aplica una escala $\gamma$ y un desplazamiento $\beta$ que se aprenden:
+
+$$
+\hat h = \frac{h - \mu_\text{lote}}{\sqrt{\sigma^2_\text{lote} + \varepsilon}}, \qquad \text{salida} = \gamma\,\hat h + \beta.
+$$
+
+Además, va acumulando **medias móviles** de $\mu$ y $\sigma^2$. En **modo de evaluación** no usa las estadísticas del lote, sino esas medias móviles. Así, la predicción de cada ejemplo no depende de qué otros ejemplos lo acompañan.
+
+**Ejemplo.** Si una neurona da $(2, 4, 6, 8)$ en un lote de cuatro, la media es 5 y la varianza 5. Las salidas normalizadas son aproximadamente $(-1{,}34;\ -0{,}45;\ 0{,}45;\ 1{,}34)$, antes de aplicar $\gamma$ y $\beta$.
+
+**Interpretación.** El papel principal de BatchNorm es **facilitar la optimización**: hace el entrenamiento menos sensible a la escala de las activaciones y a la inicialización, y suele tolerar tasas de aprendizaje mayores. **No es una técnica de regularización** como *dropout* o la penalización de los pesos. El ruido de usar estadísticas de cada lote tiene a veces un efecto regularizador secundario, pero no es su objetivo ni se puede contar con él. Necesita lotes de un tamaño razonable: con lotes muy pequeños, las estadísticas del lote son muy ruidosas, y con un solo ejemplo no se pueden calcular.
+
+## Entrenamiento y evaluación: dos modos
+
+*Dropout* y BatchNorm se comportan de forma distinta según el modo de la red, que se cambia con `model.train()` y `model.eval()`:
+
+| Capa | Modo `train()` | Modo `eval()` |
+|---|---|---|
+| *Dropout* | Apaga activaciones al azar y reescala las demás por $1/(1-p)$ | No hace nada |
+| BatchNorm | Normaliza con la media y la varianza del lote y actualiza las medias móviles | Normaliza con las medias móviles, sin actualizarlas |
+
+`torch.no_grad()` es otra cosa: desactiva el cálculo de gradientes, pero **no cambia el modo**. Para validar o predecir hacen falta las dos cosas: `model.eval()`, para que las capas se comporten como en evaluación, y `torch.no_grad()`, para no gastar memoria en gradientes. Olvidar `eval()` da predicciones que cambian de una ejecución a otra y que dependen del resto del lote; olvidar `train()` al volver a entrenar desactiva *dropout* y congela las medias de BatchNorm.
+
+## Cómo comparar configuraciones
+
+Entrenar redes supone comparar muchas configuraciones. Para que las comparaciones digan algo:
+
+- **Cambia una cosa cada vez** y declara qué queda fijo: los datos, el escalado, la arquitectura, el optimizador, las épocas.
+- **Usa las mismas filas** de validación para todas las configuraciones, con el preprocesamiento ajustado solo con el entrenamiento.
+- **Fija un criterio de selección antes de mirar los resultados**, por ejemplo la menor pérdida logarítmica media de validación.
+- **Repite con varias semillas** cuando las diferencias sean pequeñas. La semilla cambia la inicialización, el orden de los lotes y las máscaras de *dropout*. Si las particiones se mantienen fijas, la dispersión entre semillas mide la variabilidad **del entrenamiento**, no la de qué ejemplos caen en cada partición. Una diferencia menor que esa dispersión no indica nada.
+- **Consulta la prueba una sola vez**, para el procedimiento elegido y las referencias. Elegir la semilla o cambiar el procedimiento después de ver la prueba la convierte en otra validación.
+
+::: {.callout-tip}
+## Ideas clave
+
+- Las curvas distinguen los problemas: si el problema aparece desde el principio y afecta a las dos curvas, es de optimización; si el entrenamiento mejora mientras la validación empeora, es sobreajuste.
+- La tasa de aprendizaje es el hiperparámetro más importante: demasiado baja, la red no avanza; demasiado alta, oscila o diverge. Se elige con la validación, junto con el tamaño de lote.
+- La inicialización al azar rompe la simetría entre neuronas, y su escala, ajustada al número de entradas, evita que las activaciones se disparen o se apaguen.
+- SGD con momento y Adam tienen escalas de tasa distintas: para compararlos, cada uno con su mejor tasa.
+- *Dropout*, la penalización de los pesos y la parada temprana regularizan. Con Adam, la penalización se aplica con AdamW, y `weight_decay` no significa lo mismo en cada optimizador.
+- BatchNorm facilita la optimización; no es una técnica de regularización.
+- *Dropout* y BatchNorm cambian entre `train()` y `eval()`; `no_grad()` no cambia el modo.
+- Con pocos datos, la regularización ayuda, pero más datos ayudan más.
+:::
+
+## Autoevaluación
+
+:::: {.eb-cuestionario}
+
+::: {.eb-cuestionario-ayuda}
+Intenta responder cada pregunta antes de desplegar la respuesta.
+:::
+
+::: {.eb-pregunta data-correcta="b"}
+**1.** Desde la primera época, la pérdida de entrenamiento de una red baja a saltos y la de validación tiene picos grandes. Al final, la validación está por encima del entrenamiento. ¿Cuál es el diagnóstico más probable?
+
+a. Sobreajuste: hay que añadir *dropout*.
+b. Un problema de optimización, probablemente una tasa de aprendizaje demasiado alta.
+c. Falta de entrenamiento: hay que entrenar más épocas con la misma tasa.
+d. Un error en la validación, porque debería coincidir con el entrenamiento.
+
+::: {.callout-tip collapse="true"}
+## Respuesta
+
+[Respuesta correcta: b.]{.eb-clave} La inestabilidad aparece desde el principio y afecta a las dos curvas, que es la huella de una tasa demasiado alta. El sobreajuste se reconocería porque el entrenamiento mejora de forma estable mientras la validación, tras un mínimo, empeora. Entrenar más con la misma tasa no corrige los saltos, y las dos pérdidas no tienen por qué coincidir.
+:::
+:::
+
+::: {.eb-pregunta data-correcta="d"}
+**2.** Una red tiene una capa `Dropout(0.5)`. ¿Qué ocurre al predecir con `model.eval()`?
+
+a. Se apaga la mitad de las neuronas, como en el entrenamiento.
+b. Se apaga la mitad de las neuronas y las salidas se multiplican por 2.
+c. No se apaga ninguna neurona, y las activaciones se multiplican por 0,5 para compensar.
+d. No se apaga ninguna neurona y no se reescala nada, porque el reescalado ya se hizo durante el entrenamiento.
+
+::: {.callout-tip collapse="true"}
+## Respuesta
+
+[Respuesta correcta: d.]{.eb-clave} En PyTorch, *dropout* reescala por $1/(1-p)$ las activaciones que conserva **durante el entrenamiento**, de modo que su valor esperado no cambia. En evaluación, la capa deja pasar todas las activaciones tal cual.
+:::
+:::
+
+::: {.eb-pregunta data-correcta="a"}
+**3.** Con `torch.optim.Adam(..., weight_decay=1.0)` una red apenas aprende, mientras que con `torch.optim.AdamW`, el mismo `weight_decay=1.0` y la misma tasa funciona bien. ¿Por qué?
+
+a. En Adam la penalización se suma al gradiente antes de la normalización adaptativa y puede dominar el paso; en AdamW el decaimiento se aplica aparte, en un factor $1 - \eta\lambda$ por paso.
+b. Porque AdamW no aplica ninguna penalización a los pesos.
+c. Porque Adam no admite el argumento `weight_decay` y lo ignora.
+d. Porque AdamW usa una tasa de aprendizaje diez veces menor que Adam.
+
+::: {.callout-tip collapse="true"}
+## Respuesta
+
+[Respuesta correcta: a.]{.eb-clave} Las dos clases aceptan `weight_decay`, pero lo aplican de forma distinta. En Adam, $\lambda\theta$ entra en el gradiente y pasa por la normalización; con $\lambda = 1$, ese término puede dominar y llevar los pesos casi a cero. En AdamW, con $\eta = 0{,}001$, cada paso solo multiplica los pesos por 0,999. Por eso los valores de `weight_decay` no son intercambiables entre optimizadores.
+:::
+:::
+
+::: {.eb-pregunta data-correcta="c"}
+**4.** ¿Qué afirmación sobre BatchNorm es correcta?
+
+a. Es una técnica de regularización que sustituye al *dropout*.
+b. En evaluación normaliza con la media y la varianza del lote que recibe.
+c. Facilita la optimización normalizando las activaciones; en evaluación usa las medias móviles acumuladas durante el entrenamiento.
+d. Funciona igual en `train()` y en `eval()`, así que el modo no importa.
+
+::: {.callout-tip collapse="true"}
+## Respuesta
+
+[Respuesta correcta: c.]{.eb-clave} El papel de BatchNorm es estabilizar la optimización. En modo de entrenamiento usa las estadísticas del lote y actualiza sus medias móviles; en modo de evaluación usa esas medias, para que la predicción de un ejemplo no dependa del resto del lote. Puede tener un efecto regularizador secundario, pero no es su objetivo.
+:::
+:::
+
+::: {.eb-pregunta data-correcta="b"}
+**5.** Comparas dos procedimientos de regularización con cinco semillas, manteniendo fijas las particiones. Las pérdidas medias de validación son 0,370 y 0,381, con una desviación típica entre semillas de 0,003. ¿Qué puedes concluir?
+
+a. Que el primer procedimiento será 0,011 mejor en cualquier conjunto de datos.
+b. Que la diferencia es varias veces mayor que la variabilidad debida al entrenamiento, así que es improbable que se deba a la semilla. Aun así, no mide la variabilidad debida a la partición, y la estimación final se hace con la prueba.
+c. Que la diferencia no significa nada, porque cinco semillas nunca bastan.
+d. Que conviene elegir la semilla con menor pérdida de prueba para el informe final.
+
+::: {.callout-tip collapse="true"}
+## Respuesta
+
+[Respuesta correcta: b.]{.eb-clave} Con las particiones fijas, las semillas solo cambian la inicialización, el orden de los lotes y las máscaras de *dropout*: la dispersión de 0,003 mide la variabilidad del entrenamiento. Una diferencia de 0,011 es varias veces mayor, pero no dice nada sobre otras particiones ni sobre otros datos. Elegir la semilla con la prueba convertiría la prueba en otra validación.
+:::
+:::
+
+::::
+
+## Cierre
+
+Ya sabes leer las curvas de una red y actuar en consecuencia. Si el problema es de optimización, toca revisar la tasa, el lote, la inicialización o el optimizador, y BatchNorm puede ayudar. Si es sobreajuste, toca elegir la época, regularizar con *dropout* o penalización de los pesos y, si se puede, conseguir más datos. En la [práctica](practica.ipynb) lo comprobarás en la planta sintética:
+
+- extraerás el ciclo del Módulo 1 a una función reutilizable;
+- verás en las curvas el efecto de la tasa, el lote y la inicialización;
+- compararás optimizadores con tasas elegidas en validación;
+- medirás con cinco semillas qué aporta cada regularización cuando solo hay 300 máquinas para entrenar.
+
+En el próximo módulo, [**redes convolucionales**](../03_redes_convolucionales/teoria.qmd), cambiaremos de datos: clasificaremos las imágenes de inspección de la planta con capas que aprovechan la estructura espacial de los píxeles. El ciclo de entrenamiento y las técnicas de este módulo serán las mismas.

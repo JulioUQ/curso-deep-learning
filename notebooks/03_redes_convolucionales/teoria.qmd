@@ -1,0 +1,294 @@
+---
+title: "Redes convolucionales"
+---
+
+::: {.callout-note appearance="simple"}
+## Objetivos del módulo
+
+- Representar un lote de imágenes como un tensor de cuatro dimensiones e identificar cada una.
+- Explicar qué calcula un filtro convolucional y por qué sus pesos se comparten en todas las posiciones de la imagen.
+- Calcular a mano la forma de la salida de una convolución y de un *pooling* a partir del tamaño del filtro, el paso y el relleno.
+- Comparar una capa densa sobre píxeles con una convolución en número de parámetros y en lo que pueden aprender.
+- Reconocer cuándo reducir la resolución puede perder la información que distingue las clases.
+- Repartir las imágenes por pieza, con sus variantes en la misma partición, y usar los aumentos solo para entrenar.
+:::
+
+## Introducción
+
+En el [Módulo 2](../02_entrenamiento_redes/teoria.qmd) aprendimos a entrenar una red con cuidado: leer las curvas, elegir la tasa y el optimizador, regularizar y elegir la época con la validación. Todo aquello se hizo con **datos tabulares**, filas de sensores en las que el orden de las columnas no importa: si intercambiamos la temperatura y la presión, el problema es el mismo.
+
+Con las imágenes no ocurre así. La cámara de inspección de la planta toma fotografías de 32 × 32 píxeles de cada pieza, y lo que distingue una grieta de una mancha es cómo se disponen los píxeles **vecinos**: un trazo oscuro y fino, o una zona difusa algo más clara o más oscura que su entorno. Si desordenáramos los píxeles, la información seguiría ahí, pero el patrón dejaría de verse.
+
+Un perceptrón multicapa trata cada píxel como una columna independiente y tiene que aprender por separado qué significa cada uno en cada posición. Las **redes convolucionales** parten de dos supuestos que encajan con las imágenes:
+
+- **Localidad.** Para reconocer un patrón basta con mirar una ventana pequeña de píxeles vecinos.
+- **Compartir los pesos.** Un patrón es el mismo esté donde esté, así que el mismo detector puede aplicarse en todas las posiciones.
+
+El ciclo de entrenamiento, las pérdidas y la selección de la época con la validación serán los del Módulo 2. Lo que cambia es la arquitectura y, con ella, una precaución sobre cómo repartir los datos. El mapa resume el recorrido de una imagen por una red convolucional pequeña.
+
+```{mermaid}
+flowchart TD
+    A[Imagen<br/>1 canal, 32 × 32] --> B[Convolución:<br/>filtros de 3 × 3<br/>compartidos]
+    B --> C[ReLU y pooling:<br/>mitad de resolución]
+    C --> D[Segundo bloque:<br/>patrones mayores]
+    D --> E[Aplanar y<br/>capa lineal]
+    E --> F[Una puntuación<br/>por clase]
+```
+
+## Las imágenes como tensores
+
+**Intuición.** Una imagen en escala de grises es una tabla de números: cada celda es un píxel y su valor, el brillo. Una imagen en color tiene tres tablas, una por canal (rojo, verde y azul).
+
+**Formalización.** En PyTorch, un lote de imágenes es un tensor de cuatro dimensiones con la forma
+
+$$
+(\text{lote}, \text{canales}, \text{alto}, \text{ancho}).
+$$
+
+Las imágenes de la planta tienen un solo canal y 32 × 32 píxeles con valores entre 0 (negro) y 1 (blanco), así que un lote de 64 imágenes tiene la forma $(64, 1, 32, 32)$. Una fotografía en color de 224 × 224 tendría la forma $(64, 3, 224, 224)$.
+
+**Ejemplo.** Las salidas de una capa convolucional también son tensores de cuatro dimensiones. Si aplicamos 8 filtros, cada imagen produce 8 **mapas de activación**, y el lote pasa a tener la forma $(64, 8, \text{alto}, \text{ancho})$: los «canales» de la salida ya no son colores, sino las respuestas de cada filtro.
+
+**Error frecuente.** Confundir el orden de las dimensiones. Otras librerías guardan las imágenes como $(\text{alto}, \text{ancho}, \text{canales})$; antes de pasarlas a una capa `Conv2d` hay que reordenarlas y añadir la dimensión del lote.
+
+## Qué hace un filtro
+
+**Intuición.** Un filtro es una ventana pequeña de pesos, por ejemplo de 3 × 3, que se desliza sobre la imagen. En cada posición multiplica sus pesos por los píxeles que cubre y suma los productos. El resultado es alto donde la imagen se parece al patrón del filtro y bajo donde no.
+
+**Formalización.** Para una imagen $x$ de un canal y un filtro $w$ de $k \times k$ con sesgo $b$, la salida en la posición $(i, j)$ es
+
+$$
+y_{ij} = b + \sum_{u=0}^{k-1} \sum_{v=0}^{k-1} w_{uv}\, x_{i+u,\, j+v}.
+$$
+
+Con varios canales de entrada, el filtro tiene un bloque de $k \times k$ pesos por canal y la suma recorre también los canales. Una capa con $C_\text{ent}$ canales de entrada y $C_\text{sal}$ filtros tiene $C_\text{sal} \cdot (C_\text{ent} \cdot k \cdot k) + C_\text{sal}$ parámetros. En sentido estricto, esta operación es una correlación cruzada (el filtro no se invierte), pero en aprendizaje profundo se llama convolución: como los pesos se aprenden, la diferencia no importa.
+
+**Ejemplo a mano.** Tomamos una imagen de 5 × 5 con una línea vertical oscura en la columna central y un filtro que resta la columna izquierda de la ventana y suma la derecha:
+
+$$
+x = \begin{pmatrix}
+1 & 1 & 0 & 1 & 1\\
+1 & 1 & 0 & 1 & 1\\
+1 & 1 & 0 & 1 & 1\\
+1 & 1 & 0 & 1 & 1\\
+1 & 1 & 0 & 1 & 1
+\end{pmatrix},
+\qquad
+w = \begin{pmatrix}
+-1 & 0 & 1\\
+-1 & 0 & 1\\
+-1 & 0 & 1
+\end{pmatrix},
+\qquad b = 0.
+$$
+
+La ventana de 3 × 3 cabe en tres posiciones horizontales y tres verticales, así que la salida es de 3 × 3. En cada fila de la ventana, el filtro calcula «píxel de la derecha menos píxel de la izquierda», y hay tres filas iguales:
+
+- ventana en las columnas 0 a 2: $3 \cdot (0 - 1) = -3$, porque la línea oscura está a la derecha;
+- ventana en las columnas 1 a 3: $3 \cdot (1 - 1) = 0$, porque la línea está en el centro y el filtro no mira la columna central;
+- ventana en las columnas 2 a 4: $3 \cdot (1 - 0) = 3$, porque la línea oscura está a la izquierda.
+
+Como la imagen es igual en todas las filas, la salida repite $(-3, 0, 3)$ en sus tres filas. El filtro es un **detector de bordes verticales**: responde con fuerza (positiva o negativa) donde el brillo cambia de izquierda a derecha y con 0 donde la imagen es uniforme. En la práctica comprobarás estas cifras con PyTorch.
+
+**Compartir los pesos.** Los nueve pesos del filtro son los mismos en todas las posiciones. Esto tiene dos consecuencias:
+
+- **Pocos parámetros:** un filtro de 3 × 3 tiene 10 parámetros (9 pesos y un sesgo) sea cual sea el tamaño de la imagen.
+- **El mismo patrón se detecta en cualquier posición:** si la línea se desplaza una columna, la salida se desplaza con ella. Esta propiedad se llama **equivarianza a la traslación**.
+
+En una red, los filtros no se diseñan a mano como en el ejemplo: sus pesos se aprenden con el descenso del gradiente, igual que los de una capa densa.
+
+**Error frecuente.** Pensar que una convolución hace a la red **invariante** al desplazamiento. La convolución es equivariante: el mapa se desplaza con la imagen. La red completa solo tolera desplazamientos en la medida en que lo hagan las capas siguientes, y la capa lineal final asigna un peso distinto a cada posición del último mapa.
+
+## Formas: tamaño del filtro, paso, relleno y *pooling*
+
+**Intuición.** La salida de una convolución es más pequeña que la entrada, salvo que se añada un borde, y puede reducirse a propósito saltando posiciones. Saber calcular las formas evita la mayoría de los errores al encadenar capas.
+
+**Formalización.** Para una entrada de $n$ píxeles de lado, un filtro de $k$, un **relleno** (*padding*) de $p$ píxeles a cada lado y un **paso** (*stride*) de $s$, el lado de la salida es
+
+$$
+n_\text{sal} = \left\lfloor \frac{n + 2p - k}{s} \right\rfloor + 1.
+$$
+
+- **Relleno.** Añade $p$ filas y columnas de ceros alrededor de la imagen. Con $k = 3$, $p = 1$ y $s = 1$, la salida conserva el tamaño de la entrada.
+- **Paso.** El filtro avanza $s$ píxeles cada vez. Con $s = 2$ se calcula una posición de cada dos y la salida tiene aproximadamente la mitad de lado.
+- ***Pooling*.** Resume cada ventana con un solo valor, sin pesos que aprender. El *max pooling* de 2 × 2 se queda con el máximo de cada bloque de 2 × 2 y divide el alto y el ancho por dos.
+
+**Ejemplo.** En el ejemplo anterior:
+
+- sin relleno: $\lfloor (5 + 0 - 3)/1 \rfloor + 1 = 3$, una salida de 3 × 3;
+- con relleno 1: $\lfloor (5 + 2 - 3)/1 \rfloor + 1 = 5$, la salida conserva el tamaño de 5 × 5;
+- con relleno 1 y paso 2: $\lfloor (5 + 2 - 3)/2 \rfloor + 1 = 3$, de nuevo 3 × 3, pero calculada en las posiciones 0, 2 y 4.
+
+Con relleno, las ventanas del borde incluyen ceros que no son píxeles reales, así que la primera y la última fila de la salida no valen lo mismo que las centrales. La práctica lo muestra.
+
+La red convolucional de la práctica tiene dos bloques. Con relleno 1, cada convolución de 3 × 3 conserva el tamaño, y cada *max pooling* lo reduce a la mitad:
+
+| Capa | Forma de la salida | Parámetros |
+|---|---|---|
+| Entrada | $(64, 1, 32, 32)$ | 0 |
+| Convolución, 8 filtros de 3 × 3 | $(64, 8, 32, 32)$ | $8 \cdot 9 + 8 = 80$ |
+| ReLU y *max pooling* de 2 × 2 | $(64, 8, 16, 16)$ | 0 |
+| Convolución, 16 filtros de 3 × 3 | $(64, 16, 16, 16)$ | $16 \cdot (8 \cdot 9) + 16 = 1168$ |
+| ReLU y *max pooling* de 2 × 2 | $(64, 16, 8, 8)$ | 0 |
+| Aplanar | $(64, 1024)$ | 0 |
+| Capa lineal a 3 clases | $(64, 3)$ | $1024 \cdot 3 + 3 = 3075$ |
+
+En total, 4323 parámetros. Cada filtro del segundo bloque mira una ventana de 3 × 3 de unos mapas que ya tienen la mitad de resolución, así que abarca una zona mayor de la imagen original. Las primeras capas detectan bordes y contrastes; las siguientes, combinaciones de ellos.
+
+## Capa densa sobre píxeles frente a convolución
+
+**Intuición.** Una capa densa conecta cada salida con todos los píxeles, con un peso propio para cada par. Una convolución conecta cada salida solo con una ventana pequeña, y todas las salidas usan los mismos pesos.
+
+**Ejemplo.** Supongamos que queremos transformar una imagen de 32 × 32 en 8 mapas de 32 × 32, como la primera convolución de la tabla.
+
+- **Capa densa:** $1024$ entradas y $8 \cdot 1024 = 8192$ salidas, con $1024 \cdot 8192 + 8192 = 8\,396\,800$ parámetros.
+- **Convolución:** 8 filtros de 3 × 3, con 80 parámetros.
+
+La convolución es una capa densa con casi todos los pesos fijados a cero (los que quedan fuera de la ventana) y el resto obligados a ser iguales entre posiciones. Esas restricciones no son una limitación arbitraria: expresan lo que sabemos de las imágenes.
+
+Qué gana la red al aprovechar la estructura espacial:
+
+- **Muchos menos parámetros**, y con ellos menos riesgo de memorizar el entrenamiento.
+- **Lo aprendido en una posición sirve en todas.** Una capa densa que ha visto grietas en la parte izquierda de la pieza no sabe nada de las grietas de la derecha. Un filtro, sí.
+- **Una jerarquía de patrones.** Los bloques sucesivos combinan patrones locales en patrones mayores.
+
+Un perceptrón multicapa sobre los píxeles aplanados puede, en teoría, aprender lo mismo, pero necesita muchos más ejemplos para descubrir por su cuenta lo que la convolución ya supone. En la práctica compararás un MLP de 65 795 parámetros con la red convolucional de 4323, con las mismas imágenes y el mismo procedimiento de entrenamiento.
+
+## Cuándo reducir la resolución pierde información
+
+**Intuición.** Reducir la resolución con *pooling* o con paso mayor que 1 abarata los cálculos y hace que las capas siguientes vean zonas más amplias. A cambio, descarta detalles. Si lo que distingue las clases es un detalle pequeño, puede perderse.
+
+**Ejemplo.** Una grieta de la planta es un trazo de uno o dos píxeles de grosor, y una mancha tenue apenas se diferencia del brillo de la pieza.
+
+- Un **paso de 2 en la primera capa** calcula una posición de cada dos: un trazo de un píxel puede caer entre dos posiciones evaluadas y dar una respuesta débil.
+- Un ***pooling* por promedio** temprano mezcla el trazo con los píxeles claros que lo rodean y diluye el contraste. El *max pooling* conserva la respuesta más fuerte de cada bloque, pero pierde la posición exacta dentro del bloque.
+- **Demasiadas reducciones** dejan mapas de 2 × 2 o de 1 × 1: la red sabe que hay un patrón, pero no dónde ni con qué forma.
+
+Por eso las redes pequeñas suelen aplicar al menos una convolución a resolución completa antes de reducirla, como la de la práctica. La pregunta útil es: ¿a qué escala está el detalle que separa las clases? Una mancha de la planta mide unos pocos píxeles de diámetro: tras dos *pooling* de 2 × 2 todavía ocupa alrededor de una celda de un mapa de 8 × 8; tras cinco, la imagen entera cabe en una sola celda.
+
+**Error frecuente.** Reducir la imagen de entrada para entrenar más deprisa sin comprobar si los defectos siguen siendo visibles. Antes de bajar la resolución, conviene mirar ejemplos de cada clase a la nueva escala.
+
+## Piezas, variantes y aumento de datos
+
+**Intuición.** La cámara de la planta fotografía cada pieza una vez, pero el simulador del curso genera además **variantes** de cada fotografía: la misma pieza girada un múltiplo de 90°, a veces reflejada, desplazada hasta 2 píxeles, con otro brillo y otro ruido. Son casi la misma imagen. Si una variante está en el entrenamiento y la original en la validación, la red no tiene que generalizar: le basta con reconocer una pieza que ya ha visto.
+
+**La pieza es la unidad de partición.** Se reparten las **piezas** entre entrenamiento, validación y prueba, y cada imagen sigue a su pieza. Así, ninguna pieza de validación o de prueba ha aparecido en el entrenamiento, ni como original ni como variante. Lo que se mide es lo que interesa en la planta: cómo clasifica la red **piezas nuevas**.
+
+**Los aumentos son para entrenar.** Generar variantes de las imágenes de entrenamiento se llama **aumento de datos** (*data augmentation*). Enseña a la red que un defecto girado o desplazado sigue siendo el mismo defecto, y multiplica los ejemplos sin fotografiar piezas nuevas. Pero las variantes **no son observaciones independientes**:
+
+- en **entrenamiento**, se usan junto a las originales;
+- en **validación y prueba**, se usan solo las originales, una por pieza. Contar las variantes como piezas distintas haría parecer la muestra mayor de lo que es y daría más peso a unas piezas que a otras.
+
+La misma regla debe aplicarse a todos los modelos que se comparan. Si un modelo se entrena con variantes y otro sin ellas, la diferencia entre ambos mezcla la arquitectura con el aumento.
+
+**Ejemplo.** En la práctica, 600 piezas con dos variantes cada una dan 1800 imágenes. Las 360 piezas de entrenamiento aportan 1080 imágenes (originales y variantes), y las 120 de validación y las 120 de prueba, 120 originales cada una. Si en cambio repartiéramos las 1800 imágenes al azar, casi todas las piezas de evaluación tendrían otra imagen suya en el entrenamiento. La práctica cuenta cuántas cruzan y compara las métricas de las dos particiones con datos de desarrollo.
+
+**Error frecuente.** Dar por hecho que repartir por imagen siempre inflará las métricas en una cantidad apreciable. La fuga hace que la evaluación mida otra cosa, piezas ya vistas, pero cuánto cambian las cifras depende de los datos, del modelo y del azar. El argumento para repartir por pieza no es el tamaño de la diferencia, sino qué pregunta responde la evaluación.
+
+::: {.callout-tip}
+## Ideas clave
+
+- Un lote de imágenes es un tensor $(\text{lote}, \text{canales}, \text{alto}, \text{ancho})$; las imágenes de la planta tienen un canal y 32 × 32 píxeles.
+- Un filtro es una ventana de pesos que se desliza por la imagen y responde donde encuentra su patrón. Sus pesos se comparten en todas las posiciones y se aprenden.
+- El lado de la salida es $\lfloor (n + 2p - k)/s \rfloor + 1$. Con $k = 3$, $p = 1$ y $s = 1$ se conserva el tamaño; el *max pooling* de 2 × 2 lo divide por dos.
+- Una convolución tiene muchos menos parámetros que una capa densa equivalente porque aprovecha la localidad y comparte los pesos.
+- La convolución es equivariante a la traslación; la red completa no es necesariamente invariante.
+- Reducir la resolución abarata el cálculo, pero puede borrar detalles finos como una grieta o una mancha tenue.
+- Se reparte por pieza: la pieza y sus variantes van a la misma partición. Las variantes solo se usan para entrenar, y la validación y la prueba usan las originales.
+:::
+
+## Autoevaluación
+
+:::: {.eb-cuestionario}
+
+::: {.eb-cuestionario-ayuda}
+Intenta responder cada pregunta antes de desplegar la respuesta.
+:::
+
+::: {.eb-pregunta data-correcta="c"}
+**1.** Un lote de 16 imágenes en color de 64 × 64 píxeles entra en una capa `Conv2d(3, 10, kernel_size=5)`, sin relleno y con paso 1. ¿Qué forma tiene la salida?
+
+a. $(16, 3, 60, 60)$
+b. $(16, 10, 64, 64)$
+c. $(16, 10, 60, 60)$
+d. $(16, 10, 30, 30)$
+
+::: {.callout-tip collapse="true"}
+## Respuesta
+
+[Respuesta correcta: c.]{.eb-clave} La dimensión del lote no cambia, los canales de salida son los 10 filtros y el lado es $\lfloor (64 + 0 - 5)/1 \rfloor + 1 = 60$. La opción b sería la de un relleno de 2, que conserva el tamaño con un filtro de 5 × 5; la d, la de un paso de 2 o un *pooling* posterior.
+:::
+:::
+
+::: {.eb-pregunta data-correcta="a"}
+**2.** ¿Cuántos parámetros tiene la capa `Conv2d(3, 10, kernel_size=5)` de la pregunta anterior, y cuántos tendría con imágenes de 128 × 128?
+
+a. 760 en los dos casos.
+b. 760 con imágenes de 64 × 64 y cuatro veces más con imágenes de 128 × 128.
+c. 250 en los dos casos.
+d. Depende del número de imágenes del lote.
+
+::: {.callout-tip collapse="true"}
+## Respuesta
+
+[Respuesta correcta: a.]{.eb-clave} Cada uno de los 10 filtros tiene $3 \cdot 5 \cdot 5 = 75$ pesos, uno por canal y posición de la ventana, más un sesgo: $10 \cdot 75 + 10 = 760$. Como los pesos se comparten en todas las posiciones, el número de parámetros no depende del tamaño de la imagen ni del lote. La opción c olvida los canales de entrada y los sesgos.
+:::
+:::
+
+::: {.eb-pregunta data-correcta="d"}
+**3.** Un MLP sobre los píxeles aplanados y una red convolucional se entrenan con las mismas imágenes, el mismo optimizador, la misma tasa y las mismas épocas, y para las dos se elige la época con la validación. La red convolucional tiene quince veces menos parámetros y obtiene una F1 macro de validación mucho mayor. ¿Qué conclusión está justificada?
+
+a. La red convolucional gana porque tiene más capacidad que el MLP.
+b. La arquitectura es la única causa de la diferencia: ningún otro tamaño, tasa o número de épocas permitiría al MLP acercarse.
+c. La red convolucional ha visto las piezas de validación durante el entrenamiento.
+d. Con la configuración ensayada, la red convolucional obtuvo mejor F1 con menos parámetros. Es compatible con que la localidad y los pesos compartidos encajen con estas imágenes, pero no descarta que otro tamaño, otra tasa u otro entrenamiento cambien la diferencia.
+
+::: {.callout-tip collapse="true"}
+## Respuesta
+
+[Respuesta correcta: d.]{.eb-clave} La comparación es justa para la configuración probada: los dos modelos comparten los datos, el procedimiento de entrenamiento y la regla para elegir la época. Pero solo se ha probado un tamaño de MLP, una tasa y un número de épocas, así que no permite atribuir toda la diferencia a la arquitectura (b) ni descartar el efecto del ajuste. La explicación de la teoría, que un filtro detecta una grieta en cualquier posición mientras el MLP tiene que aprenderla por separado para cada zona, encaja con el resultado, pero un solo experimento no la demuestra. La opción a contradice el número de parámetros y, con una partición por pieza, la c queda descartada.
+:::
+:::
+
+::: {.eb-pregunta data-correcta="b"}
+**4.** Para acelerar el entrenamiento, alguien sustituye la primera convolución por una con paso 4 y elimina el relleno. La exactitud cae, sobre todo en la clase de las grietas. ¿Qué es lo más probable?
+
+a. El paso mayor ha aumentado el número de parámetros y la red sobreajusta.
+b. Con paso 4, el filtro solo se evalúa en una posición de cada cuatro, y los trazos de uno o dos píxeles pueden quedar entre posiciones evaluadas o con una respuesta débil.
+c. El paso no afecta a la información, solo a la velocidad; la caída se debe a la semilla.
+d. Las grietas necesitan imágenes en color.
+
+::: {.callout-tip collapse="true"}
+## Respuesta
+
+[Respuesta correcta: b.]{.eb-clave} El paso no cambia el número de parámetros del filtro, pero sí dónde se calcula. Un detalle de uno o dos píxeles puede caer entre dos posiciones evaluadas y perderse antes de que ninguna capa lo combine. La solución habitual es mantener la resolución completa en la primera convolución y reducirla después, con *pooling*.
+:::
+:::
+
+::: {.eb-pregunta data-correcta="c"}
+**5.** Cada pieza tiene una imagen original y dos variantes giradas y desplazadas. ¿Qué procedimiento es correcto?
+
+a. Repartir las 1800 imágenes al azar y usar todas en las tres particiones, porque más imágenes dan métricas más precisas.
+b. Repartir por pieza y usar las variantes también en validación y prueba, para tener el triple de imágenes de evaluación.
+c. Repartir por pieza, entrenar con las originales y sus variantes, y evaluar validación y prueba solo con las originales.
+d. Repartir por imagen, pero quitar las variantes del entrenamiento.
+
+::: {.callout-tip collapse="true"}
+## Respuesta
+
+[Respuesta correcta: c.]{.eb-clave} Repartir por pieza garantiza que ninguna pieza de evaluación se haya visto en el entrenamiento, ni como original ni como variante. Las variantes ayudan a entrenar, pero no son piezas independientes: contarlas en la evaluación aparentaría una muestra mayor y daría más peso a unas piezas que a otras. La opción d no evita la fuga, porque una pieza podría tener su original en entrenamiento y una variante en evaluación.
+:::
+:::
+
+::::
+
+## Cierre
+
+Ya sabes cómo recorre una imagen una red convolucional, cómo calcular sus formas y por qué comparte los pesos. También sabes por qué una pieza y sus variantes deben ir a la misma partición. En la [práctica](practica.ipynb) lo comprobarás con las imágenes de inspección de la planta:
+
+- reproducirás con PyTorch el ejemplo a mano y seguirás las formas de un lote por la red;
+- repartirás las piezas y comprobarás que ninguna cruza particiones;
+- medirás, con datos de desarrollo, qué cambia al repartir por imagen en lugar de por pieza;
+- compararás una referencia, una regresión logística, un MLP y una red convolucional con las mismas particiones, y mirarás qué han aprendido sus filtros.
+
+Las imágenes tienen estructura en el espacio: los píxeles vecinos están relacionados. Muchos datos de la planta tienen estructura en el **tiempo**: las lecturas de un sensor a lo largo de un turno, donde cada valor depende de los anteriores. El [próximo módulo](../04_redes_recurrentes/teoria.qmd) trata de las secuencias y de las redes que aprovechan ese orden, con una idea parecida a la de este: reutilizar los mismos pesos en cada paso.

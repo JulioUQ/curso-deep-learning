@@ -16,3 +16,8 @@
 *.zip filter=lfs diff=lfs merge=lfs -text
 *.mp4 filter=lfs diff=lfs merge=lfs -text
 *.tif filter=lfs diff=lfs merge=lfs -text
+
+# Parte 3: los cuadernos del curso (notebooks/) se versionan CON sus salidas,
+# porque Quarto los publica tal cual (freeze). Excepción acotada a esa
+# carpeta; el resto de .ipynb (legado) sigue pasando por nbstripout.
+notebooks/**/*.ipynb -filter

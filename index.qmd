@@ -1,0 +1,240 @@
+---
+title: "Inicio"
+page-layout: full
+toc: false
+title-block-style: none
+body-classes: eb-home
+---
+
+<!--
+Portada de la Parte 3. Misma estructura y componentes .eb-* que la portada de
+la Parte 2 (index.qmd del curso de Aprendizaje Automático): cabecera, catálogo
+de módulos, proyecto integrador, cómo funciona y recursos. Cada tarjeta de
+módulo enlaza a su «Teoría» y su «Práctica» (.eb-card-links), y el proyecto y
+los apéndices a sus páginas, con enlaces en Markdown para que Quarto los
+resuelva y compruebe al renderizar.
+-->
+
+::: {.eb-hero}
+::: {.eb-hero-text}
+[Deep Learning con Python · Parte 3 de la ruta de ciencia de datos · En español]{.eb-eyebrow}
+
+```{=html}
+<h1 class="eb-hero-title">Aprende deep learning con Python, de la neurona a los modelos generativos</h1>
+```
+
+[Cierra la ruta que empezó con [Estadística Básica](https://juliouq.github.io/Curso-de-Estadistica-Basica/) y siguió con [Aprendizaje Automático](https://juliouq.github.io/curso-aprendizaje-automatico/): entrenarás redes neuronales con PyTorch para imágenes, series temporales y texto, generarás datos nuevos y evaluarás cada modelo con datos que no intervinieron en ninguna decisión.]{.eb-hero-lead}
+
+::: {.eb-actions}
+[Explorar módulos <i class="bi bi-arrow-down" aria-hidden="true"></i>](#modulos){.eb-btn .eb-btn-primary}
+[Repasar la Parte 2](https://juliouq.github.io/curso-aprendizaje-automatico/){.eb-btn .eb-btn-secondary}
+:::
+
+::: {.eb-highlights}
+- <i class="bi bi-layers" aria-hidden="true"></i> 6 módulos
+- <i class="bi bi-code-slash" aria-hidden="true"></i> Prácticas con PyTorch
+- <i class="bi bi-check2-circle" aria-hidden="true"></i> Ejercicios con soluciones
+- <i class="bi bi-diagram-3" aria-hidden="true"></i> Proyecto integrador
+:::
+:::
+
+::: {.eb-hero-art}
+```{=html}
+<svg class="eb-hero-svg" viewBox="0 0 360 240" xmlns="http://www.w3.org/2000/svg" focusable="false" aria-hidden="true">
+  <g class="eb-art-edge">
+    <line x1="40" y1="60" x2="130" y2="36"/><line x1="40" y1="60" x2="130" y2="92"/><line x1="40" y1="60" x2="130" y2="148"/><line x1="40" y1="60" x2="130" y2="204"/>
+    <line x1="40" y1="120" x2="130" y2="36"/><line x1="40" y1="120" x2="130" y2="92"/><line x1="40" y1="120" x2="130" y2="148"/><line x1="40" y1="120" x2="130" y2="204"/>
+    <line x1="40" y1="180" x2="130" y2="36"/><line x1="40" y1="180" x2="130" y2="92"/><line x1="40" y1="180" x2="130" y2="148"/><line x1="40" y1="180" x2="130" y2="204"/>
+    <line x1="130" y1="36" x2="220" y2="36"/><line x1="130" y1="36" x2="220" y2="92"/><line x1="130" y1="36" x2="220" y2="148"/><line x1="130" y1="36" x2="220" y2="204"/>
+    <line x1="130" y1="92" x2="220" y2="36"/><line x1="130" y1="92" x2="220" y2="92"/><line x1="130" y1="92" x2="220" y2="148"/><line x1="130" y1="92" x2="220" y2="204"/>
+    <line x1="130" y1="148" x2="220" y2="36"/><line x1="130" y1="148" x2="220" y2="92"/><line x1="130" y1="148" x2="220" y2="148"/><line x1="130" y1="148" x2="220" y2="204"/>
+    <line x1="130" y1="204" x2="220" y2="36"/><line x1="130" y1="204" x2="220" y2="92"/><line x1="130" y1="204" x2="220" y2="148"/><line x1="130" y1="204" x2="220" y2="204"/>
+    <line x1="220" y1="36" x2="320" y2="90"/><line x1="220" y1="36" x2="320" y2="150"/><line x1="220" y1="92" x2="320" y2="90"/><line x1="220" y1="92" x2="320" y2="150"/>
+    <line x1="220" y1="148" x2="320" y2="90"/><line x1="220" y1="148" x2="320" y2="150"/><line x1="220" y1="204" x2="320" y2="90"/><line x1="220" y1="204" x2="320" y2="150"/>
+  </g>
+  <path class="eb-art-curve" pathLength="1" d="M40,120 L130,92 L220,148 L320,90"/>
+  <g class="eb-art-point-a">
+    <circle cx="40" cy="60" r="9"/><circle cx="40" cy="120" r="9"/><circle cx="40" cy="180" r="9"/>
+    <circle cx="130" cy="36" r="9"/><circle cx="130" cy="92" r="9"/><circle cx="130" cy="148" r="9"/><circle cx="130" cy="204" r="9"/>
+    <circle cx="220" cy="36" r="9"/><circle cx="220" cy="92" r="9"/><circle cx="220" cy="148" r="9"/><circle cx="220" cy="204" r="9"/>
+  </g>
+  <g class="eb-art-point-b">
+    <circle cx="320" cy="90" r="11"/><circle cx="320" cy="150" r="11"/>
+  </g>
+</svg>
+```
+:::
+:::
+
+```{=html}
+<!-- Progreso personal. Vacío y oculto; assets/curso.js lo rellena y lo
+     muestra solo si este navegador ya tiene progreso guardado de esta Parte 3
+     (clave eb-dl-progreso, independiente de las Partes 1 y 2). -->
+<section id="eb-progreso" class="eb-progress" aria-labelledby="eb-progreso-titulo" hidden></section>
+```
+
+## Catálogo de módulos {#modulos .unnumbered .unlisted .eb-section-title}
+
+[Seis módulos que van de la neurona a los modelos generativos, y un proyecto que los integra. Cada módulo combina un capítulo de teoría con un cuaderno de práctica, y el proyecto aplica los seis a un mismo problema.]{.eb-section-lead}
+
+::: {.eb-grid .eb-modules}
+::: {.eb-card .eb-module}
+::: {.eb-module-head}
+[<i class="bi bi-diagram-2" aria-hidden="true"></i>]{.eb-icon}
+[Módulo 1]{.eb-kicker}
+:::
+
+### Fundamentos de las redes neuronales {.unnumbered .unlisted}
+
+Tensores, diferenciación automática, la neurona como regresión logística y un primer ciclo completo de entrenamiento y evaluación.
+
+::: {.eb-card-links}
+[Teoría](notebooks/01_fundamentos_redes/teoria.qmd){.eb-card-link aria-label="Teoría del módulo 1"} [Práctica](notebooks/01_fundamentos_redes/practica.ipynb){.eb-card-link aria-label="Práctica del módulo 1"}
+:::
+:::
+::: {.eb-card .eb-module}
+::: {.eb-module-head}
+[<i class="bi bi-sliders" aria-hidden="true"></i>]{.eb-icon}
+[Módulo 2]{.eb-kicker}
+:::
+
+### Entrenamiento y regularización {.unnumbered .unlisted}
+
+Optimizadores, tasa de aprendizaje, inicialización, *dropout*, regularización de los pesos y parada temprana guiada por la validación.
+
+::: {.eb-card-links}
+[Teoría](notebooks/02_entrenamiento_redes/teoria.qmd){.eb-card-link aria-label="Teoría del módulo 2"} [Práctica](notebooks/02_entrenamiento_redes/practica.ipynb){.eb-card-link aria-label="Práctica del módulo 2"}
+:::
+:::
+::: {.eb-card .eb-module}
+::: {.eb-module-head}
+[<i class="bi bi-grid-3x3" aria-hidden="true"></i>]{.eb-icon}
+[Módulo 3]{.eb-kicker}
+:::
+
+### Redes convolucionales {.unnumbered .unlisted}
+
+Convolución, *pooling* y aumento de datos para clasificar imágenes, sin repartir piezas relacionadas entre particiones.
+
+::: {.eb-card-links}
+[Teoría](notebooks/03_redes_convolucionales/teoria.qmd){.eb-card-link aria-label="Teoría del módulo 3"} [Práctica](notebooks/03_redes_convolucionales/practica.ipynb){.eb-card-link aria-label="Práctica del módulo 3"}
+:::
+:::
+::: {.eb-card .eb-module}
+::: {.eb-module-head}
+[<i class="bi bi-graph-up" aria-hidden="true"></i>]{.eb-icon}
+[Módulo 4]{.eb-kicker}
+:::
+
+### Secuencias y redes recurrentes {.unnumbered .unlisted}
+
+Ventanas temporales, RNN, LSTM y GRU para predecir series de sensores, con la ventana elegida solo por validación.
+
+::: {.eb-card-links}
+[Teoría](notebooks/04_redes_recurrentes/teoria.qmd){.eb-card-link aria-label="Teoría del módulo 4"} [Práctica](notebooks/04_redes_recurrentes/practica.ipynb){.eb-card-link aria-label="Práctica del módulo 4"}
+:::
+:::
+::: {.eb-card .eb-module}
+::: {.eb-module-head}
+[<i class="bi bi-chat-square-text" aria-hidden="true"></i>]{.eb-icon}
+[Módulo 5]{.eb-kicker}
+:::
+
+### Atención y transformadores {.unnumbered .unlisted}
+
+Tokenización, *embeddings*, autoatención y un transformador pequeño para clasificar textos breves.
+
+::: {.eb-card-links}
+[Teoría](notebooks/05_transformadores/teoria.qmd){.eb-card-link aria-label="Teoría del módulo 5"} [Práctica](notebooks/05_transformadores/practica.ipynb){.eb-card-link aria-label="Práctica del módulo 5"}
+:::
+:::
+::: {.eb-card .eb-module}
+::: {.eb-module-head}
+[<i class="bi bi-stars" aria-hidden="true"></i>]{.eb-icon}
+[Módulo 6]{.eb-kicker}
+:::
+
+### Modelos generativos {.unnumbered .unlisted}
+
+Autoencoders, redes generativas antagónicas y modelos de difusión para generar imágenes nuevas y evaluar lo que producen.
+
+::: {.eb-card-links}
+[Teoría](notebooks/06_modelos_generativos/teoria.qmd){.eb-card-link aria-label="Teoría del módulo 6"} [Práctica](notebooks/06_modelos_generativos/practica.ipynb){.eb-card-link aria-label="Práctica del módulo 6"}
+:::
+:::
+:::
+
+::: {.eb-project}
+::: {.eb-project-text}
+[<i class="bi bi-signpost-split" aria-hidden="true"></i> Proyecto integrador]{.eb-kicker}
+
+### ¿Qué máquinas necesitarán mantenimiento en las próximas 24 horas? {.unnumbered .unlisted}
+
+Aplica los seis módulos a una planta industrial sintética: combina imágenes de inspección, series de sensores y partes escritos, elige el procedimiento con un lote de desarrollo y lo evalúa una sola vez con un lote nuevo del mismo simulador.
+:::
+
+::: {.eb-project-action}
+[Ir al proyecto <i class="bi bi-arrow-right" aria-hidden="true"></i>](notebooks/07_proyecto_integrador/practica.ipynb){.eb-btn .eb-btn-light}
+:::
+:::
+
+## Cómo funciona el curso {.unnumbered .unlisted .eb-section-title}
+
+::: {.eb-grid .eb-steps}
+::: {.eb-card .eb-step}
+[<i class="bi bi-lightbulb" aria-hidden="true"></i>]{.eb-icon}
+[Paso 1]{.eb-kicker}
+
+### Aprende los conceptos {.unnumbered .unlisted}
+
+Cada idea se presenta primero de forma intuitiva, después con su definición formal y, por último, con un ejemplo interpretado, enlazando con lo que viste en las Partes 1 y 2.
+:::
+::: {.eb-card .eb-step}
+[<i class="bi bi-code-slash" aria-hidden="true"></i>]{.eb-icon}
+[Paso 2]{.eb-kicker}
+
+### Practica con PyTorch {.unnumbered .unlisted}
+
+Los cuadernos entrenan redes con `PyTorch` sobre los datos de una planta industrial sintética, generados con semilla fija, y están pensados para ejecutarse sin GPU, en tu ordenador o en Google Colab.
+:::
+::: {.eb-card .eb-step}
+[<i class="bi bi-check2-circle" aria-hidden="true"></i>]{.eb-icon}
+[Paso 3]{.eb-kicker}
+
+### Comprueba lo aprendido {.unnumbered .unlisted}
+
+Cada teoría termina con preguntas de autoevaluación, y cada práctica, con ejercicios y soluciones desarrolladas, plegadas para que lo intentes primero.
+:::
+:::
+
+## Requisitos y recursos {.unnumbered .unlisted .eb-section-title}
+
+::: {.eb-grid .eb-resources}
+::: {.eb-resource}
+[<i class="bi bi-mortarboard" aria-hidden="true"></i>]{.eb-icon .eb-icon-sm}
+
+::: {.eb-resource-body}
+#### Conocimientos previos {.unnumbered .unlisted}
+
+Lo visto en el [curso de Estadística Básica](https://juliouq.github.io/Curso-de-Estadistica-Basica/) y en el [curso de Aprendizaje Automático](https://juliouq.github.io/curso-aprendizaje-automatico/): particiones de entrenamiento y prueba, validación, métricas y fuga de información, además de cierta soltura con Python.
+:::
+:::
+::: {.eb-resource}
+[<i class="bi bi-github" aria-hidden="true"></i>]{.eb-icon .eb-icon-sm}
+
+::: {.eb-resource-body}
+#### Código en GitHub {.unnumbered .unlisted}
+
+El material del curso está en el [repositorio de la Parte 3](https://github.com/JulioUQ/curso-deep-learning); el de las partes anteriores, en sus propios repositorios.
+:::
+:::
+::: {.eb-resource}
+[<i class="bi bi-journal-bookmark" aria-hidden="true"></i>]{.eb-icon .eb-icon-sm}
+
+::: {.eb-resource-body}
+#### Apéndices {.unnumbered .unlisted}
+
+[¿Qué arquitectura usar?](apendices/que_arquitectura_usar.qmd), [lectura crítica de artículos](apendices/lectura_critica.qmd), [datos de la planta sintética](apendices/datos_planta.qmd), [ampliaciones con GPU y modelos preentrenados](apendices/ampliaciones.qmd), [notación](apendices/notacion.qmd) y [glosario](apendices/glosario.qmd).
+:::
+:::
+:::

@@ -1,0 +1,190 @@
+---
+title: "Notación"
+---
+
+La Parte 3 mantiene las convenciones de las Partes 1 y 2: decimales con coma
+($0{,}95$), vectores en negrita minúscula ($\mathbf{x}$, $\mathbf{w}$),
+matrices en mayúscula ($X$, $W$) y un «gorro» para lo que se estima con los
+datos ($\hat y$, $\hat p$). La traspuesta se escribe $\mathbf{w}^\top$. Algunas
+letras se usan con significados distintos en módulos distintos; la última
+sección los reúne. Los módulos son
+[M1](../notebooks/01_fundamentos_redes/teoria.qmd) Fundamentos,
+[M2](../notebooks/02_entrenamiento_redes/teoria.qmd) Entrenamiento,
+[M3](../notebooks/03_redes_convolucionales/teoria.qmd) Redes convolucionales,
+[M4](../notebooks/04_redes_recurrentes/teoria.qmd) Redes recurrentes,
+[M5](../notebooks/05_transformadores/teoria.qmd) Transformadores y
+[M6](../notebooks/06_modelos_generativos/teoria.qmd) Modelos generativos.
+
+## Tensores y formas
+
+Una **forma** se escribe entre paréntesis, con una entrada por dimensión. La
+primera suele ser el lote.
+
+| Símbolo | Significado | Módulo |
+|---|---|---|
+| $(n, p)$ | Forma de una tabla: $n$ observaciones (filas) y $p$ variables (columnas) | 1 |
+| $(3,)$ | Forma de un vector de 3 componentes: una sola dimensión | 1 |
+| $XW$, `X @ W` | Producto matricial: $(n, p)$ por $(p, m)$ da $(n, m)$ | 1 |
+| $(\text{lote}, \text{canales}, \text{alto}, \text{ancho})$ | Forma de un lote de imágenes en PyTorch | 3, 6 |
+| $(\text{lote}, L, 4)$ | Lote de ventanas de $L$ horas con 4 señales | 4 |
+| $(\text{lote}, \text{longitud}, d)$ | Lote de frases, con un vector de dimensión $d$ por token | 5 |
+
+**Ejemplo.** Un lote de 64 imágenes de la planta, de un canal y 32 × 32
+píxeles, tiene forma $(64, 1, 32, 32)$. Tras 8 filtros con relleno 1, tiene
+forma $(64, 8, 32, 32)$
+([M3](../notebooks/03_redes_convolucionales/teoria.qmd#formas-tamaño-del-filtro-paso-relleno-y-pooling)).
+
+## Neuronas y capas
+
+| Símbolo | Significado | Módulo |
+|---|---|---|
+| $\mathbf{x} \in \mathbb{R}^p$ | Vector de entradas de una observación | 1 |
+| $\mathbf{w}$, $b$ | Pesos y sesgo de una neurona | 1 |
+| $z = \mathbf{w}^\top\mathbf{x} + b$ | Parte afín; en la salida de una clasificación binaria, el *logit* | 1 |
+| $\varphi$, $a = \varphi(z)$ | Función de activación y activación | 1 |
+| $\sigma(z) = 1/(1 + e^{-z})$ | Función logística (sigmoide) | 1 |
+| $\max(0, z)$ | ReLU | 1 |
+| $W$, $\mathbf{b}$, $m$ | Matriz de pesos de forma $(p, m)$, vector de sesgos y número de neuronas de una capa | 1 |
+| $H = \varphi(XW + \mathbf{b})$ | Salida de una capa oculta para un lote $X$ | 1 |
+| $n_\text{ent}$, $n_\text{sal}$ | Número de entradas y de salidas de una capa (inicialización) | 2 |
+
+**Ejemplo.** Con $\mathbf{x} = (1, 2)$, $\mathbf{w} = (0{,}5;\ -0{,}25)$ y
+$b = 0{,}1$, $z = 0{,}1$ y $\sigma(z) \approx 0{,}525$
+([M1](../notebooks/01_fundamentos_redes/teoria.qmd#la-neurona)).
+
+## Pérdidas, gradientes y optimización
+
+| Símbolo | Significado | Módulo |
+|---|---|---|
+| $\theta$ | Todos los parámetros de la red | 1, 2 |
+| $L$, $L(\theta)$ | Pérdida | 1, 2 |
+| $\nabla_\theta L$ | Gradiente de la pérdida respecto de los parámetros | 1, 2 |
+| $\dfrac{\partial L}{\partial w}$ | Derivada parcial; la regla de la cadena la descompone en un producto | 1 |
+| $\eta$ | Tasa de aprendizaje: $\theta \leftarrow \theta - \eta\,\nabla_\theta L$ | 1, 2 |
+| $\text{ECM} = \frac{1}{n}\sum_i (y_i - \hat y_i)^2$ | Error cuadrático medio | 1, 4, 6 |
+| $\text{LL}$ | Pérdida logarítmica (entropía cruzada binaria) | 1 |
+| $\hat p_i$ | Probabilidad estimada de la clase positiva | 1 |
+| $B$ | Tamaño de lote; hay $\lceil n/B \rceil$ pasos por época | 2 |
+| $c$ | Curvatura de la pérdida cerca del mínimo; el paso diverge si $\eta c > 2$ | 2 |
+| $v$, $\beta$ | Velocidad y coeficiente de momento de SGD | 2 |
+| $m$, $s$, $\hat m$, $\hat s$, $\beta_1$, $\beta_2$ | Medias móviles del gradiente y de su cuadrado en Adam, con su corrección de sesgo y sus coeficientes | 2 |
+| $\varepsilon$ | Constante pequeña que evita dividir por cero (Adam, BatchNorm) | 2 |
+| $\lambda$ | Intensidad de la penalización de los pesos (*weight decay*) | 2 |
+| $p$ | Probabilidad de apagar cada activación con *dropout* | 2 |
+| $\mu_\text{lote}$, $\sigma^2_\text{lote}$, $\gamma$, $\beta$ | Media y varianza del lote, escala y desplazamiento aprendidos de BatchNorm | 2 |
+| $k$ | Paciencia de la parada temprana, en épocas | 2 |
+
+**Ejemplo.** Con $L(w) = (w - 2)^2$, la curvatura es $c = 2$: con
+$\eta = 0{,}1$ cada paso multiplica la distancia al mínimo por $0{,}8$, y con
+$\eta = 1{,}1$, por $-1{,}2$, y el entrenamiento diverge
+([M2](../notebooks/02_entrenamiento_redes/teoria.qmd#la-tasa-de-aprendizaje)).
+
+## Convoluciones
+
+| Símbolo | Significado | Módulo |
+|---|---|---|
+| $x_{ij}$, $y_{ij}$ | Píxel de la entrada y valor de la salida en la fila $i$ y la columna $j$ | 3 |
+| $w_{uv}$, $b$ | Pesos de un filtro de $k \times k$ y su sesgo | 3 |
+| $k$ | Lado del filtro | 3 |
+| $p$, $s$ | Relleno (*padding*) y paso (*stride*) | 3 |
+| $n$, $n_\text{sal} = \lfloor (n + 2p - k)/s \rfloor + 1$ | Lado de la entrada y de la salida | 3 |
+| $C_\text{ent}$, $C_\text{sal}$ | Canales de entrada y número de filtros | 3 |
+
+**Ejemplo.** Una entrada de lado $n = 5$, un filtro de $k = 3$, relleno
+$p = 1$ y paso $s = 2$ dan $\lfloor (5 + 2 - 3)/2 \rfloor + 1 = 3$
+([M3](../notebooks/03_redes_convolucionales/teoria.qmd#formas-tamaño-del-filtro-paso-relleno-y-pooling)).
+
+## Tiempo y secuencias
+
+| Símbolo | Significado | Módulo |
+|---|---|---|
+| $t$ | Instante de pronóstico: la última hora cuya medida se conoce | 4, proyecto |
+| $y_t$, $x_t$ | Valor que se pronostica y vector de señales en la hora $t$ | 4 |
+| $L$ | Longitud de la ventana: las entradas $x_{t-L+1}, \dots, x_t$ | 4 |
+| $h$, $H$ | Horizonte y horizonte máximo: se predicen $\hat y_{t+1}, \dots, \hat y_{t+H}$ | 4 |
+| $k$, $x_k$, $h_k$ | Paso de lectura de la ventana, entrada y estado en ese paso | 4 |
+| $W_x$, $W_h$, $b$ | Pesos de la entrada, del estado y sesgo de una RNN, compartidos en todos los pasos | 4 |
+| $h_k = \tanh(W_x x_k + W_h h_{k-1} + b)$ | Actualización del estado de una RNN simple, con $h_0 = 0$ | 4 |
+
+**Ejemplo.** A las 14:00 del 12 de febrero, con $L = 6$ y $H = 24$, la
+ventana va de las 09:00 a las 14:00 y se predicen las 24 horas siguientes
+([M4](../notebooks/04_redes_recurrentes/teoria.qmd#ventana-horizonte-e-instante-de-pronóstico)).
+En el proyecto, $t$ son las 06:00 de cada día y solo se usan datos con
+instante $\le t$.
+
+## Atención y transformadores
+
+| Símbolo | Significado | Módulo |
+|---|---|---|
+| $q$, $k$, $v$ | Consulta, clave y valor de una posición | 5 |
+| $Q$, $K$, $V$ | Matrices con las consultas, claves y valores de todas las posiciones | 5 |
+| $W^Q$, $W^K$, $W^V$, $W^O$ | Proyecciones aprendidas de las consultas, claves, valores y salida | 5 |
+| $d$ | Dimensión de los *embeddings* | 5 |
+| $h$, $d_k = d/h$ | Número de cabezas y dimensión de las claves de cada cabeza | 5 |
+| $\mathrm{softmax}(QK^\top/\sqrt{d_k})\,V$ | Atención de producto escalar escalado | 5 |
+| $\mathrm{PE}(p, 2i)$, $\mathrm{PE}(p, 2i+1)$ | Codificación posicional sinusoidal de la posición $p$ en las componentes $2i$ y $2i+1$ | 5 |
+| `<pad>`, `<unk>` | Tokens de relleno y de palabra desconocida | 5 |
+
+**Ejemplo.** Con $d = 32$ y $h = 4$ cabezas, cada cabeza trabaja con
+$d_k = 8$. En el ejemplo a mano, la consulta de «holgura» da a «no» un peso
+de $0{,}673$
+([M5](../notebooks/05_transformadores/teoria.qmd#consultas-claves-y-valores)).
+
+## Modelos generativos
+
+| Símbolo | Significado | Módulo |
+|---|---|---|
+| $k$ | Dimensión latente: número de valores del código | 6 |
+| $\mathrm{enc}_\theta$, $\mathrm{dec}_\theta$ | Codificador y decodificador de un autoencoder | 6 |
+| $z$, $G(z)$ | Vector de ruido del generador de una GAN e imagen generada | 6 |
+| $D(x)$ | Probabilidad, según el discriminador, de que $x$ sea real | 6 |
+| $L_D$, $L_G$ | Pérdidas del discriminador y del generador | 6 |
+| $T$, $t$ | Número de pasos de difusión y paso concreto | 6 |
+| $\beta_t$ | Varianza del ruido añadido en el paso $t$ (calendario de ruido) | 6 |
+| $\bar\alpha_t = \prod_{s \le t}(1 - \beta_s)$ | Fracción acumulada: $\sqrt{\bar\alpha_t}$ es la parte de la imagen que queda | 6 |
+| $x_0$, $x_t$, $\varepsilon \sim \mathcal{N}(0, I)$ | Imagen original, imagen con ruido en el paso $t$ y ruido gaussiano | 6 |
+
+**Ejemplo.** Si $\bar\alpha_t = 0{,}25$, entonces
+$x_t = 0{,}5\,x_0 + 0{,}87\,\varepsilon$
+([M6](../notebooks/06_modelos_generativos/teoria.qmd#modelos-de-difusión)). Si
+el discriminador da $D = 0{,}5$ a todo, $L_D = \log 4 \approx 1{,}39$ y
+$L_G = \log 2 \approx 0{,}69$.
+
+## Métricas
+
+| Símbolo | Significado | Módulo |
+|---|---|---|
+| $\pi$ | Prevalencia: proporción de la clase positiva | 1 |
+| AP | Precisión media (*average precision*); su referencia es la prevalencia | 1, proyecto |
+| Sensibilidad, precisión | Proporción de positivos detectados y proporción de alertas acertadas | 1, proyecto |
+| Exactitud | Proporción de aciertos (*accuracy*) | 3, 5 |
+| F1 macro | Media de la F1 de cada clase, con el mismo peso para todas | 3, 5 |
+| MAE, RMSE | Error absoluto medio y raíz del ECM, en las unidades originales (°C) | 4 |
+| ECM por píxel | Error de reconstrucción medio de una imagen | 6 |
+
+**Ejemplo.** Con una prevalencia de $\pi = 0{,}40$, la pérdida logarítmica de
+predecir siempre $0{,}40$ es
+$-[0{,}4\log 0{,}4 + 0{,}6\log 0{,}6] \approx 0{,}673$: un modelo útil debe
+quedar por debajo
+([M1](../notebooks/01_fundamentos_redes/teoria.qmd#cómo-medir-un-clasificador-probabilístico)).
+
+## Símbolos con más de un significado
+
+| Símbolo | Significados según el contexto |
+|---|---|
+| $k$ | Número de dimensiones de un tensor (M1); paciencia de la parada temprana (M2); lado de un filtro (M3); paso de lectura de una RNN, en $x_k$ y $h_k$ (M4); clave de la atención (M5); dimensión latente (M6) |
+| $p$ | Número de variables (M1); probabilidad de *dropout* (M2); relleno de una convolución (M3); posición de un token (M5) |
+| $h$ y $H$ | Paso de las diferencias finitas (M1); entrada de BatchNorm (M2); horizonte, $h$, y estado, $h_k$ (M4); número de cabezas (M5). $H$: salida de una capa oculta (M1); horizonte máximo (M4) |
+| $L$ | Pérdida (M1, M2, M6); longitud de la ventana (M4) |
+| $\beta$ | Coeficiente de momento y desplazamiento de BatchNorm (M2); $\beta_1$ y $\beta_2$ de Adam (M2); calendario de ruido $\beta_t$ (M6) |
+| $\sigma$ | Función logística (M1); desviación típica, como $\sigma^2$ en la inicialización o $\sigma^2_\text{lote}$ en BatchNorm (M2) |
+| $\varepsilon$ | Constante pequeña de Adam y BatchNorm (M2); ruido gaussiano de la difusión (M6) |
+| $t$ y $T$ | Instante de pronóstico (M4, proyecto); paso de difusión (M6). $T$: número de pasos de difusión (M6); temperatura de la destilación ([Ampliaciones](ampliaciones.qmd#destilación)) |
+| $z$ | Parte afín o *logit* (M1); vector de ruido de una GAN (M6) |
+| $v$ | Velocidad del momento (M2); valor de la atención (M5) |
+| $s$ y $m$ | Paso de una convolución, $s$ (M3); medias móviles de Adam, $m$ y $s$ (M2); neuronas de una capa, $m$ (M1) |
+| $x$ | Entrada de una neurona (M1); imagen (M3, M6); señales de una hora, $x_t$, o de un paso, $x_k$ (M4) |
+| $i$ | Índice de una observación (M1); fila de un píxel (M3); componente de la codificación posicional (M5) |
+
+Cuando un símbolo pueda confundirse, el texto lo define de nuevo en el
+párrafo donde se usa.

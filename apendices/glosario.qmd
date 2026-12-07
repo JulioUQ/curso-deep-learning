@@ -1,0 +1,280 @@
+---
+title: "Glosario"
+---
+
+Definiciones breves de los términos que se usan en más de un módulo. Entre
+paréntesis, el término inglés cuando es el que aparece en el código de
+PyTorch, en su documentación o en los artículos, y un enlace a la sección
+donde el concepto se explica con detalle. Los módulos son
+[M1](../notebooks/01_fundamentos_redes/teoria.qmd) Fundamentos,
+[M2](../notebooks/02_entrenamiento_redes/teoria.qmd) Entrenamiento,
+[M3](../notebooks/03_redes_convolucionales/teoria.qmd) Redes convolucionales,
+[M4](../notebooks/04_redes_recurrentes/teoria.qmd) Redes recurrentes,
+[M5](../notebooks/05_transformadores/teoria.qmd) Transformadores y
+[M6](../notebooks/06_modelos_generativos/teoria.qmd) Modelos generativos.
+Los símbolos están en el apéndice de [notación](notacion.qmd).
+
+::: {.callout-note appearance="simple"}
+## Precisión no es exactitud
+
+Como en la Parte 2, **precisión** traduce *precision* (la proporción de
+alertas que son positivos reales) y **exactitud** traduce *accuracy* (la
+proporción de aciertos). **Sensibilidad** traduce *recall*. La **precisión
+media** (AP) resume la precisión para todos los umbrales.
+:::
+
+## A–B
+
+**Activación** (*activation*). Función no lineal que una neurona aplica a su
+parte afín, como ReLU o la logística. Sin ella, encadenar capas equivale a
+una sola transformación lineal. ([M1](../notebooks/01_fundamentos_redes/teoria.qmd#de-la-neurona-a-la-red))
+
+**Adam.** Optimizador que adapta el tamaño del paso de cada parámetro con
+medias móviles del gradiente y de su cuadrado. Su tasa por defecto es 0,001.
+Con penalización de los pesos se usa su variante AdamW. ([M2](../notebooks/02_entrenamiento_redes/teoria.qmd#adam))
+
+**AP, precisión media** (*average precision*). Resumen de la curva de
+precisión y sensibilidad. Un modelo sin capacidad para ordenar los casos
+obtiene una AP igual a la **prevalencia**, que es su referencia. ([M1](../notebooks/01_fundamentos_redes/teoria.qmd#cómo-medir-un-clasificador-probabilístico))
+
+**Atención** (*attention*). Mecanismo que calcula, para cada posición de una
+secuencia, una media ponderada de los **valores** de todas las posiciones. Los
+pesos salen de comparar su **consulta** con las **claves** de las demás y
+aplicar una softmax. En la **autoatención** (*self-attention*), consultas,
+claves y valores salen de la misma secuencia. Los pesos de atención muestran
+de dónde copia información cada posición, no por qué el modelo decide. ([M5](../notebooks/05_transformadores/teoria.qmd#consultas-claves-y-valores))
+
+**Atención multicabeza** (*multi-head attention*). Varias atenciones en
+paralelo, cada una con sus propias proyecciones, cuyas salidas se concatenan y
+se proyectan de nuevo. ([M5](../notebooks/05_transformadores/teoria.qmd#atención-multicabeza))
+
+**Aumento de datos** (*data augmentation*). Generar variantes de los ejemplos
+de entrenamiento (giros, reflejos, cambios de brillo) que no cambian la
+etiqueta. Las variantes de un ejemplo van siempre a la misma partición que el
+original. ([M3](../notebooks/03_redes_convolucionales/teoria.qmd#piezas-variantes-y-aumento-de-datos))
+
+**Autoencoder.** Red que comprime cada dato en un **código latente** con un
+codificador y lo reconstruye con un decodificador, entrenada para que la
+salida se parezca a la entrada. Reconstruir bien no garantiza generar bien. ([M6](../notebooks/06_modelos_generativos/teoria.qmd#de-pca-al-autoencoder))
+
+**Autograd, diferenciación automática** (*automatic differentiation*).
+Sistema de PyTorch que registra las operaciones hechas con los tensores y
+calcula, con la regla de la cadena, el gradiente exacto de la pérdida respecto
+de cada parámetro al llamar a `backward()`. No es una aproximación numérica,
+como las diferencias finitas. ([M1](../notebooks/01_fundamentos_redes/teoria.qmd#la-regla-de-la-cadena-y-la-diferenciación-automática))
+
+**BatchNorm**, normalización por lotes (*batch normalization*). Capa que, en
+entrenamiento, normaliza cada neurona con la media y la varianza del lote y
+aplica una escala y un desplazamiento aprendidos. En evaluación usa medias
+móviles guardadas, así que la red debe cambiarse de modo con `model.train()` y
+`model.eval()`. ([M2](../notebooks/02_entrenamiento_redes/teoria.qmd#batchnorm))
+
+***Broadcasting***. Regla por la que una operación entre tensores de formas
+distintas extiende el más pequeño. Es cómoda, pero no avisa si el resultado
+tiene una forma inesperada. ([M1](../notebooks/01_fundamentos_redes/teoria.qmd#broadcasting))
+
+## C–D
+
+**Codificación posicional** (*positional encoding*). Vector que se suma al
+*embedding* de cada token según su posición, para que la atención pueda usar
+el orden. Sin ella, un Transformer seguido de una media es invariante al orden
+de los tokens. ([M5](../notebooks/05_transformadores/teoria.qmd#codificación-posicional))
+
+**Colapso de modos** (*mode collapse*). Fallo de una GAN en el que el
+generador produce solo unos pocos tipos de datos, sea cual sea el ruido de
+entrada. Se detecta mirando muchas muestras y midiendo su diversidad. ([M6](../notebooks/06_modelos_generativos/teoria.qmd#redes-generativas-antagónicas-gan))
+
+**Conexión residual** (*residual connection*). Suma de la entrada de una
+subcapa a su salida. Deja pasar la información sin cambios y facilita
+entrenar redes con muchos bloques. ([M5](../notebooks/05_transformadores/teoria.qmd#el-bloque-transformer-y-la-clasificación))
+
+**Convolución** (*convolution*). Operación que desliza un **filtro** pequeño
+sobre una imagen y calcula, en cada posición, una suma ponderada de los
+píxeles de la ventana más un sesgo. El mismo filtro se aplica en todas las
+posiciones: comparte los pesos, y por eso una capa convolucional tiene muchos
+menos parámetros que una densa. En sentido estricto es una correlación
+cruzada. ([M3](../notebooks/03_redes_convolucionales/teoria.qmd#qué-hace-un-filtro))
+
+**Difusión, modelo de** (*diffusion model*). Modelo generativo con dos
+procesos: uno **fijo**, que mezcla los datos con ruido gaussiano en muchos
+pasos según un calendario, y una **red** que aprende a retirar ese ruido.
+Generar es aplicar la red paso a paso a partir de ruido puro. ([M6](../notebooks/06_modelos_generativos/teoria.qmd#modelos-de-difusión))
+
+***Dropout***. Regularización que, en entrenamiento, pone a cero cada
+activación con probabilidad $p$ y reescala las demás por $1/(1-p)$. En
+evaluación no hace nada. ([M2](../notebooks/02_entrenamiento_redes/teoria.qmd#dropout))
+
+## E–G
+
+***Embedding***. Vector aprendido que representa un token, el mismo en
+cualquier frase. Las capas de atención lo transforman en una representación
+que depende del contexto. ([M5](../notebooks/05_transformadores/teoria.qmd#lo-que-tf-idf-no-ve))
+
+**Entrenamiento, validación y prueba** (*training, validation, test*). Tres
+particiones disjuntas: con la primera se ajustan los pesos; con la segunda se
+toman las decisiones (época, arquitectura, hiperparámetros); con la tercera se
+estima el resultado del procedimiento elegido, una sola vez, al final. ([M1](../notebooks/01_fundamentos_redes/teoria.qmd#entrenamiento-validación-y-prueba))
+
+**Época** (*epoch*). Una pasada completa por todos los ejemplos de
+entrenamiento, dividida en lotes. La época con la que se queda la red se elige
+con la validación. ([M1](../notebooks/01_fundamentos_redes/teoria.qmd#lotes-y-épocas))
+
+**Espacio latente** (*latent space*). Espacio de los **códigos latentes**:
+unos pocos números que resumen cada dato. En un autoencoder, los códigos de
+los datos reales ocupan solo una región de ese espacio, y un código sorteado
+fuera de ella no tiene por qué decodificarse en algo plausible. ([M6](../notebooks/06_modelos_generativos/teoria.qmd#por-qué-reconstruir-bien-no-basta-para-generar))
+
+**Estado** (*hidden state*). Vector con el que una red recurrente resume lo
+leído hasta cada paso; se actualiza combinando la entrada nueva con el estado
+anterior. ([M4](../notebooks/04_redes_recurrentes/teoria.qmd#el-estado-recurrente))
+
+**Fuera de pliegue, predicciones** (*out-of-fold predictions*). Predicciones
+de cada fila hechas por un modelo que no la vio al entrenar, repartiendo el
+entrenamiento en pliegues. Sirven para entrenar un metamodelo sin fuga de
+información. ([Proyecto](../notebooks/07_proyecto_integrador/practica.ipynb#tarea-7.-combinar-las-modalidades-y-fijar-el-procedimiento))
+
+**Fuga de información** (*data leakage*). Uso, al entrenar o al construir las
+variables, de información que no estaría disponible en el momento de
+predecir: el futuro, la etiqueta o datos de la partición de evaluación. Infla
+los resultados. ([M4](../notebooks/04_redes_recurrentes/teoria.qmd#validación-cronológica), [proyecto](../notebooks/07_proyecto_integrador/practica.ipynb#tarea-2.-protocolo-de-entrenamiento-y-controles-contra-fugas-módulos-2-y-4))
+
+**GAN, red generativa antagónica** (*generative adversarial network*). Dos
+redes que se entrenan una contra otra: un **generador** que convierte ruido
+en datos y un **discriminador** que intenta distinguir los datos reales de los
+generados. Sus pérdidas se miden frente a un rival que cambia y se leen junto
+con muestras fijas. ([M6](../notebooks/06_modelos_generativos/teoria.qmd#redes-generativas-antagónicas-gan))
+
+**Gradiente** (*gradient*). Vector de derivadas de la pérdida respecto de los
+parámetros. Indica en qué dirección crece la pérdida; el descenso de gradiente
+da un paso en la dirección contraria. ([M1](../notebooks/01_fundamentos_redes/teoria.qmd#el-ciclo-de-entrenamiento))
+
+## H–L
+
+**Horizonte** (*horizon*). Cuántos pasos después del instante de pronóstico
+está el valor que se predice. Lo fija la pregunta, no el modelo. ([M4](../notebooks/04_redes_recurrentes/teoria.qmd#ventana-horizonte-e-instante-de-pronóstico))
+
+**Hueco** (*gap*). Periodo sin usar entre dos tramos de una partición
+cronológica, para que la evaluación no se beneficie de que dos horas
+contiguas se parezcan. ([M4](../notebooks/04_redes_recurrentes/teoria.qmd#validación-cronológica))
+
+**Instante de pronóstico** (*forecast origin*). Último momento cuya
+información se conoce al predecir. Todo lo posterior queda fuera de las
+variables. En el proyecto, las 06:00 de cada día. ([M4](../notebooks/04_redes_recurrentes/teoria.qmd#ventana-horizonte-e-instante-de-pronóstico))
+
+***Logit***. Salida de la última capa antes de la función logística: el
+logaritmo de la razón de probabilidades. En PyTorch se pasa directamente a
+`BCEWithLogitsLoss`. ([M1](../notebooks/01_fundamentos_redes/teoria.qmd#pérdidas))
+
+**Lote** (*batch*). Grupo de ejemplos que se procesan juntos para calcular un
+gradiente y dar un paso del optimizador. Su tamaño influye en el ruido del
+gradiente y en el número de pasos por época. ([M1](../notebooks/01_fundamentos_redes/teoria.qmd#lotes-y-épocas), [M2](../notebooks/02_entrenamiento_redes/teoria.qmd#el-tamaño-de-lote))
+
+**LSTM y GRU** (*long short-term memory*, *gated recurrent unit*). Redes
+recurrentes con **puertas**, valores entre 0 y 1 que deciden cuánto se
+conserva, se escribe y se lee del estado. Ayudan cuando la tarea depende de
+información lejana; no son mejores en todos los casos. ([M4](../notebooks/04_redes_recurrentes/teoria.qmd#las-puertas-de-lstm-y-gru))
+
+## M–P
+
+**Mapa de activación** (*feature map*). Salida de un filtro sobre toda la
+imagen. Una capa con 8 filtros produce 8 mapas, que hacen de canales para la
+capa siguiente. ([M3](../notebooks/03_redes_convolucionales/teoria.qmd#las-imágenes-como-tensores))
+
+**Máscara** (*mask*). Matriz que pone $-\infty$ en algunas puntuaciones de la
+atención para que su peso sea 0. La **máscara de relleno** anula las
+posiciones `<pad>`, que no son texto; la **máscara causal** impide que una
+posición vea las siguientes, y es necesaria para generar texto, no para
+clasificar un texto completo. ([M5](../notebooks/05_transformadores/teoria.qmd#máscaras-relleno-y-causal))
+
+**MLP, perceptrón multicapa** (*multilayer perceptron*). Red de capas densas
+encadenadas, con activaciones no lineales entre ellas. Trata la entrada como
+un vector, sin aprovechar su estructura espacial ni temporal. ([M1](../notebooks/01_fundamentos_redes/teoria.qmd#de-la-neurona-a-la-red))
+
+**Parada temprana** (*early stopping*). Detener el entrenamiento cuando la
+pérdida de validación no mejora durante varias épocas seguidas (la
+**paciencia**) y restaurar los pesos de la mejor época. ([M2](../notebooks/02_entrenamiento_redes/teoria.qmd#parada-temprana))
+
+**Penalización de los pesos** (*weight decay*). Regularización que encoge los
+pesos en cada paso. Con Adam conviene usar AdamW, porque el mismo valor no
+significa lo mismo en cada optimizador. ([M2](../notebooks/02_entrenamiento_redes/teoria.qmd#penalización-de-los-pesos))
+
+**Pérdida** (*loss*). Función que mide cuánto se equivoca la red en un lote y
+que el entrenamiento minimiza: el error cuadrático medio en regresión, la
+entropía cruzada en clasificación. ([M1](../notebooks/01_fundamentos_redes/teoria.qmd#pérdidas))
+
+**Persistencia** (*persistence*). Referencia de pronóstico que predice que el
+futuro será igual que el presente. A una hora vista es difícil de superar. ([M4](../notebooks/04_redes_recurrentes/teoria.qmd#referencias-sencillas))
+
+***Pooling***. Reducción de la resolución de un mapa de activación tomando,
+por ejemplo, el máximo de cada bloque de 2 × 2. ([M3](../notebooks/03_redes_convolucionales/teoria.qmd#formas-tamaño-del-filtro-paso-relleno-y-pooling))
+
+**Prevalencia** (*prevalence*). Proporción de casos positivos. Es la AP de un
+modelo que no sabe ordenar y la referencia mínima de cualquier clasificador. ([M1](../notebooks/01_fundamentos_redes/teoria.qmd#cómo-medir-un-clasificador-probabilístico))
+
+## R–S
+
+**Red recurrente, RNN** (*recurrent neural network*). Red que lee una
+secuencia paso a paso y mantiene un estado, con los mismos pesos en todos los
+pasos. ([M4](../notebooks/04_redes_recurrentes/teoria.qmd#el-estado-recurrente))
+
+**Referencia sencilla** (*baseline*). Regla o modelo simple con el que se
+compara cualquier modelo más complejo: la prevalencia, una regresión
+logística, la persistencia, TF-IDF, PCA. Si un modelo no la supera, su
+complejidad no está justificada. ([Qué arquitectura usar](que_arquitectura_usar.qmd))
+
+**Relleno y paso** (*padding*, *stride*). En una convolución, el relleno
+añade ceros alrededor de la imagen y el paso indica cuántos píxeles avanza el
+filtro. En un texto, el relleno son tokens `<pad>` que igualan la longitud de
+las frases de un lote. ([M3](../notebooks/03_redes_convolucionales/teoria.qmd#formas-tamaño-del-filtro-paso-relleno-y-pooling), [M5](../notebooks/05_transformadores/teoria.qmd#máscaras-relleno-y-causal))
+
+**Retropropagación** (*backpropagation*). Cálculo del gradiente recorriendo la
+red de la salida a la entrada con la regla de la cadena. En una red
+recurrente se aplica sobre la red desplegada en el tiempo
+(**retropropagación a través del tiempo**), donde el gradiente puede
+desvanecerse o explotar. ([M1](../notebooks/01_fundamentos_redes/teoria.qmd#el-ciclo-de-entrenamiento), [M4](../notebooks/04_redes_recurrentes/teoria.qmd#entrenar-a-través-del-tiempo))
+
+**Semilla** (*seed*). Número que fija los sorteos de un cálculo: datos
+simulados, inicialización, orden de los lotes, *dropout*. Con redes pequeñas,
+el resultado puede cambiar mucho de una semilla a otra, y conviene repetir con
+varias. ([M5](../notebooks/05_transformadores/practica.ipynb#entrenamiento-y-criterios-de-selección))
+
+**Sobreajuste** (*overfitting*). Situación en la que la red sigue mejorando
+en el entrenamiento mientras empeora en validación: memoriza el ruido de los
+ejemplos. ([M2](../notebooks/02_entrenamiento_redes/teoria.qmd#leer-las-curvas-de-entrenamiento-y-validación))
+
+**Softmax.** Función que convierte un vector de puntuaciones en pesos
+positivos que suman 1. Se usa en la atención y para obtener probabilidades de
+varias clases. ([M5](../notebooks/05_transformadores/teoria.qmd#consultas-claves-y-valores))
+
+## T–V
+
+**Tasa de aprendizaje** (*learning rate*). Tamaño del paso en la dirección
+contraria al gradiente. Si es demasiado grande, el entrenamiento diverge; si
+es demasiado pequeña, avanza muy despacio. ([M2](../notebooks/02_entrenamiento_redes/teoria.qmd#la-tasa-de-aprendizaje))
+
+**Tensor.** Colección de números del mismo tipo organizada en una cuadrícula
+de varias dimensiones, descrita por su forma, su tipo y su dispositivo. ([M1](../notebooks/01_fundamentos_redes/teoria.qmd#tensores))
+
+**TF-IDF.** Representación de un texto por el peso de cada palabra del
+vocabulario: cuántas veces aparece, ponderada por lo rara que es. Conserva qué
+palabras hay, no su orden. ([M5](../notebooks/05_transformadores/teoria.qmd#lo-que-tf-idf-no-ve))
+
+**Token.** Unidad en la que se divide un texto antes de pasarlo a una red; en
+el curso, palabras y signos de puntuación. El vocabulario se construye solo
+con el entrenamiento, y los tokens que no aparecen en él se sustituyen por
+`<unk>`. ([M5](../notebooks/05_transformadores/practica.ipynb#bloque-2.-del-texto-a-los-números))
+
+**Transformer.** Arquitectura construida con bloques de autoatención
+multicabeza y una red interna por posición, con conexiones residuales y
+normalización [@vaswani2017attention]. Para clasificar, se agrega la frase en
+un vector y se aplica una capa lineal. ([M5](../notebooks/05_transformadores/teoria.qmd#el-bloque-transformer-y-la-clasificación), [lectura crítica](lectura_critica.qmd))
+
+**Validación cronológica** (*time-based split*). Partición de una serie en
+tramos de tiempo sucesivos, con un hueco entre ellos, descartando las
+ventanas que cruzan un corte. Mide cómo se pronostica el futuro de las mismas
+máquinas, no el de máquinas nuevas. ([M4](../notebooks/04_redes_recurrentes/teoria.qmd#validación-cronológica))
+
+**Ventana** (*window*). Tiene dos sentidos en el curso. En una serie, el
+tramo de pasado que el modelo recibe como entrada, hasta el instante de
+pronóstico incluido; su longitud es una decisión sobre el modelo. En una
+convolución, la región de la imagen que cubre el filtro en cada posición. ([M4](../notebooks/04_redes_recurrentes/teoria.qmd#ventana-horizonte-e-instante-de-pronóstico), [M3](../notebooks/03_redes_convolucionales/teoria.qmd#qué-hace-un-filtro))
