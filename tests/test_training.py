@@ -57,8 +57,14 @@ def test_perdida_media_y_predecir_no_cambian_parametros_ni_buffers():
 
     assert iguales(antes, estado(modelo))            # incluye running_mean y running_var
     assert not modelo.training                        # queda en modo eval
-    # En modo eval no hay azar: las predicciones se repiten y no dependen del lote.
-    assert torch.equal(salida1, salida2)
+    # En modo eval no hay azar: con el mismo lote, las predicciones se repiten
+    # exactamente.
+    assert torch.equal(salida1, predecir(modelo, X, tam_lote=7))
+    # Y no dependen del tamaño de lote (BatchNorm usa sus estadísticas
+    # guardadas). Solo hasta el redondeo de float32: según el tamaño de lote,
+    # la biblioteca de álgebra lineal puede sumar en otro orden (en Linux, la
+    # CI no da resultados idénticos bit a bit entre lotes de 7 y de 40).
+    torch.testing.assert_close(salida1, salida2, rtol=1e-5, atol=1e-6)
     assert p1 == pytest.approx(p2, rel=1e-6)
     assert salida1.shape == (len(X),)
 
