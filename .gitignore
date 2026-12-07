@@ -42,7 +42,7 @@ Thumbs.db
 /.quarto/
 **/*.quarto_ipynb
 
-# Entornos virtuales de la Parte 3 (ver CLAUDE.md) y cachés de pruebas
+# Entornos virtuales de la Parte 3 y cachés de pruebas
 /.venv/
 /.venv-*/
 /.pytest_cache/

@@ -2,7 +2,7 @@
 #
 # Versión de referencia: Python 3.12.
 # Las versiones son mínimos, como en la Parte 2. Solo se han probado las
-# versiones que instala pip hoy (ver CLAUDE.md, «Entorno»).
+# versiones que instala pip hoy.
 #
 # torch NO está aquí: su compilación CPU se instala antes, en un paso
 # separado, desde requirements-cpu.txt. Orden completo:

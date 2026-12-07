@@ -34,7 +34,7 @@ jobs:
       - name: Instalar Quarto
         uses: quarto-dev/quarto-actions/setup@v2
         with:
-          # Misma versión que la probada en local (ver CLAUDE.md).
+          # Misma versión que la probada en local.
           version: 1.10.18
 
       - name: Instalar Python 3.12
