@@ -9,7 +9,7 @@
 # propio torch declara). Fuente: https://pytorch.org/get-started/locally/
 # (Stable, Pip, Python, CPU). La vía obligatoria no necesita torchvision.
 #
-# El mínimo no se ha probado: la versión verificada figura en CLAUDE.md.
+# El mínimo no se ha probado; solo se ha verificado la versión que instala pip hoy.
 
 --index-url https://download.pytorch.org/whl/cpu
 torch>=2.6
