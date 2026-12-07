@@ -418,7 +418,7 @@ window.Quarto = {
   <li><a href="#tarea-9.-síntesis-y-límites" id="toc-tarea-9.-síntesis-y-límites" class="nav-link" data-scroll-target="#tarea-9.-síntesis-y-límites"><span class="header-section-number">14.10</span> Tarea 9. Síntesis y límites</a></li>
   <li><a href="#tiempo-de-ejecución" id="toc-tiempo-de-ejecución" class="nav-link" data-scroll-target="#tiempo-de-ejecución"><span class="header-section-number">14.11</span> Tiempo de ejecución</a></li>
   </ul>
-<div class="toc-actions"><ul><li><a href="https://github.com/JulioUQ/curso-deep-learning/issues/new" class="toc-action"><i class="bi bi-github"></i>Informar sobre problema</a></li></ul></div></nav>
+<div class="toc-actions"><ul><li><a href="https://github.dev/JulioUQ/curso-deep-learning/blob/main/notebooks/07_proyecto_integrador/practica.ipynb" class="toc-action"><i class="bi bi-github"></i>Editar esta página</a></li><li><a href="https://github.com/JulioUQ/curso-deep-learning/issues/new" class="toc-action"><i class="bi empty"></i>Informar sobre problema</a></li></ul></div></nav>
     </div>
 <!-- main -->
 <main class="content" id="quarto-document-content">
@@ -467,32 +467,57 @@ window.Quarto = {
 </div>
 </div>
 <div class="callout-body-container callout-body">
+<ul>
+<li><a href="https://colab.research.google.com/github/JulioUQ/curso-deep-learning/blob/main/notebooks/07_proyecto_integrador/practica.ipynb">Abrir en Google Colab</a></li>
+<li><a href="https://github.com/JulioUQ/curso-deep-learning/blob/main/notebooks/07_proyecto_integrador/practica.ipynb">Ver o descargar el cuaderno en GitHub</a> (botón <em>Download raw file</em>)</li>
+</ul>
 <p>El cuaderno funciona sin conexión y solo con CPU: no descarga datos, modelos ni pesos preentrenados, y no lee ni escribe archivos de datos. Entrena varias redes pequeñas y tarda unos minutos. Necesita PyTorch, scikit-learn y el paquete del curso, <code>dl_toolkit</code>, que está en la carpeta <code>src/</code> de la raíz del repositorio y que el cuaderno importa con una ruta relativa.</p>
 <ul>
-<li><strong>En tu ordenador:</strong> con una copia local del repositorio, crea el entorno virtual e instala las dependencias desde la raíz siguiendo el orden de <code>CLAUDE.md</code>: primero PyTorch para CPU (<code>python -m pip install -r requirements-cpu.txt</code>) y después el resto (<code>python -m pip install -r requirements.txt</code>). Abre este cuaderno con Jupyter <strong>desde su carpeta</strong>, <code>notebooks/07_proyecto_integrador/</code>. Si lo copias a otro sitio, conserva la estructura: dos niveles por encima del cuaderno debe estar la carpeta <code>src/</code> con <code>dl_toolkit/</code> dentro.</li>
-<li><strong>En Google Colab (copia manual):</strong> Colab trae PyTorch y scikit-learn instalados, pero no el paquete del curso. Sube este cuaderno con <em>Archivo › Subir cuaderno</em> y, en el panel <em>Archivos</em>, crea en la carpeta de trabajo (<code>/content</code>) una carpeta <code>src/dl_toolkit/</code> con los archivos <code>__init__.py</code>, <code>synthetic_plant.py</code>, <code>splits.py</code> y <code>training.py</code> del repositorio. La celda siguiente busca el paquete primero en <code>../../src</code> y después en <code>src/</code>, junto al cuaderno. Esta vía no se ha probado en Colab y las cifras pueden variar ligeramente con otras versiones de las librerías o con otro número de hilos.</li>
+<li><strong>En tu ordenador:</strong> con una copia local del repositorio, crea el entorno virtual e instala las dependencias desde la raíz siguiendo el orden del <code>README.md</code>, con Python 3.12: primero PyTorch para CPU (<code>python -m pip install -r requirements-cpu.txt</code>) y después el resto (<code>python -m pip install -r requirements.txt</code>). Abre este cuaderno con Jupyter <strong>desde su carpeta</strong>, <code>notebooks/07_proyecto_integrador/</code>. Si lo copias a otro sitio, conserva la estructura: dos niveles por encima del cuaderno debe estar la carpeta <code>src/</code> con <code>dl_toolkit/</code> dentro.</li>
+<li><strong>En Google Colab:</strong> usa el enlace «Abrir en Google Colab». Colab trae PyTorch y scikit-learn instalados, pero no el paquete del curso: si no lo encuentra, la celda siguiente descarga de la rama <code>main</code> una copia parcial del repositorio (solo <code>src/</code>, sin las carpetas del material anterior ni sus objetos LFS) en <code>/content/curso-deep-learning</code> y la añade a la ruta de importación. Necesita conexión la primera vez; si vuelves a ejecutarla, reutiliza esa copia.</li>
+<li><strong>En Google Colab, sin descargar el repositorio:</strong> sube este cuaderno con <em>Archivo › Subir cuaderno</em> y, en el panel <em>Archivos</em>, crea en la carpeta de trabajo (<code>/content</code>) una carpeta <code>src/dl_toolkit/</code> con los archivos <code>__init__.py</code>, <code>synthetic_plant.py</code>, <code>splits.py</code> y <code>training.py</code> del repositorio. La celda siguiente busca el paquete primero en <code>../../src</code> y después en <code>src/</code>, junto al cuaderno, y solo descarga la copia parcial si no lo encuentra en ninguno de los dos.</li>
 </ul>
+<p>La ejecución en Colab no se ha probado: las cifras pueden variar ligeramente con otras versiones de las librerías o con otro número de hilos.</p>
 <p>Si la celda no encuentra el paquete, se detiene con un mensaje que explica dónde lo busca.</p>
 </div>
 </div>
 <div id="f5aab7e7" class="cell" data-execution_count="1">
 <details class="code-fold">
 <summary>Código</summary>
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb1"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> sys</span>
-<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> pathlib <span class="im">import</span> Path</span>
-<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a><span class="co"># dl_toolkit está en la carpeta src/ de la raíz del repositorio: desde la carpeta de</span></span>
-<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a><span class="co"># este cuaderno, ../../src. En una copia manual en Colab, src/ junto al cuaderno.</span></span>
-<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> candidata <span class="kw">in</span> (Path(<span class="st">"../../src"</span>), Path(<span class="st">"src"</span>)):</span>
-<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> (candidata <span class="op">/</span> <span class="st">"dl_toolkit"</span> <span class="op">/</span> <span class="st">"training.py"</span>).is_file():</span>
-<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a>        <span class="cf">if</span> <span class="bu">str</span>(candidata) <span class="kw">not</span> <span class="kw">in</span> sys.path:</span>
-<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a>            sys.path.append(<span class="bu">str</span>(candidata))</span>
-<span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a>        <span class="cf">break</span></span>
-<span id="cb1-11"><a href="#cb1-11" aria-hidden="true" tabindex="-1"></a><span class="cf">else</span>:</span>
-<span id="cb1-12"><a href="#cb1-12" aria-hidden="true" tabindex="-1"></a>    <span class="cf">raise</span> <span class="pp">FileNotFoundError</span>(</span>
-<span id="cb1-13"><a href="#cb1-13" aria-hidden="true" tabindex="-1"></a>        <span class="st">"No se encuentra el paquete dl_toolkit. Ejecuta el cuaderno desde su carpeta del "</span></span>
-<span id="cb1-14"><a href="#cb1-14" aria-hidden="true" tabindex="-1"></a>        <span class="st">"repositorio o copia src/dl_toolkit/ junto al cuaderno (ver «Ejecutar este cuaderno»)."</span></span>
-<span id="cb1-15"><a href="#cb1-15" aria-hidden="true" tabindex="-1"></a>    )</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb1"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> os</span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> subprocess</span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> sys</span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> pathlib <span class="im">import</span> Path</span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a><span class="co"># dl_toolkit está en la carpeta src/ de la raíz del repositorio: desde la carpeta de</span></span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a><span class="co"># este cuaderno, ../../src. En una copia manual en Colab, src/ junto al cuaderno.</span></span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a>candidatas <span class="op">=</span> [Path(<span class="st">"../../src"</span>), Path(<span class="st">"src"</span>)]</span>
+<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a><span class="co"># Solo en Google Colab, si no está en ninguno de esos sitios: copia parcial de la rama</span></span>
+<span id="cb1-11"><a href="#cb1-11" aria-hidden="true" tabindex="-1"></a><span class="co"># main (solo src/, sin el material anterior ni sus objetos LFS). Si ya existe, se</span></span>
+<span id="cb1-12"><a href="#cb1-12" aria-hidden="true" tabindex="-1"></a><span class="co"># reutiliza. En otro entorno esta parte no hace nada.</span></span>
+<span id="cb1-13"><a href="#cb1-13" aria-hidden="true" tabindex="-1"></a><span class="cf">if</span> <span class="st">"google.colab"</span> <span class="kw">in</span> sys.modules <span class="kw">and</span> <span class="kw">not</span> <span class="bu">any</span>(</span>
+<span id="cb1-14"><a href="#cb1-14" aria-hidden="true" tabindex="-1"></a>        (c <span class="op">/</span> <span class="st">"dl_toolkit"</span> <span class="op">/</span> <span class="st">"training.py"</span>).is_file() <span class="cf">for</span> c <span class="kw">in</span> candidatas):</span>
+<span id="cb1-15"><a href="#cb1-15" aria-hidden="true" tabindex="-1"></a>    repo <span class="op">=</span> Path(<span class="st">"/content/curso-deep-learning"</span>)</span>
+<span id="cb1-16"><a href="#cb1-16" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> <span class="kw">not</span> (repo <span class="op">/</span> <span class="st">".git"</span>).is_dir():</span>
+<span id="cb1-17"><a href="#cb1-17" aria-hidden="true" tabindex="-1"></a>        entorno <span class="op">=</span> <span class="bu">dict</span>(os.environ, GIT_LFS_SKIP_SMUDGE<span class="op">=</span><span class="st">"1"</span>)</span>
+<span id="cb1-18"><a href="#cb1-18" aria-hidden="true" tabindex="-1"></a>        subprocess.run([<span class="st">"git"</span>, <span class="st">"clone"</span>, <span class="st">"--depth"</span>, <span class="st">"1"</span>, <span class="st">"--filter=blob:none"</span>, <span class="st">"--sparse"</span>,</span>
+<span id="cb1-19"><a href="#cb1-19" aria-hidden="true" tabindex="-1"></a>                        <span class="st">"https://github.com/JulioUQ/curso-deep-learning.git"</span>, <span class="bu">str</span>(repo)],</span>
+<span id="cb1-20"><a href="#cb1-20" aria-hidden="true" tabindex="-1"></a>                       check<span class="op">=</span><span class="va">True</span>, env<span class="op">=</span>entorno)</span>
+<span id="cb1-21"><a href="#cb1-21" aria-hidden="true" tabindex="-1"></a>        subprocess.run([<span class="st">"git"</span>, <span class="st">"-C"</span>, <span class="bu">str</span>(repo), <span class="st">"sparse-checkout"</span>, <span class="st">"set"</span>, <span class="st">"src"</span>],</span>
+<span id="cb1-22"><a href="#cb1-22" aria-hidden="true" tabindex="-1"></a>                       check<span class="op">=</span><span class="va">True</span>, env<span class="op">=</span>entorno)</span>
+<span id="cb1-23"><a href="#cb1-23" aria-hidden="true" tabindex="-1"></a>    candidatas.append(repo <span class="op">/</span> <span class="st">"src"</span>)</span>
+<span id="cb1-24"><a href="#cb1-24" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-25"><a href="#cb1-25" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> candidata <span class="kw">in</span> candidatas:</span>
+<span id="cb1-26"><a href="#cb1-26" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> (candidata <span class="op">/</span> <span class="st">"dl_toolkit"</span> <span class="op">/</span> <span class="st">"training.py"</span>).is_file():</span>
+<span id="cb1-27"><a href="#cb1-27" aria-hidden="true" tabindex="-1"></a>        <span class="cf">if</span> <span class="bu">str</span>(candidata) <span class="kw">not</span> <span class="kw">in</span> sys.path:</span>
+<span id="cb1-28"><a href="#cb1-28" aria-hidden="true" tabindex="-1"></a>            sys.path.append(<span class="bu">str</span>(candidata))</span>
+<span id="cb1-29"><a href="#cb1-29" aria-hidden="true" tabindex="-1"></a>        <span class="cf">break</span></span>
+<span id="cb1-30"><a href="#cb1-30" aria-hidden="true" tabindex="-1"></a><span class="cf">else</span>:</span>
+<span id="cb1-31"><a href="#cb1-31" aria-hidden="true" tabindex="-1"></a>    <span class="cf">raise</span> <span class="pp">FileNotFoundError</span>(</span>
+<span id="cb1-32"><a href="#cb1-32" aria-hidden="true" tabindex="-1"></a>        <span class="st">"No se encuentra el paquete dl_toolkit. Ejecuta el cuaderno desde su carpeta del "</span></span>
+<span id="cb1-33"><a href="#cb1-33" aria-hidden="true" tabindex="-1"></a>        <span class="st">"repositorio o copia src/dl_toolkit/ junto al cuaderno (ver «Ejecutar este cuaderno»)."</span></span>
+<span id="cb1-34"><a href="#cb1-34" aria-hidden="true" tabindex="-1"></a>    )</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
 </details>
 </div>
 <section id="preparación" class="level2" data-number="14.1">
@@ -2298,4 +2323,4 @@ if (document.readyState === "loading") {
 
 
 
-<footer class="footer"><div class="nav-footer"><div class="nav-footer-center"><div class="toc-actions d-sm-block d-md-none"><ul><li><a href="https://github.com/JulioUQ/curso-deep-learning/issues/new" class="toc-action"><i class="bi bi-github"></i>Informar sobre problema</a></li></ul></div></div></div></footer></body></html>
+<footer class="footer"><div class="nav-footer"><div class="nav-footer-center"><div class="toc-actions d-sm-block d-md-none"><ul><li><a href="https://github.dev/JulioUQ/curso-deep-learning/blob/main/notebooks/07_proyecto_integrador/practica.ipynb" class="toc-action"><i class="bi bi-github"></i>Editar esta página</a></li><li><a href="https://github.com/JulioUQ/curso-deep-learning/issues/new" class="toc-action"><i class="bi empty"></i>Informar sobre problema</a></li></ul></div></div></div></footer></body></html>
