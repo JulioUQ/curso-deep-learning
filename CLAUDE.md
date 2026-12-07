@@ -152,7 +152,14 @@ Para ver el sitio, sirve `_book/` con
 - Si no hay cuadernos de práctica, el paso lo dice y continúa. Si uno falla,
   falla el workflow. Las copias ejecutadas se guardan en
   `$RUNNER_TEMP/notebooks-ejecutados/`, nunca en el repositorio.
-- No hay workflow de despliegue ni GitHub Pages activado.
+- `.github/workflows/deploy.yml` (job `build-deploy`) se lanza con cada push a
+  main: mismo entorno que ci-check (Quarto 1.10.18, Python 3.12, torch CPU),
+  `quarto render`, `comprobar_sitio.py` y publicación en la rama `gh-pages`
+  con `render: false` (publica el `_book/` comprobado, sin volver a
+  renderizar). No ejecuta los cuadernos.
+- GitHub Pages está activo: sirve la rama `gh-pages`, carpeta `/`
+  («Deploy from a branch»), en <https://juliouq.github.io/curso-deep-learning/>.
+  Primera publicación: 7 de diciembre de 2026.
 
 ## Normas de trabajo
 

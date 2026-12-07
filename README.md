@@ -6,9 +6,13 @@
 
 Curso de deep learning con Python, escrito como libro web: seis módulos de teoría y práctica, un proyecto integrador, seis apéndices y un paquete propio con tests. Todo funciona en CPU, sin descargas de datos ni de pesos.
 
-![Python](https://img.shields.io/badge/Python-3776AB?style=flat-square&logo=python&logoColor=white) ![PyTorch](https://img.shields.io/badge/PyTorch-EE4C2C?style=flat-square&logo=pytorch&logoColor=white) ![Quarto](https://img.shields.io/badge/Quarto-39729E?style=flat-square&logo=quarto&logoColor=white) ![Jupyter](https://img.shields.io/badge/Jupyter-F37626?style=flat-square&logo=jupyter&logoColor=white) ![scikit-learn](https://img.shields.io/badge/scikit--learn-F7931E?style=flat-square&logo=scikitlearn&logoColor=white) ![NumPy](https://img.shields.io/badge/NumPy-013243?style=flat-square&logo=numpy&logoColor=white) ![pandas](https://img.shields.io/badge/pandas-150458?style=flat-square&logo=pandas&logoColor=white)
+[![Curso en vivo: Abrir el libro](https://img.shields.io/badge/CURSO_EN_VIVO-Abrir_el_libro-2EA043?style=for-the-badge&logo=googlechrome&logoColor=white)](https://juliouq.github.io/curso-deep-learning/)
+
+![Python](https://img.shields.io/badge/Python-3776AB?style=flat-square&logo=python&logoColor=white) ![PyTorch](https://img.shields.io/badge/PyTorch-EE4C2C?style=flat-square&logo=pytorch&logoColor=white) ![Quarto](https://img.shields.io/badge/Quarto-39729E?style=flat-square&logo=quarto&logoColor=white) ![Jupyter](https://img.shields.io/badge/Jupyter-F37626?style=flat-square&logo=jupyter&logoColor=white) ![scikit-learn](https://img.shields.io/badge/scikit--learn-F7931E?style=flat-square&logo=scikitlearn&logoColor=white) ![NumPy](https://img.shields.io/badge/NumPy-013243?style=flat-square&logo=numpy&logoColor=white) ![pandas](https://img.shields.io/badge/pandas-150458?style=flat-square&logo=pandas&logoColor=white) ![GitHub Actions](https://img.shields.io/badge/GitHub_Actions-2088FF?style=flat-square&logo=githubactions&logoColor=white)
 
 <sub>Ruta de ciencia de datos: [1. Estadística básica](https://github.com/JulioUQ/Curso-de-Estadistica-Basica) → [2. Aprendizaje automático](https://github.com/JulioUQ/curso-aprendizaje-automatico) → **3. Deep learning**</sub>
+
+<img src="docs/captura-curso.png" alt="Portada del curso publicado: menú de módulos y presentación del curso con sus accesos" width="100%" />
 
 </div>
 
@@ -43,12 +47,12 @@ Todos los datos son sintéticos: los genera `src/dl_toolkit/synthetic_plant.py` 
 
 | Ámbito | Herramientas |
 | --- | --- |
-| Publicación | Quarto (libro web), Mermaid |
+| Publicación | Quarto (libro web), Mermaid, GitHub Pages |
 | Modelado | PyTorch (compilación solo CPU), scikit-learn |
 | Datos y cálculo | Python, NumPy, pandas |
 | Visualización | matplotlib |
 | Cuadernos | Jupyter, ipykernel, nbclient |
-| Calidad | pytest y un flujo de GitHub Actions que ejecuta las prácticas y comprueba el sitio (probado en local, aún sin ejecutar en GitHub) |
+| Calidad | pytest, ejecución de las prácticas y comprobación del sitio con GitHub Actions |
 
 ## Estructura del proyecto
 
@@ -58,6 +62,7 @@ Todos los datos son sintéticos: los genera `src/dl_toolkit/synthetic_plant.py` 
 ├── index.qmd                    # Portada
 ├── references.bib               # Bibliografía de los apéndices
 ├── styles.css, assets/          # Estilos, logotipo, navegación y script de cuestionarios
+├── docs/                        # Captura de la portada para este README
 ├── notebooks/
 │   ├── 01_fundamentos_redes/ … 06_modelos_generativos/   # teoria.qmd + practica.ipynb
 │   └── 07_proyecto_integrador/  # practica.ipynb
@@ -67,7 +72,7 @@ Todos los datos son sintéticos: los genera `src/dl_toolkit/synthetic_plant.py` 
 ├── requirements-cpu.txt         # PyTorch para CPU (índice oficial de PyTorch)
 ├── requirements.txt             # Resto de la vía obligatoria
 ├── requirements-dev.txt         # pytest
-├── .github/workflows/           # ci-check.yml: valida cada pull request a main
+├── .github/workflows/           # ci-check.yml (valida cada pull request) y deploy.yml (publica)
 ├── .github/scripts/             # comprobar_sitio.py: revisa el sitio generado
 └── Módulo 1 - … / … / Módulo 6 - …, Referencias/, utils/   # Material anterior, excluido del libro Quarto
 ```
@@ -78,17 +83,22 @@ Las carpetas `Módulo *`, `Referencias/` y `utils/` conservan el material con el
 
 Requisitos: [Python](https://www.python.org/downloads/) 3.12, la versión que usa la integración continua, y [Quarto CLI](https://quarto.org/docs/get-started/) para renderizar el libro (comprobado con Quarto 1.10.18). No hacen falta GPU, cuentas, conjuntos de datos ni pesos preentrenados.
 
-**Dónde está el curso.** Hoy el curso solo existe en la copia local de trabajo (rama `test`, sin integrar todavía). La rama `main` de GitHub contiene únicamente el material anterior, así que clonarla aún no permite abrir el libro; los enlaces relativos de este README funcionarán en GitHub cuando el curso llegue a `main`. Los comandos siguientes se ejecutan desde la raíz de una copia que contenga el curso.
+El curso está en la rama `main` y se puede leer publicado en [GitHub Pages](https://juliouq.github.io/curso-deep-learning/). El `.gitattributes` del material anterior envía a Git LFS los `.zip`, `.mp4` y `.tif`; hoy no hay ninguno versionado y el curso no los necesita, así que se clona sin descargar objetos LFS.
 
 Los comandos llaman siempre al Python del entorno por su ruta, `.\venv\Scripts\python.exe`, para que se vea qué intérprete ejecuta cada paso. PyTorch se instala primero, en su propia orden, desde el índice oficial para CPU que declara `requirements-cpu.txt`; ese índice se usa solo para torch. En Windows PowerShell:
 
 ```powershell
+$env:GIT_LFS_SKIP_SMUDGE = "1"
+git clone https://github.com/JulioUQ/curso-deep-learning.git
+cd curso-deep-learning
 py -3.12 -m venv venv
 .\venv\Scripts\python.exe -m pip install --upgrade pip
 .\venv\Scripts\python.exe -m pip install -r requirements-cpu.txt
 .\venv\Scripts\python.exe -m pip install -r requirements.txt -r requirements-dev.txt
 .\venv\Scripts\python.exe -m pip check
 ```
+
+`GIT_LFS_SKIP_SMUDGE` es una precaución: si algún archivo LFS llega a versionarse, Git LFS deja solo su puntero en lugar de descargarlo; sin Git LFS instalado, el clon queda igual. `py -3.12` usa el lanzador de Python para Windows y crea el entorno con esa versión aunque haya otras instaladas.
 
 Para confirmar el intérprete y la variante de PyTorch (`torch.version.cuda` debe ser `None`) y pasar los tests:
 
@@ -106,9 +116,9 @@ quarto preview
 
 `quarto preview` renderiza el libro y lo abre en el navegador con recarga automática; `quarto render` genera el sitio en `_book/`, y `.\venv\Scripts\python.exe .github\scripts\comprobar_sitio.py` lo revisa. Cada práctica se abre con Jupyter desde su propia carpeta, porque importa el paquete del curso con la ruta relativa `../../src`. En el portátil en que se preparó, cada práctica tarda entre uno y cuatro minutos en CPU.
 
-**Google Colab (copia manual).** Cada práctica empieza con un apartado «Ejecutar este cuaderno». Colab ya trae PyTorch y scikit-learn, pero no el paquete del curso: hay que subir el cuaderno y crear en `/content` una carpeta `src/dl_toolkit/` con los archivos de `src/dl_toolkit/` que el apartado indica. La primera celda de código busca el paquete en `../../src` y después en `src/`. Esta vía **no se ha probado en Colab**.
+**Google Colab.** Cada práctica empieza con un apartado «Ejecutar este cuaderno» con dos enlaces directos a su versión en `main`: abrirla en Colab y verla o descargarla en GitHub. Colab abre solo el cuaderno y ya trae PyTorch, NumPy, pandas, matplotlib y scikit-learn, pero no el paquete del curso: la primera celda de código descarga una copia parcial del repositorio (solo `src/`, sin las carpetas `Módulo *` ni sus objetos LFS) en `/content/curso-deep-learning` y la añade a la ruta de importación; si se vuelve a ejecutar, reutiliza esa copia. En un ordenador, la misma celda usa `../../src` y no descarga nada. El apartado explica también cómo subir el paquete a mano, sin descargar el repositorio. La ejecución completa en Colab **no se ha probado**: se ha comprobado que los enlaces abren cada cuaderno y se ha simulado la preparación fuera de Colab.
 
-Los cambios se trabajan en la rama `test` y llegan a `main` mediante pull request. El flujo `ci-check.yml` validará cada pull request a `main`; todavía no hay flujo de despliegue ni GitHub Pages.
+Los cambios se trabajan en la rama `test` y llegan a `main` mediante pull request. El flujo `ci-check.yml` valida cada pull request antes de fusionar, y `deploy.yml` publica el libro en [GitHub Pages](https://juliouq.github.io/curso-deep-learning/) cada vez que se integra uno en `main`.
 
 ## Aspectos técnicos destacados
 
@@ -118,8 +128,9 @@ Los cambios se trabajan en la rama `test` y llegan a `main` mediante pull reques
 - **Evaluación sobre máquinas reservadas.** El lote final del proyecto (semilla 3031, 40 máquinas `MF001`–`MF040`) se fijó antes de generarse, junto con el procedimiento completo, y se evaluó una sola vez.
 - **Prácticas ejecutables.** Los siete cuadernos guardan sus salidas y se ejecutan de principio a fin desde su carpeta, solo con CPU y sin conexión.
 - **Flujo de comprobación.** `ci-check.yml` crea un entorno con Python 3.12, instala torch para CPU y los requisitos, comprueba que torch es la variante CPU, ejecuta pytest y todas las prácticas, renderiza el libro y verifica que el sitio no contiene material de las carpetas anteriores.
+- **Se publica lo que se ha comprobado.** `deploy.yml` vuelve a renderizar el libro en el mismo entorno, le aplica el mismo control y publica exactamente ese sitio en la rama `gh-pages`, sin renderizar de nuevo.
 
-Estas comprobaciones se han ejecutado en local (Windows 11, Python 3.12.8, torch 2.15.0+cpu y Quarto 1.10.18). El flujo de GitHub Actions todavía no se ha ejecutado en GitHub.
+Estas comprobaciones se ejecutan en local (Windows 11, Python 3.12.8, torch 2.15.0+cpu y Quarto 1.10.18) y en GitHub Actions (Ubuntu, Python 3.12, torch 2.15.0+cpu y Quarto 1.10.18).
 
 ## Autor
 
